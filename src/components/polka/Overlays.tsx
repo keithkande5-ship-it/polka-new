@@ -190,7 +190,7 @@ export function Cashier() {
   const q = cashierQuote(amount, deposit);
   const invalid =
     !Number.isInteger(amount) ||
-    amount < 1 ||
+    amount < 50 ||
     !normalizePhone(phone) ||
     (!deposit && (amount > balance || q.net <= 0));
   const submit = () => {
@@ -203,7 +203,7 @@ export function Cashier() {
       setStage("failed");
     };
     if (!deposit) {
-      if (quoted.amount < 20) return fail("Minimum withdrawal is KES 20");
+      if (quoted.amount < 50) return fail("Minimum withdrawal is KES 50");
       void supabase
         .rpc("request_withdrawal", { 
   p_amount: quoted.amount, 
@@ -408,7 +408,7 @@ export function Cashier() {
                 />
               </label>
               <div className="grid grid-cols-4 gap-2">
-                {[100, 500, 1000, 5000].map((v) => (
+                {[50, 100, 250, 500].map((v) => (
                   <Btn3D className="num h-9 text-xs" key={v} onClick={() => setAmount(v)}>
                     {v.toLocaleString()}
                   </Btn3D>
