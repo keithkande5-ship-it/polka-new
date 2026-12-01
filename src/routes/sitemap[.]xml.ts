@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { markets } from "@/lib/markets";
 
-const BASE = "https://polka4.lovable.app";
+const BASE = "https://polka.co.ke";
 const STATIC = ["/", "/flash", "/rules", "/terms", "/privacy", "/rewards"];
 
 export const Route = createFileRoute("/sitemap.xml")({
