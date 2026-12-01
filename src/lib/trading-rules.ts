@@ -27,8 +27,11 @@ export function useRake() {
     () => rake,
   );
 }
+export const MIN_DEPOSIT = 50;
+export const MIN_WITHDRAWAL = 50;
+
 export const WITHDRAWAL_TIERS = [
-  [50, 11],
+  [50, 17],
   [500, 17],
   [1000, 23],
   [1500, 28],
@@ -39,12 +42,25 @@ export const WITHDRAWAL_TIERS = [
   [10000, 60],
   [Infinity, 70],
 ] as const;
+
 export function cashierQuote(amount: number, deposit: boolean) {
-  const providerFee = deposit ? 3 : (WITHDRAWAL_TIERS.find(([upper]) => amount < upper)?.[1] ?? 70);
-  // No platform handling markup. Deposits: STK prompt = entered amount, fee deducted from credit.
+  let providerFee = 0;
+  if (deposit) {
+    // Model A: Free at KES 100+ (Polka absorbs KES 3 fee); KES 3 deducted below KES 100
+    providerFee = amount >= 100 ? 0 : 3;
+  } else {
+    providerFee = WITHDRAWAL_TIERS.find(([upper]) => amount <= upper)?.[1] ?? 70;
+  }
   const handlingFee = 0;
   const fee = providerFee + handlingFee;
-  return { amount, providerFee, handlingFee, fee, total: deposit ? amount : amount, net: Math.max(0, amount - fee) };
+  return {
+    amount,
+    providerFee,
+    handlingFee,
+    fee,
+    total: amount,
+    net: Math.max(0, amount - fee),
+  };
 }
 export function validHandle(handle: string) {
   return /^[a-zA-Z0-9_]{3,16}$/.test(handle.replace(/^@/, ""));
