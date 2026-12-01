@@ -76,19 +76,98 @@ export function MarketCard({ m: base }: { m: Market }) {
   const navigate = useNavigate();
   const { oddsMode, openSlip, user, addPosition, balance, openCashier } = useStore();
 
-    const isSettled = m.state === "settled" || m.state === "resolved";
+  const isSettled = m.state === "settled" || m.state === "resolved";
   const isDisputed = m.state === "disputed";
-  const isClosed = !isSettled && !isDisputed && ((m.state === "closed") || (Boolean(m.closesAt) && m.closesAt <= Date.now()));
+  const isClosed =
+    !isSettled &&
+    !isDisputed &&
+    (m.state === "closed" || (Boolean(m.closesAt) && m.closesAt! <= Date.now()));
   const sport = m.sport;
   const isBinary = !sport && m.outcomes.length === 2;
   const isMulti = !sport && m.outcomes.length > 2;
   const isEat = Boolean(m.eat);
 
+  // Closing today check (within 24 hours)
+  const isClosingToday =
+    !isClosed &&
+    !isSettled &&
+    !isDisputed &&
+    Boolean(m.closesAt) &&
+    m.closesAt! > Date.now() &&
+    m.closesAt! - Date.now() <= 24 * 60 * 60 * 1000;
+
+  // Track if user clicked this closing-today market to stop pulsing
+  const [isPulsing, setIsPulsing] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return !localStorage.getItem(`polka_seen_closing_${m.id}`);
+  });
+
+  // Calculate market state tag (Blue: New, Yellow: Closing Today, Red: Closed, Purple: Resolved, Green: Top Vol)
+  const stateTag = (() => {
+    if (isSettled) {
+      return {
+        label: "Resolved",
+        bg: "bg-purple-600 text-white",
+        pulse: false,
+      };
+    }
+    if (isClosed) {
+      return {
+        label: "Closed",
+        bg: "bg-red-600 text-white",
+        pulse: false,
+      };
+    }
+    if (isDisputed) {
+      return {
+        label: "Disputed",
+        bg: "bg-amber-600 text-white",
+        pulse: false,
+      };
+    }
+    if (isClosingToday) {
+      return {
+        label: "Closing Today",
+        bg: "bg-amber-400 text-amber-950 font-black",
+        pulse: isPulsing,
+      };
+    }
+    // High Volume market
+    if (m.volume >= 150000) {
+      return {
+        label: "#1 Vol",
+        bg: "bg-emerald-600 text-white",
+        pulse: false,
+      };
+    }
+    if (m.flat === true) {
+      return {
+        label: "New",
+        bg: "bg-blue-600 text-white",
+        pulse: false,
+      };
+    }
+    // Normal open market: show nothing to avoid visual clutter
+    return null;
+  })();
+
+  // Card click: clicking anywhere (including white space) navigates to details
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Stop pulsing if closing today
+    if (isClosingToday && typeof window !== "undefined") {
+      localStorage.setItem(`polka_seen_closing_${m.id}`, "true");
+      setIsPulsing(false);
+    }
+
+    navigate({ to: "/market/$id", params: { id: m.id } });
+  };
+
+  // Outcome / Candidate button click
   const handleOutcomeClick = (e: React.MouseEvent, outcome: Outcome) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (isClosed || isDisputed || isResolved) {
+    if (isClosed || isDisputed || isSettled) {
       navigate({ to: "/market/$id", params: { id: m.id } });
       return;
     }
@@ -106,16 +185,41 @@ export function MarketCard({ m: base }: { m: Market }) {
       return;
     }
 
+    // Open order ticket / drawer in global store
     openSlip(m.id, outcome.id);
-    navigate({
-      to: "/market/$id",
-      params: { id: m.id },
-      search: { outcome: outcome.id },
-    });
+
+    // On mobile: DO NOT navigate — the drawer slides up directly over the feed!
+    // On PC / Desktop: navigate to market detail page where the ticket is docked
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    if (!isMobile) {
+      navigate({
+        to: "/market/$id",
+        params: { id: m.id },
+        search: { outcome: outcome.id },
+      });
+    }
   };
 
   return (
-    <div className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-3.5 transition-all hover:border-primary/50 min-h-[155px]">
+    <div
+      onClick={handleCardClick}
+      className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-3.5 transition-all hover:border-primary/50 min-h-[155px] cursor-pointer"
+    >
+      {/* Top-Left Half-Margin State Tag (Vanishes on hover/viewing) */}
+      {stateTag && (
+        <div
+          className={cn(
+            "absolute -top-2.5 left-3.5 z-10 flex items-center rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider shadow-sm transition-opacity duration-200 group-hover:opacity-0 pointer-events-none overflow-hidden",
+            stateTag.bg,
+            stateTag.pulse && "animate-pulse"
+          )}
+        >
+          {/* Shimmer light bar */}
+          <span className="absolute inset-0 -translate-x-full animate-[shimmer_2.5s_infinite] bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+          <span className="relative z-10">{stateTag.label}</span>
+        </div>
+      )}
+
       {/* 1. Top Header */}
       <div>
         <div className="flex items-start gap-2.5">
@@ -127,13 +231,9 @@ export function MarketCard({ m: base }: { m: Market }) {
           )}
 
           <div className="min-w-0 flex-1">
-            <Link
-              to="/market/$id"
-              params={{ id: m.id }}
-              className="line-clamp-2 text-sm font-semibold leading-snug text-foreground hover:text-primary transition-colors"
-            >
+            <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
               {m.question}
-            </Link>
+            </span>
             <p className="mt-0.5 text-[11px] text-muted-foreground tabular">
               {sport?.kickoff
                 ? `Kickoff: ${sport.kickoff}`
