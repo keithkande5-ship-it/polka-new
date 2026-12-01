@@ -7,7 +7,7 @@ import { useAdmin } from "@/lib/admin";
 import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 import { getMarket, markets, useCategories, useMarketsVersion } from "@/lib/markets";
 export const disclaimer =
-  "Polka is a peer-to-peer event trading and prediction market platform. Polka is not a bookmaker, does not accept bets, and is not licensed or regulated by the Betting Control and Licensing Board (BCLB). Trading event contracts involves capital risk. 18+ only.";
+  "Polka is #1 and largest prediction market in Kenya and East Africa. Put your knowledge to work on politics, football, economy, and trending stories. Win and cash out directly to your M-Pesa in seconds. 18+ only. Play responsibly.";
 const community = [
   ["whatsapp", "WhatsApp Community"],
   ["telegram", "Telegram Channel"],
@@ -27,15 +27,7 @@ export function Footer() {
   return (
     <footer className="mt-12 border-t px-5 pb-32 pt-8 md:pb-28">
       <div className="mx-auto max-w-7xl">
-        <Btn3D aria-label="Polka footer logo" className="mb-6 bg-transparent shadow-none" onClick={() => {
-          const next = opsTapSequence(taps.current, Date.now());
-          taps.current = next.taps;
-          if (next.unlocked) {
-            taps.current = [];
-            try { sessionStorage.setItem("polka-ops-unlocked", "1"); } catch { /* session storage unavailable */ }
-            void navigate({ to: "/admin", search: { ops: undefined } });
-          }
-        }}>
+               <Btn3D aria-label="Polka footer logo" className="mb-6 bg-transparent shadow-none">
           <Logo />
         </Btn3D>
         <div className="grid grid-cols-2 gap-6 text-xs md:grid-cols-4">
