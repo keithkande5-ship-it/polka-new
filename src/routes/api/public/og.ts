@@ -30,7 +30,7 @@ function wrapText(text: string, maxCharsPerLine = 32, maxLines = 3): string[] {
   return lines;
 }
 
-export const Route = createFileRoute("/api/og")({
+export const Route = createFileRoute("/api/public/og")({
   server: {
     handlers: {
       GET: async ({ request }) => {

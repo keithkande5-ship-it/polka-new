@@ -25,6 +25,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as MarketIdRouteImport } from './routes/market.$id'
 import { Route as RHandleRouteImport } from './routes/r.$handle'
+import { Route as ApiPublicOgRouteImport } from './routes/api/public/og'
 import { Route as ApiPublicPalplussWebhookRouteImport } from './routes/api/public/palpluss-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,11 @@ const RHandleRoute = RHandleRouteImport.update({
   path: '/r/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOgRoute = ApiPublicOgRouteImport.update({
+  id: '/api/public/og',
+  path: '/api/public/og',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPalplussWebhookRoute =
   ApiPublicPalplussWebhookRouteImport.update({
     id: '/api/public/palpluss-webhook',
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
+  '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
+  '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
 }
 export interface FileRoutesById {
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
+  '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
 }
 export interface FileRouteTypes {
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/market/$id'
     | '/r/$handle'
+    | '/api/public/og'
     | '/api/public/palpluss-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/market/$id'
     | '/r/$handle'
+    | '/api/public/og'
     | '/api/public/palpluss-webhook'
   id:
     | '__root__'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/market/$id'
     | '/r/$handle'
+    | '/api/public/og'
     | '/api/public/palpluss-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   MarketIdRoute: typeof MarketIdRoute
   RHandleRoute: typeof RHandleRoute
+  ApiPublicOgRoute: typeof ApiPublicOgRoute
   ApiPublicPalplussWebhookRoute: typeof ApiPublicPalplussWebhookRoute
 }
 
@@ -366,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/og': {
+      id: '/api/public/og'
+      path: '/api/public/og'
+      fullPath: '/api/public/og'
+      preLoaderRoute: typeof ApiPublicOgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/palpluss-webhook': {
       id: '/api/public/palpluss-webhook'
       path: '/api/public/palpluss-webhook'
@@ -393,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   MarketIdRoute: MarketIdRoute,
   RHandleRoute: RHandleRoute,
+  ApiPublicOgRoute: ApiPublicOgRoute,
   ApiPublicPalplussWebhookRoute: ApiPublicPalplussWebhookRoute,
 }
 export const routeTree = rootRouteImport
