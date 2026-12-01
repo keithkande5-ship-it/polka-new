@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
        meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Polka — Kenya's Largest Prediction Market | Bet on Politics, Football & Current Events" },
+      { title: "Polka . Kenya's Largest Prediction Market | trade on Politics, Football & Current Events" },
       {
         name: "description",
         content:
