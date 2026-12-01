@@ -39,28 +39,9 @@ function PageViewTracker() {
   }, [router]);
   return null;
 }
-
-
 function OpsShortcut() {
-  const router = useRouter();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "a") {
-        e.preventDefault();
-        try {
-          sessionStorage.setItem("polka-ops-unlocked", "1");
-        } catch {
-          /* storage unavailable */
-        }
-        void router.navigate({ to: "/admin", search: { ops: undefined } });
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
   return null;
 }
-
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
