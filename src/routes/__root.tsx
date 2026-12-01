@@ -82,23 +82,30 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    meta: [
+       meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Polka — Kenya's prediction market" },
+      { title: "Polka — Kenya's Largest Prediction Market | Bet on Politics, Football & Current Events" },
       {
         name: "description",
         content:
-          "Trade on politics, football, the shilling and crypto with instant M-Pesa deposits.",
+          "Polka is Kenya's premier prediction market. Put your knowledge to work on elections, politics, football, and current events. Win and cash out instantly to M-Pesa.",
       },
       { name: "theme-color", content: "#0B0E14" },
       { name: "geo.region", content: "KE" },
       { name: "geo.placename", content: "Nairobi" },
       { name: "content-language", content: "en-KE" },
-      { name: "keywords", content: "prediction market Kenya, trade with M-Pesa, Kenya election odds 2027, FKF predictions, Mashemeji Derby odds, KES dollar forecast, CBK rate predictions, Kenya crypto, 5050 markets alternative" },
+      { name: "keywords", content: "prediction market Kenya, bet on Kenya politics, M-Pesa prediction market, Kenya election odds 2027, FKF predictions, Mashemeji Derby odds, KES dollar forecast, CBK rate predictions, 5050 markets alternative, polymarket kenya, polymarket alternative kenya" },
+      { property: "og:site_name", content: "Polka Kenya" },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://polka.co.ke/" },
+      { property: "og:title", content: "Polka — Kenya's Largest Prediction Market" },
+      { property: "og:description", content: "Trade on Kenyan politics, FKF football, USD/KES exchange rates, and breaking events with instant M-Pesa deposits and payouts." },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Polka — Kenya's Largest Prediction Market" },
+      { name: "twitter:description", content: "Predict outcomes in Kenya and win real money with instant M-Pesa cashouts." },
     ],
+
     links: [
       {
         rel: "stylesheet",
