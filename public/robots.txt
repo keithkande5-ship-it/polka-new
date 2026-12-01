@@ -1,8 +1,16 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /dude
+Disallow: /admin
+Disallow: /ops
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /dude
+Disallow: /admin
+Disallow: /ops
+Disallow: /api/
 
 User-agent: Twitterbot
 Allow: /
@@ -12,5 +20,9 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /dude
+Disallow: /admin
+Disallow: /ops
+Disallow: /api/
 
-Sitemap: https://polka4.lovable.app/sitemap.xml
+Sitemap: https://polka.co.ke/sitemap.xml
