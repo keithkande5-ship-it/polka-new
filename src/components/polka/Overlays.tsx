@@ -13,6 +13,7 @@ import {
   Loader2,
   CheckCircle2,
   Smartphone,
+  HelpCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -386,19 +387,21 @@ export function Cashier() {
             </div>
           ) : stage === "form" ? (
             <>
-              <label className="block text-xs text-muted-foreground">
-                M-Pesa number
-                <input
-                  aria-label="M-Pesa number"
-                  type="tel"
-                  className="input-field num mt-1"
-                  value={phone}
-                  onChange={(e) => handlePhoneChange(e.target.value)}
-                  placeholder="+254 7… or +254 1…"
-                />
-              </label>
-              <label className="block text-xs text-muted-foreground">
-                {deposit ? "Deposit amount" : "Requested payout"} (KES)
+                           <label className="block text-xs text-muted-foreground">
+                <div className="flex items-center justify-between">
+                  <span>{deposit ? "Deposit amount" : "Requested payout"} (KES)</span>
+                  <span
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary"
+                    title={
+                      deposit
+                        ? "Min KES 50. Deposits of KES 100 & above are 100% FREE! (Below KES 100 has a small KES 3 M-Pesa fee)."
+                        : "Min KES 50. Zero Polka markup — exact Safaricom M-Pesa B2C fee applies."
+                    }
+                  >
+                    <HelpCircle className="h-3 w-3" />
+                    {deposit ? "Free at KES 100+" : "Min KES 50"}
+                  </span>
+                </div>
                 <input
                   aria-label="Cashier amount"
                   className="input-field num mt-1 text-2xl font-bold"
@@ -407,6 +410,17 @@ export function Cashier() {
                   onChange={(e) => setAmount(Number(e.target.value.replace(/\D/g, "")))}
                 />
               </label>
+
+              {/* Informational Fee Badge */}
+              <div className="rounded-lg bg-secondary/80 p-2.5 text-[11px] text-muted-foreground flex items-start gap-2">
+                <HelpCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <span>
+                  {deposit
+                    ? "Min deposit: KES 50. Deposits of KES 100 & above are 100% FREE! (Below KES 100: KES 3 M-Pesa fee)."
+                    : "Min withdrawal: KES 50. Polka charges KES 0 markup — exact Safaricom M-Pesa B2C network fee applies."}
+                </span>
+              </div>
+
               <div className="grid grid-cols-4 gap-2">
                 {[50, 100, 250, 500].map((v) => (
                   <Btn3D className="num h-9 text-xs" key={v} onClick={() => setAmount(v)}>
@@ -478,7 +492,132 @@ export function Cashier() {
   );
 }
 
+/** Quick number drawer and deposit slide-up with 24-hour scroll frequency cap */
 export function Onboarding() {
-  return null;
+  const { onboarding, setOnboarding, user, updateProfile, openCashier } = useStore();
+  const [open, setOpen] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [presetAmount, setPresetAmount] = useState(100);
+
+  // Triggered via explicit onboarding state
+  useEffect(() => {
+    if (onboarding) {
+      setOpen(true);
+    }
+  }, [onboarding]);
+
+  // Once-per-day scroll trigger when user has no saved phone number
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const saved = localStorage.getItem("polka_safaricom_phone") || user?.phone;
+    if (saved) return;
+
+    const lastDismissed = localStorage.getItem("polka_daily_phone_prompt");
+    const now = Date.now();
+    if (lastDismissed && now - Number(lastDismissed) < 24 * 60 * 60 * 1000) {
+      return; // Cap to once per 24 hours
+    }
+
+    const handleScroll = () => {
+      if (window.scrollY > 300) {
+        setOpen(true);
+        window.removeEventListener("scroll", handleScroll);
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [user?.phone]);
+
+  const handleDismiss = () => {
+    setOpen(false);
+    setOnboarding(null);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("polka_daily_phone_prompt", Date.now().toString());
+    }
+  };
+
+  const handleSaveAndDeposit = () => {
+    const valid = normalizePhone(phone);
+    if (!valid) {
+      toast.error("Enter a valid Safaricom number (e.g. 0712345678)");
+      return;
+    }
+    if (typeof window !== "undefined") {
+      localStorage.setItem("polka_safaricom_phone", valid);
+    }
+    updateProfile({ phone: valid });
+    toast.success("M-Pesa number linked successfully!");
+    handleDismiss();
+    openCashier("deposit", presetAmount);
+  };
+
+  return (
+    <Drawer open={open} onOpenChange={(o) => (!o ? handleDismiss() : setOpen(true))}>
+      <DrawerContent>
+        <div className="mx-auto w-full max-w-md space-y-4 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center gap-3">
+            <div className="rounded-full bg-mpesa/15 p-2 text-mpesa">
+              <Smartphone className="h-6 w-6" />
+            </div>
+            <div>
+              <DrawerTitle className="text-base font-bold">Link Safaricom M-Pesa</DrawerTitle>
+              <DrawerDescription className="text-xs">
+                Save your number once for instant deposits and zero-delay payouts.
+              </DrawerDescription>
+            </div>
+          </div>
+
+          <label className="block text-xs font-semibold text-foreground">
+            M-Pesa Number
+            <input
+              aria-label="Safaricom M-Pesa number"
+              className="input-field num mt-1 w-full"
+              type="tel"
+              placeholder="07… or +254 7…"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </label>
+
+          <div className="space-y-1.5">
+            <div className="flex justify-between text-xs font-semibold">
+              <span>Quick Deposit Preset</span>
+              <span className="text-primary">{presetAmount >= 100 ? "100% Free" : "KES 3 Fee"}</span>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {[50, 100, 250, 500].map((v) => (
+                <Btn3D
+                  key={v}
+                  className={cn("num h-9 text-xs", presetAmount === v && "border-primary bg-primary/10")}
+                  variant={presetAmount === v ? "primary" : "surface"}
+                  onClick={() => setPresetAmount(v)}
+                >
+                  KES {v}
+                </Btn3D>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <Btn3D
+              variant="mpesa"
+              disabled={!normalizePhone(phone)}
+              className="h-12 w-full text-sm font-bold"
+              onClick={handleSaveAndDeposit}
+            >
+              Save & Deposit KES {presetAmount.toLocaleString()}
+            </Btn3D>
+            <button
+              onClick={handleDismiss}
+              className="w-full py-2 text-center text-xs text-muted-foreground hover:text-foreground"
+            >
+              Remind me tomorrow
+            </button>
+          </div>
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
 }
+
 
