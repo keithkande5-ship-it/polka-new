@@ -22,6 +22,7 @@ export type Database = {
           password_hash: string
           role: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -56,6 +57,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -106,6 +108,7 @@ export type Database = {
           winning_side: string | null
           yes_multiplier: number | null
         }
+        ComputedFields: never
         Insert: {
           closes_at?: string | null
           created_at?: string
@@ -147,6 +150,7 @@ export type Database = {
           status: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           contact?: string | null
@@ -186,6 +190,7 @@ export type Database = {
           user_handle: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -225,7 +230,7 @@ export type Database = {
           is_public: boolean
           news: Json | null
           oracle: string
-          outcomes: Json
+          outcomes: NonNullable<Json>
           proposed: Json | null
           resolved: boolean
           rules: string
@@ -239,6 +244,7 @@ export type Database = {
           volume: string | null
           winning_outcome: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           closes_at?: string | null
@@ -251,7 +257,7 @@ export type Database = {
           is_public?: boolean
           news?: Json | null
           oracle: string
-          outcomes: Json
+          outcomes: NonNullable<Json>
           proposed?: Json | null
           resolved?: boolean
           rules: string
@@ -277,7 +283,7 @@ export type Database = {
           is_public?: boolean
           news?: Json | null
           oracle?: string
-          outcomes?: Json
+          outcomes?: NonNullable<Json>
           proposed?: Json | null
           resolved?: boolean
           rules?: string
@@ -304,6 +310,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -347,6 +354,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset?: string | null
           claimed?: boolean | null
@@ -401,10 +409,11 @@ export type Database = {
           id: string
           joined_at: string
           phone: string | null
-          prefs: Json
+          prefs: NonNullable<Json>
           referred_by: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar?: number | null
           balance?: number
@@ -416,7 +425,7 @@ export type Database = {
           id?: string
           joined_at?: string
           phone?: string | null
-          prefs?: Json
+          prefs?: NonNullable<Json>
           referred_by?: string | null
           updated_at?: string
         }
@@ -431,7 +440,7 @@ export type Database = {
           id?: string
           joined_at?: string
           phone?: string | null
-          prefs?: Json
+          prefs?: NonNullable<Json>
           referred_by?: string | null
           updated_at?: string
         }
@@ -446,6 +455,7 @@ export type Database = {
           referrer_id: string
           source_trade_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -469,19 +479,20 @@ export type Database = {
           is_public: boolean
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           is_public?: boolean
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           is_public?: boolean
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -492,6 +503,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -515,6 +527,7 @@ export type Database = {
           id: string
           ref_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance_after: number
