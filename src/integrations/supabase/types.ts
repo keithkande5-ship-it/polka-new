@@ -446,6 +446,48 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_bonus_claims: {
+        Row: {
+          credited: boolean
+          friends_count: number
+          id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          credited?: boolean
+          friends_count: number
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string
+          user_id: string
+        }
+        Update: {
+          credited?: boolean
+          friends_count?: number
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_bonus_claims_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referral_commissions: {
         Row: {
           amount: number
@@ -590,6 +632,10 @@ export type Database = {
         Args: { p_amount: number; p_fee: number; p_phone: string }
         Returns: Json
       }
+      review_referral_bonus_claim: {
+        Args: { p_action: string; p_id: string; p_reviewer_id: string }
+        Returns: Json
+      }
       review_withdrawal: {
         Args: { p_action: string; p_id: string }
         Returns: Json
@@ -601,6 +647,10 @@ export type Database = {
       }
       settle_market: {
         Args: { p_market_id: string; p_winning_outcome: string }
+        Returns: Json
+      }
+      submit_referral_bonus_claim: {
+        Args: { p_user_id: string }
         Returns: Json
       }
       vault_topup: {
