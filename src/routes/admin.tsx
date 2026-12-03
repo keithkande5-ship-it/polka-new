@@ -760,72 +760,95 @@ function TradingRulesCard() {
 }
 
 function Cashier() {
-  useMarketsVersion();
+  const [liveTxs, setLiveTxs] = useState<any[]>([]);
+
+  useEffect(() => {
+    supabase
+      .from("cashier_transactions")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100)
+      .then(({ data }) => {
+        if (data) setLiveTxs(data);
+      });
+  }, []);
+
   const exportCsv = () => {
     const lines = [
-      "date,mpesa_ref,type,amount_kes,rake_kes,approval_required",
-      ...sampleLedger.map(
+      "created_at,reference,phone,type,amount,fee,net,status",
+      ...liveTxs.map(
         (r) =>
-          `${r.date},${r.ref},${r.type},${r.amount},${platformRake(Math.abs(r.amount))},${needsWithdrawalApproval(-r.amount)}`,
+          `"${r.created_at}","${r.reference || r.mpesa_receipt || ""}","${r.phone || ""}","${r.type}","${r.amount}","${r.fee || 0}","${r.net || r.amount}","${r.status}"`,
       ),
     ];
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "polka-kra-2026-10-sample.csv";
+    a.download = `polka-cashier-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
+
   return (
     <div className="space-y-4">
       <TradingRulesCard />
-      <p className="text-xs text-muted-foreground">Sample figures — M-Pesa is not connected yet.</p>
       <section className={card}>
         <div className="flex items-center">
-          <h2 className="font-semibold">Sample tax export ledger</h2>
+          <div>
+            <h2 className="font-semibold">Live M-Pesa & PalPluss Cashier Ledger</h2>
+            <p className="text-xs text-muted-foreground">All completed, pending, and processing transactions recorded in Supabase.</p>
+          </div>
           <Btn3D onClick={exportCsv} className="ml-auto h-9 px-3">
             <Download className="mr-1 h-4 w-4" />
-            KRA CSV
+            Export CSV
           </Btn3D>
         </div>
-        <div className="overflow-x-auto">
-          <table className="mt-3 w-full min-w-[580px] text-sm">
-            <thead className="text-left text-xs text-muted-foreground">
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[650px] text-left text-xs">
+            <thead className="text-muted-foreground border-b">
               <tr>
-                <th>Date</th>
-                <th>Ref</th>
+                <th className="py-2">Date</th>
+                <th>Reference</th>
+                <th>Phone</th>
                 <th>Type</th>
-                <th className="text-right">Amount</th>
+                <th>Status</th>
+                <th className="text-right">Amount (KES)</th>
               </tr>
             </thead>
             <tbody>
-              {sampleLedger.map((r) => (
-                <tr key={r.ref} className="border-t">
-                  <td className="py-2">{r.date}</td>
-                  <td>{r.ref}</td>
-                  <td>
-                    {r.type}
-                    {needsWithdrawalApproval(-r.amount) && (
-                      <span className="ml-2 rounded bg-chart-4/15 px-1.5 text-xs text-chart-4">
-                        Needs approval
-                      </span>
-                    )}
+              {liveTxs.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-4 text-center text-muted-foreground">
+                    No transactions recorded in database yet.
                   </td>
-                  <td className={`text-right ${r.amount < 0 ? "text-down" : "text-up"}`}>
-                    {fmtKES(r.amount)}
+                </tr>
+              )}
+              {liveTxs.map((r) => (
+                <tr key={r.id} className="border-b last:border-0">
+                  <td className="py-2">{new Date(r.created_at).toLocaleString()}</td>
+                  <td className="font-mono">{r.reference || r.mpesa_receipt || r.id.slice(0, 8)}</td>
+                  <td>{r.phone || "N/A"}</td>
+                  <td className="capitalize">{r.type}</td>
+                  <td>
+                    <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                      r.status === "completed" ? "bg-up/20 text-up" : r.status === "failed" ? "bg-destructive/20 text-destructive" : "bg-chart-4/20 text-chart-4"
+                    }`}>
+                      {r.status}
+                    </span>
+                  </td>
+                  <td className={`text-right font-mono font-medium ${r.type === "deposit" ? "text-up" : "text-down"}`}>
+                    {r.type === "deposit" ? "+" : "-"}{fmtKES(Number(r.amount))}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Withdrawals over {fmtKES(WITHDRAWAL_APPROVAL_THRESHOLD)} require admin approval.
-        </p>
       </section>
     </div>
   );
 }
+
 
 function Risk() {
   const { flags } = useAdmin();
