@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 export type Outcome = { id: string; label: string; prob: number; img?: string | undefined };
 export type StakeTag = { amount: number; side: string };
 export type Proposed = { outcome: string; at: number; evidenceUrl?: string | undefined };
-export type MarketState = "open" | "closed" | "proposed" | "settled";
+export type MarketState = "open" | "closed" | "proposed" | "settled" | "resolved" | "disputed";
 export type LifecyclePatch = {
   state?: MarketState | undefined;
   proposed?: Proposed | null;
@@ -41,11 +41,18 @@ export type Market = {
   /** Zero-trade / brand-new markets chart a flat opening line, not synthetic swings. */
   flat?: boolean | undefined;
   /** Daily crypto target-price round (East Africa Time). */
-  eat?: { sym: string; target: number } | undefined;
+  eat?: {
+    sym: string;
+    target: number;
+    round?: number;
+    currentPrice?: number;
+    targetPrice?: number;
+  } | undefined;
   sport?: {
     league: string;
     home: string;
     away: string;
+    kickoff?: string;
     liveMin?: number;
     homeCrest?: string | undefined;
     awayCrest?: string | undefined;
@@ -473,27 +480,27 @@ export function setBinaryProb(id: string, yes: number, at = Date.now()) {
 /** Replace the in-memory event list with public markets from the database. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function mapDbMarket(r: Record<string, any>): Market {
-  const outcomes = Array.isArray(r.outcomes) ? (r.outcomes as Outcome[]) : [];
-  const thumb = (r.thumb as Market["thumb"] | null) ?? { text: String(r.category ?? "").slice(0, 3).toUpperCase(), tone: "primary" };
+  const outcomes = Array.isArray(r["outcomes"]) ? (r["outcomes"] as Outcome[]) : [];
+  const thumb = (r["thumb"] as Market["thumb"] | null) ?? { text: String(r["category"] ?? "").slice(0, 3).toUpperCase(), tone: "primary" };
   return {
-    id: String(r.id),
-    question: String(r.title ?? ""),
-    category: String(r.category ?? ""),
-    thumb: r.image ? { ...thumb, img: String(r.image) } : thumb,
-    volume: Number(r.traded ?? 0),
-    endsLabel: String(r.ends ?? ""),
+    id: String(r["id"]),
+    question: String(r["title"] ?? ""),
+    category: String(r["category"] ?? ""),
+    thumb: r["image"] ? { ...thumb, img: String(r["image"]) } : thumb,
+    volume: Number(r["traded"] ?? 0),
+    endsLabel: String(r["ends"] ?? ""),
     outcomes,
-    rules: String(r.rules ?? ""),
-    oracle: String(r.oracle ?? ""),
-    news: Array.isArray(r.news) ? (r.news as News[]) : [],
+    rules: String(r["rules"] ?? ""),
+    oracle: String(r["oracle"] ?? ""),
+    news: Array.isArray(r["news"]) ? (r["news"] as News[]) : [],
     comments: [],
-    ...(r.hot ? { hot: { change: 0 } } : {}),
-    ...(r.closes_at ? { closesAt: Date.parse(String(r.closes_at)) } : {}),
-    featured: Boolean(r.featured),
-    state: (r.state as MarketState) ?? "open",
-    ...(r.winning_outcome ? { finalOutcome: String(r.winning_outcome) } : {}),
-    ...(r.sport ? { sport: r.sport as NonNullable<Market["sport"]> } : {}),
-    flat: Number(r.traded ?? 0) === 0,
+    ...(r["hot"] ? { hot: { change: 0 } } : {}),
+    ...(r["closes_at"] ? { closesAt: Date.parse(String(r["closes_at"])) } : {}),
+    featured: Boolean(r["featured"]),
+    state: (r["state"] as MarketState) ?? "open",
+    ...(r["winning_outcome"] ? { finalOutcome: String(r["winning_outcome"]) } : {}),
+    ...(r["sport"] ? { sport: r["sport"] as NonNullable<Market["sport"]> } : {}),
+    flat: Number(r["traded"] ?? 0) === 0,
   };
 }
 

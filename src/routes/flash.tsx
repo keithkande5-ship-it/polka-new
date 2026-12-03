@@ -82,6 +82,14 @@ type ChartMode = "line" | "candle" | "chance";
 type Timeframe = "60s" | "5m" | "10m" | "15m";
 type OddsDisplay = "multiplier" | "percentage";
 type FlashRoundPhase = "next" | "active";
+type FlashBotTrade = { id: string; user: string; side: "UP" | "DOWN"; stake: number; time: string };
+type FlashComment = {
+  id: string;
+  user: string;
+  text: string;
+  time: string;
+  sentiment?: "UP" | "DOWN";
+};
 
 const FLASH_NEXT_SECONDS = 3;
 
@@ -443,7 +451,7 @@ function Flash() {
   const [lockP, setLockP] = useState<number | null>(null);
 
   // Simulated preview activity; these are not real user trades.
-  const [botTrades, setBotTrades] = useState([
+  const [botTrades, setBotTrades] = useState<FlashBotTrade[]>([
     { id: "b1", user: "0x7a…e4", side: "UP" as const, stake: 250, time: "2s ago" },
     { id: "b2", user: "Kamau.eth", side: "DOWN" as const, stake: 100, time: "5s ago" },
     { id: "b3", user: "CryptoOtieno", side: "UP" as const, stake: 500, time: "11s ago" },
@@ -451,7 +459,7 @@ function Flash() {
     { id: "b5", user: "Wanjiku_t", side: "DOWN" as const, stake: 200, time: "27s ago" },
   ]);
 
-  const [comments, setComments] = useState([
+  const [comments, setComments] = useState<FlashComment[]>([
     { id: "c1", user: "satoshi.ke", text: "Bullish divergence on the 5m candles!", time: "1m ago", sentiment: "UP" as const },
     { id: "c2", user: "AminaTrades", text: "Holding the price to beat nicely this round.", time: "3m ago", sentiment: "UP" as const },
     { id: "c3", user: "NairobiWhale", text: "Heavy sell pressure incoming on Binance spot.", time: "6m ago", sentiment: "DOWN" as const },
@@ -464,8 +472,8 @@ function Flash() {
 
     const interval = window.setInterval(() => {
       const side = Math.random() > 0.48 ? "UP" : "DOWN";
-      const username = names[Math.floor(Math.random() * names.length)];
-      const stakeAmount = stakes[Math.floor(Math.random() * stakes.length)];
+      const username = names[Math.floor(Math.random() * names.length)] ?? "Trader";
+      const stakeAmount = stakes[Math.floor(Math.random() * stakes.length)] ?? 50;
 
       setBotTrades((previous) => [
         {
@@ -592,7 +600,7 @@ function Flash() {
   const pUp = flashProbability(price, lockP, remaining);
   const lockUp = flashLockout(pUp);
   const lockDown = flashLockout(1 - pUp);
-  const tradeAllowed = canTradeFlash(remaining);
+  const tradeAllowed = canTradeFlash(remaining, phase !== "active");
   const rakePct = useRake();
 
   const meta = useMemo(() => roundMeta(round ?? 0), [round]);
@@ -660,7 +668,7 @@ function Flash() {
     if (
       !addPosition({
         marketId: "flash",
-        marketTitle: `${asset.sym} ${timeframe} Up or Down`,
+        title: `${asset.sym} ${timeframe} Up or Down`,
         outcome: side.toUpperCase() as "UP" | "DOWN",
         stake: amount,
         mult,

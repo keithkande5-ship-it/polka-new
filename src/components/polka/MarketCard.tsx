@@ -423,7 +423,11 @@ export function MarketCard({ m: base }: { m: Market }) {
           </Link>
         )}
         <div className="tabular">
-          <CardCountdown closesAt={m.closesAt} label={m.endsLabel} />
+          {m.closesAt !== undefined ? (
+            <CardCountdown closesAt={m.closesAt} label={m.endsLabel} />
+          ) : (
+            <span>{m.endsLabel || "—"}</span>
+          )}
         </div>
       </div>
     </div>

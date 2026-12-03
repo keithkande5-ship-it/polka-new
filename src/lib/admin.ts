@@ -86,9 +86,20 @@ export function hydrateLinks() {
         if (!data) return;
         const linksRow = data.find((r) => r.key === "site_links");
         const alertRow = data.find((r) => r.key === "site_alert");
+        const alertValue = alertRow?.value;
+        const alertRecord =
+          alertValue && typeof alertValue === "object" && !Array.isArray(alertValue)
+            ? alertValue
+            : null;
+        const alertText = alertRecord?.["text"];
+        const alertTone = alertRecord?.["tone"];
         setAdmin((s) => ({
           links: linksRow ? { ...s.links, ...(linksRow.value as Partial<SiteLinks>) } : s.links,
-          alert: alertRow ? (alertRow.value as State["alert"]) : s.alert,
+          alert: alertRow
+            ? typeof alertText === "string" && alertText.trim()
+              ? { text: alertText, tone: alertTone === "red" ? "red" : "amber" }
+              : null
+            : s.alert,
         }));
       });
   }

@@ -47,10 +47,15 @@ function Rewards() {
   const [loadingClaim, setLoadingClaim] = useState(true);
 
     useEffect(() => {
-    const uid = user?.id;
-    if (!uid) return;
     let active = true;
     async function loadClaim() {
+      const uid = user?.id;
+      if (!uid) {
+        setUserClaim(null);
+        setLoadingClaim(false);
+        return;
+      }
+      setLoadingClaim(true);
       const { data } = await supabase
         .from("referral_commissions")
         .select("id, amount, source_trade_id")

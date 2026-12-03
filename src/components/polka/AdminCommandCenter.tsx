@@ -1,5 +1,6 @@
 import { vaultPost, useVault } from "@/lib/trading-rules";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { Download, Gavel, Wallet, Radio, RotateCcw, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -691,7 +692,7 @@ export function BroadcastOperations() {
               .from("site_settings")
               .upsert({
                 key: "site_alert",
-                value: null,
+                value: { text: "", tone: "amber" },
                 is_public: true,
                 updated_at: new Date().toISOString(),
               })

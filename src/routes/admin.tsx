@@ -413,10 +413,12 @@ function Studio() {
         closes_at: closes ? new Date(closes).toISOString() : null,
         ends: closes ? new Date(closes).toLocaleDateString("en-KE") : existing.endsLabel,
         featured,
-        rules: rules.trim() || undefined,
-        oracle: source.trim() || undefined,
+        ...(rules.trim() ? { rules: rules.trim() } : {}),
+        ...(source.trim() ? { oracle: source.trim() } : {}),
         image: image ?? null,
-        thumb: { ...existing.thumb, img: image ?? undefined },
+        thumb: image
+          ? { ...existing.thumb, img: image }
+          : { text: existing.thumb.text, tone: existing.thumb.tone },
       }).eq("id", editing).then(({ error }) => {
         if (error) toast.error("Database error updating market: " + error.message);
         else toast.success("Market updated live in database across all devices!");
@@ -440,7 +442,16 @@ function Studio() {
         .slice(0, 48) +
       "-" +
       Date.now().toString(36);
-     const marketPayload = {
+    const sport = sportOn
+      ? {
+          league: league.trim(),
+          home: home.trim(),
+          away: away.trim(),
+          ...(homeCrest?.trim() ? { homeCrest: homeCrest.trim() } : {}),
+          ...(awayCrest?.trim() ? { awayCrest: awayCrest.trim() } : {}),
+        }
+      : undefined;
+    const marketPayload = {
       id,
       title: q.trim(),
       category: chosen,
@@ -450,7 +461,7 @@ function Studio() {
           ? `${home.trim()[0] ?? "H"}${away.trim()[0] ?? "A"}`.toUpperCase()
           : q.trim().slice(0, 2).toUpperCase(),
         tone: "primary" as const,
-        img: image ?? undefined,
+        ...(image ? { img: image } : {}),
       },
       seed,
       traded: seed,
@@ -464,23 +475,18 @@ function Studio() {
         day: "numeric",
         year: "numeric",
       }),
-      outcomes: labels.map((l, i) => ({
-        id: `o${i}`,
-        label: l.trim() || `Outcome ${i + 1}`,
-        prob: Math.round((1 / n) * 1000) / 1000,
-        ...(outImgs[i]?.trim() ? { img: outImgs[i]!.trim() } : {}),
-      })),
-         rules: rules.trim(),
+      outcomes: labels.map((l, i) => {
+        const img = outImgs[i]?.trim();
+        return {
+          id: `o${i}`,
+          label: l.trim() || `Outcome ${i + 1}`,
+          prob: Math.round((1 / n) * 1000) / 1000,
+          ...(img ? { img } : {}),
+        };
+      }),
+      rules: rules.trim(),
       oracle: source.trim(),
-      sport: sportOn
-        ? {
-            league: league.trim(),
-            home: home.trim(),
-            away: away.trim(),
-            homeCrest: homeCrest || undefined,
-            awayCrest: awayCrest || undefined,
-          }
-        : undefined,
+      ...(sport ? { sport } : {}),
     };
 
     void supabase
@@ -497,7 +503,7 @@ function Studio() {
           volume: seed,
           endsLabel: marketPayload.ends,
           closesAt: Date.parse(closes),
-          sport: marketPayload.sport,
+          state: "open" as const,
           news: [],
           comments: [],
         });

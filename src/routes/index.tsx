@@ -47,6 +47,7 @@ function Home() {
       const t = setTimeout(() => setInitialLoading(false), 150);
       return () => clearTimeout(t);
     }
+    return undefined;
   }, [marketVersion]);
 
   useEffect(() => {
@@ -67,7 +68,10 @@ function Home() {
       // 2. Status Filter
       const isSettled = m.state === "settled" || m.state === "resolved";
       const isDisputed = m.state === "disputed";
-      const isClosed = !isSettled && !isDisputed && ((m.state === "closed") || (Boolean(m.closesAt) && m.closesAt <= Date.now()));
+      const isClosed =
+        !isSettled &&
+        !isDisputed &&
+        (m.state === "closed" || (m.closesAt !== undefined && m.closesAt <= Date.now()));
 
       if (status === "active") {
         if (isClosed || isDisputed || isSettled) return false;
@@ -90,7 +94,7 @@ function Home() {
       return true;
     }).sort((a, b) => {
       if (sort === "trending") return b.volume - a.volume;
-      if (sort === "closing") return a.closesAt - b.closesAt;
+      if (sort === "closing") return (a.closesAt ?? Infinity) - (b.closesAt ?? Infinity);
       return b.id.localeCompare(a.id); // Newest
     });
   }, [cat, status, sort, searchQuery, marketVersion]);
