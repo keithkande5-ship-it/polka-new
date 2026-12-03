@@ -51,24 +51,25 @@ function coinImg(m: Market): string | undefined {
   return undefined;
 }
 
-export function Thumb({ m, size = 36 }: { m: Market; size?: number }) {
+export function Thumb({ m, size = 38 }: { m: Market; size?: number }) {
   const img = m.thumb.img || coinImg(m);
   return (
     <div
       style={{ width: size, height: size }}
       className={cn(
-        "grid shrink-0 place-items-center overflow-hidden rounded-lg text-[10px] font-bold leading-none tracking-tight",
-        tones[m.thumb.tone],
+        "grid shrink-0 place-items-center overflow-hidden text-[10px] font-bold leading-none tracking-tight",
+        img ? "rounded-md bg-transparent" : cn("rounded-md", tones[m.thumb.tone]),
       )}
     >
       {img ? (
-        <img src={img} alt="" className="h-full w-full object-cover" />
+        <img src={img} alt="" className="h-full w-full object-contain drop-shadow-none" />
       ) : (
         <span className={m.thumb.text.length <= 2 ? "text-base" : ""}>{m.thumb.text}</span>
       )}
     </div>
   );
 }
+
 
 export function Logo({ className, size = 24 }: { className?: string; size?: number }) {
   return (
