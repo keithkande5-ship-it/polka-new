@@ -32,7 +32,7 @@ import { fmtKES, fmtDateTime } from "@/lib/markets";
 import { cashierQuote, normalizePhone } from "@/lib/trading-rules";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
-import { startDeposit, checkCashier } from "@/lib/cashier.functions";
+import { startDeposit, checkCashier, startWithdrawal } from "@/lib/cashier.functions";
 import { Btn3D } from "./ui";
 import { Avatar, AccountOnboarding } from "./AccountUI";
 import { TradePanel } from "./TradePanel";
@@ -203,21 +203,38 @@ export function Cashier() {
       setFailMsg(msg);
       setStage("failed");
     };
-    if (!deposit) {
-      if (quoted.amount < 50) return fail("Minimum withdrawal is KES 50");
-      void supabase
-        .rpc("request_withdrawal", { 
-  p_amount: quoted.amount, 
-  p_fee: quoted.fee, 
-  p_phone: (normalizePhone(phone) ?? phone).replace(/^\+/, "") 
-})
-        .then(({ error }) => {
-          if (error) return fail(error.message || "Withdrawal failed, try again later");
+      if (!deposit) {
+      if (quoted.amount < 20) return fail("Minimum withdrawal is KES 20");
+      startWithdrawal({
+        data: {
+          amount: quoted.amount,
+          phone: (normalizePhone(phone) ?? phone).replace(/^\+/, ""),
+        },
+      })
+        .then(({ autoDispatched }) => {
           adjustBalance(-quoted.amount);
-          recordCashierTx({ kind: "withdraw", amount: quoted.amount, at: Date.now(), receipt: "PENDING", status: "pending" });
-          pushNotif({ kind: "mpesa", title: "Withdrawal requested", body: `${fmtKES(quoted.net)} will be sent to your M-Pesa` });
+          recordCashierTx({
+            kind: "withdraw",
+            amount: quoted.amount,
+            at: Date.now(),
+            receipt: autoDispatched ? "DISPATCHED" : "PENDING_REVIEW",
+            status: autoDispatched ? "processing" : "pending",
+          });
+          pushNotif({
+            kind: "mpesa",
+            title: autoDispatched ? "Withdrawal sent" : "Withdrawal requested",
+            body: autoDispatched
+              ? `${fmtKES(quoted.net)} dispatched to your M-Pesa!`
+              : `${fmtKES(quoted.net)} submitted for admin review`,
+          });
+          toast.success(
+            autoDispatched
+              ? "Payout dispatched to your M-Pesa!"
+              : "Withdrawal submitted for admin review",
+          );
           setStage("done");
-        });
+        })
+        .catch((err: Error) => fail(err.message || "Withdrawal failed, try again later"));
       return;
     }
     startDeposit({ data: { amount: quoted.amount, phone } })
@@ -506,10 +523,10 @@ export function Onboarding() {
     }
   }, [onboarding]);
 
-  // Once-per-day scroll trigger when user has no saved phone number
+  // Once-per-day scroll trigger ONLY for logged-in users who have no phone saved in DB
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const saved = localStorage.getItem("polka_safaricom_phone") || user?.phone;
+    if (typeof window === "undefined" || !user) return;
+    const saved = user.phone || localStorage.getItem("polka_safaricom_phone");
     if (saved) return;
 
     const lastDismissed = localStorage.getItem("polka_daily_phone_prompt");
