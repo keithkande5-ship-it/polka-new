@@ -64,6 +64,47 @@ export function Treasury() {
   const vault = ledger.balance;
   const [topup, setTopup] = useState(0);
   const open = positions.filter((p) => p.status === "open" && p.marketId !== "flash");
+  const liability = [...new Set(open.map((p) => ptype VaultRow = { id: number; entry_type: string; amount: number; ref_id: string | null; balance_after: number; created_at: string };
+
+export function Treasury() {
+  const { positions } = useStore();
+  const [topup, setTopup] = useState(0);
+  const [vaultBalance, setVaultBalance] = useState(0);
+  const [totalPlayerBalances, setTotalPlayerBalances] = useState(0);
+  const [ledgerEntries, setLedgerEntries] = useState<VaultRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const loadTreasuryData = () => {
+    // 1. Live Vault balance and history from vault_ledger
+    supabase
+      .from("vault_ledger")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(50)
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setLedgerEntries(data as VaultRow[]);
+          setVaultBalance(Number(data[0].balance_after ?? 0));
+        }
+      });
+
+    // 2. Sum of all player balances from Supabase profiles
+    supabase
+      .from("profiles")
+      .select("balance")
+      .then(({ data }) => {
+        if (data) {
+          const total = data.reduce((sum, p) => sum + Number(p.balance ?? 0), 0);
+          setTotalPlayerBalances(total);
+        }
+      });
+  };
+
+  useEffect(() => {
+    loadTreasuryData();
+  }, []);
+
+  const open = positions.filter((p) => p.status === "open" && p.marketId !== "flash");
   const liability = [...new Set(open.map((p) => p.marketId))].reduce((sum, id) => {
     const ps = open.filter((p) => p.marketId === id);
     return (
@@ -76,26 +117,44 @@ export function Treasury() {
       )
     );
   }, 0);
-  const cover = solvencyCoverage(vault, balance, liability);
+  const cover = solvencyCoverage(vaultBalance, totalPlayerBalances, liability);
   const { settlements } = useCommandState();
   const realized = settlements.reduce((sum, s) => sum + s.rake, 0);
   const estimate = (open.reduce((sum, p) => sum + p.stake, 0) * DEFAULT_EVENT_POT_RAKE_BPS) / 10000;
+
+  const handleTopup = async () => {
+    if (topup <= 0) return;
+    setLoading(true);
+    const { error } = await supabase.rpc("vault_topup", {
+      p_amount: topup,
+      p_note: "Operator manual float top-up",
+    });
+    setLoading(false);
+    if (error) {
+      toast.error("Vault top-up failed: " + error.message);
+    } else {
+      toast.success(`Added ${fmtKES(topup)} to central vault ledger!`);
+      setTopup(0);
+      loadTreasuryData();
+    }
+  };
+
   return (
     <section className="space-y-6">
-      <div className="flex items-center gap-2 text-sm">
-        <Wallet className="size-4 text-up" /> Central vault
+      <div className="flex items-center gap-2 text-sm font-semibold">
+        <Wallet className="size-4 text-up" /> Central Vault & Treasury (Live Database)
       </div>
       <p className="text-xs text-muted-foreground">
-        Market seeds draw from the vault; Flash house P&L and rake sweep back into it.
+        Live database float ledger. Market seeds draw from the vault; cashier deposits, Flash P&L, and rake settle here.
       </p>
       <div className="grid gap-x-6 sm:grid-cols-3">
-        <Metric label="Central vault balance" value={fmtKES(vault)} />
-        <Metric label="Total player wallet balances" value={fmtKES(balance)} />
-        <Metric label="Active open liabilities · worst outcome" value={fmtKES(liability)} />
+        <Metric label="Live Central Vault Balance" value={fmtKES(vaultBalance)} tone="text-up font-bold" />
+        <Metric label="Total Player Balances (All Users)" value={fmtKES(totalPlayerBalances)} />
+        <Metric label="Active Open Liabilities · Worst Case" value={fmtKES(liability)} />
       </div>
       <label className="block max-w-xs text-xs text-muted-foreground">
-        Top up vault (KES)
-        <div className="flex gap-2">
+        Top up Central Vault float (KES)
+        <div className="mt-1 flex gap-2">
           <Input
             aria-label="Vault top-up"
             type="number"
@@ -103,22 +162,24 @@ export function Treasury() {
             value={topup}
             onChange={(e) => setTopup(Math.max(0, Number(e.target.value) || 0))}
           />
-          <button
+          <Button
             type="button"
-            className="rounded-md border px-3 font-semibold text-foreground"
-            onClick={() => topup > 0 && (vaultPost("topup", topup, "Operator top-up"), setTopup(0))}
+            disabled={loading || topup <= 0}
+            onClick={handleTopup}
           >
-            Add
-          </button>
+            {loading ? "Adding..." : "Add to Vault"}
+          </Button>
         </div>
       </label>
       <div className="max-h-56 overflow-auto border-y text-xs">
-        {ledger.entries.length === 0 && <p className="py-3 text-muted-foreground">No vault movements yet.</p>}
-        {ledger.entries.map((e) => (
+        {ledgerEntries.length === 0 && <p className="py-3 text-muted-foreground">No vault movements in database yet.</p>}
+        {ledgerEntries.map((e) => (
           <div key={e.id} className="flex justify-between gap-3 border-b py-1.5 last:border-0">
-            <span className="truncate">{e.note}</span>
-            <span className={`num shrink-0 ${e.amount >= 0 ? "text-up" : "text-down"}`}>
-              {e.amount >= 0 ? "+" : ""}{fmtKES(e.amount)}
+            <span className="truncate">
+              <b>{e.entry_type.toUpperCase()}</b>: {e.ref_id || "Direct float"} · {new Date(e.created_at).toLocaleString()}
+            </span>
+            <span className={`num shrink-0 font-mono ${Number(e.amount) >= 0 ? "text-up" : "text-down"}`}>
+              {Number(e.amount) >= 0 ? "+" : ""}{fmtKES(Number(e.amount))} (Bal: {fmtKES(Number(e.balance_after))})
             </span>
           </div>
         ))}
@@ -137,20 +198,17 @@ export function Treasury() {
           className="mt-4 h-2 w-full accent-up"
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          Required cover {fmtKES(cover.required)} · wallet balances + maximum open payouts
+          Required cover {fmtKES(cover.required)} · total player balances + maximum open payouts
         </p>
       </div>
       <div className="grid gap-x-6 sm:grid-cols-2">
         <Metric label="Realized rake · guarded settlements" value={fmtKES(realized, 2)} />
         <Metric label="Unrealized rake · 5% open-stake estimate" value={fmtKES(estimate, 2)} />
       </div>
-      <p className="text-xs text-muted-foreground">
-        Event rake is retained from the losing pool; unrealized estimates are not collected revenue.
-        Flash is excluded from this event desk.
-      </p>
     </section>
   );
 }
+
 
 // React session state is shared by mounted command workspaces; no payment service or private data.
 type SettlementRecord = { market: string; rake: number; payout: number };
@@ -642,6 +700,21 @@ export function BroadcastOperations() {
   const { alert, triggers } = useAdmin();
   const [text, setText] = useState(alert?.text ?? "");
   const [tone, setTone] = useState<"amber" | "red">(alert?.tone ?? "amber");
+
+  useEffect(() => {
+    supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "site_alert")
+      .maybeSingle()
+      .then(({ data }) => {
+        const val = data?.value as { text?: string; tone?: "amber" | "red" } | undefined;
+        if (val && typeof val.text === "string") {
+          setText(val.text);
+          setTone(val.tone === "red" ? "red" : "amber");
+        }
+      });
+  }, []);
   const [tutorial, setTutorial] = useState<"home" | "flash" | null>(null);
   const [run, setRun] = useState(0);
   return (
