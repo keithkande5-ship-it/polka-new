@@ -79,3 +79,39 @@ export const releaseWithdrawal = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+/** Trader: request an M-Pesa withdrawal. Auto-dispatches to PalPluss B2C if <= 10,000 KES, holds for admin if larger. */
+export const startWithdrawal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ amount: z.number().int().min(20).max(150000), phone: z.string().max(20) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const pal = await import("./palpluss.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const phone = pal.toMsisdn(data.phone);
+    if (!phone) throw new Error("Enter a valid Safaricom number");
+
+    const q = cashierQuote(data.amount, false);
+    const { data: txId, error: rpcErr } = await context.supabase.rpc("request_withdrawal", {
+      p_amount: data.amount,
+      p_fee: q.fee,
+      p_phone: phone,
+    });
+    if (rpcErr || !txId) throw new Error(rpcErr?.message ?? "Could not initiate withdrawal");
+
+    const id = typeof txId === "string" ? txId : (txId as { id?: string })?.id ?? String(txId);
+
+    // Auto-dispatch payouts (<= KES 10,000) directly via PalPluss B2C
+    let autoDispatched = false;
+    if (q.net <= 10000) {
+      try {
+        const reference = "WD" + crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+        await supabaseAdmin.from("cashier_transactions").update({ reference, status: "processing" }).eq("id", id);
+        const payout = await pal.b2cPayout({ amount: q.net, phone, reference });
+        await supabaseAdmin.from("cashier_transactions").update({ palpluss_id: payout.transactionId }).eq("id", id);
+        autoDispatched = true;
+      } catch (e) {
+        console.error("Auto-payout failed, keeping in review queue:", e);
+      }
+    }
+
+    return { id, autoDispatched };
+  });
