@@ -46,7 +46,8 @@ export function TradePanel({
   if (!m) return <p>Market unavailable.</p>;
   const o = m.outcomes.find((x) => x.id === sel) ?? m.outcomes[0];
   if (!o) return <p>No outcomes available.</p>;
-  const frozen = !!m.state && m.state !== "open";
+  const isExpired = (m.closes_at ? new Date(m.closes_at).getTime() : 0) <= Date.now() || (m.ends ? new Date(m.ends).getTime() : 0) <= Date.now();
+  const frozen = (!!m.state && m.state !== "open") || isExpired;
   const blocked = !canBuy(positions, m.id, o.label);
   const idx = m.outcomes.indexOf(o);
   const binary = m.outcomes.length === 2;
