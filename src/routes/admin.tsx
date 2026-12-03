@@ -979,20 +979,38 @@ function Site() {
             onChange={(e) => setN({ ...n, url: e.target.value })}
           />
         </div>
-        <Btn3D
+                <Btn3D
           variant="primary"
           className="mt-3 h-10 px-5"
-          onClick={() => {
+          onClick={async () => {
             if (!n.source || !n.title || !/^https?:\/\//.test(n.url))
               return toast.error("Fill source, headline and a https link.");
+            
+            const targetM = markets.find((x) => x.id === nmid);
+            const currentNews = Array.isArray(targetM?.news) ? targetM.news : [];
+            const newEntry = { source: n.source, title: n.title, url: n.url, time: "Just now" };
+            const updated = [newEntry, ...currentNews];
+
             setAdmin((s) => ({ news: [{ ...n, ago: "now", marketId: nmid }, ...s.news] }));
-            setN({ source: "", title: "", url: "" });
-            toast.success("Published to market page");
+            if (targetM) targetM.news = updated;
+
+            const { error } = await supabase
+              .from("markets")
+              .update({ news: updated })
+              .eq("id", nmid);
+
+            if (error) {
+              toast.error("Database save failed: " + error.message);
+            } else {
+              toast.success("Verified news saved live to Supabase!");
+              setN({ source: "", title: "", url: "" });
+            }
             return undefined;
           }}
         >
           Publish
         </Btn3D>
+
         <div className="mt-3 space-y-1 text-xs">
           {news.map((x, i) => (
             <p key={i}>
