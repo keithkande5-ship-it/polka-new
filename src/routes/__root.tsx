@@ -96,14 +96,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "geo.placename", content: "Nairobi" },
       { name: "content-language", content: "en-KE" },
       { name: "keywords", content: "prediction market Kenya, bet on Kenya politics, M-Pesa prediction market, Kenya election odds 2027, FKF predictions, Mashemeji Derby odds, KES dollar forecast, CBK rate predictions, 5050 markets alternative, polymarket kenya, polymarket alternative kenya" },
-      { property: "og:site_name", content: "Polka Kenya" },
+          { property: "og:site_name", content: "Polka Kenya" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://polka.co.ke/" },
       { property: "og:title", content: "Polka — Kenya's Largest Prediction Market" },
       { property: "og:description", content: "Trade on Kenyan politics, FKF football, USD/KES exchange rates, and breaking events with instant M-Pesa deposits and payouts." },
+      { property: "og:image", content: "https://polka.co.ke/logo-dark.png" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Polka — Kenya's Largest Prediction Market" },
       { name: "twitter:description", content: "Predict outcomes in Kenya and win real money with instant M-Pesa cashouts." },
+      { name: "twitter:image", content: "https://polka.co.ke/logo-dark.png" },
+    ],
+
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": "Polka",
+          "url": "https://polka.co.ke",
+          "logo": "https://polka.co.ke/logo-dark.png",
+          "sameAs": ["https://x.com/polkakenya"]
+        }),
+      },
     ],
 
     links: [
@@ -119,6 +135,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "icon",
+        href: "/favicon.ico",
+        sizes: "any",
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "192x192",
+        href: "/logo-dark.png",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: "/logo-dark.png",
+      },
+      {
+        rel: "icon",
         type: "image/png",
         href: "/favicon-dark.png",
         media: "(prefers-color-scheme: dark)",
@@ -130,6 +161,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         media: "(prefers-color-scheme: light)",
       },
     ],
+
   }),
   shellComponent: RootShell,
   component: RootComponent,
