@@ -138,15 +138,21 @@ export function UsersWorkspace() {
     if (filter === "new") return now - u.joined < 7 * DAY;
     return true;
   });
-  const patch = (h: string, p: Partial<DirUser>) => {
+    const patch = async (h: string, p: Partial<DirUser>) => {
     setUsers((us) => us.map((u) => (u.handle === h ? { ...u, ...p } : u)));
-    if (triggers.account)
-      pushNotif({
-        kind: "info",
-        title: "Account action (preview)",
-        body: `@${h} · ${p.frozen !== undefined ? (p.frozen ? "Directory account frozen" : "Directory account restored") : "Directory account updated"}`,
-      });
+    const dbPayload: Record<string, any> = {};
+    if (p.frozen !== undefined) dbPayload.frozen = p.frozen;
+    if (p.balance !== undefined) dbPayload.balance = p.balance;
+    if (Object.keys(dbPayload).length > 0) {
+      const { error } = await supabase.from("profiles").update(dbPayload).eq("handle", h);
+      if (error) {
+        toast.error("Database update failed: " + error.message);
+      } else {
+        toast.success(`@${h} updated live in database across all devices!`);
+      }
+    }
   };
+  
   const sel = all.find((u) => u.handle === open);
   const kenya = all.filter((u) => u.region === "Kenya").length;
   const devices = (["Android", "iOS", "Desktop"] as const).map(
