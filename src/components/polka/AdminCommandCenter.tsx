@@ -58,13 +58,8 @@ export function Metric({
     </div>
   );
 }
-export function Treasury() {
-  const { balance, positions } = useStore();
-  const ledger = useVault();
-  const vault = ledger.balance;
-  const [topup, setTopup] = useState(0);
-  const open = positions.filter((p) => p.status === "open" && p.marketId !== "flash");
-  const liability = [...new Set(open.map((p) => ptype VaultRow = { id: number; entry_type: string; amount: number; ref_id: string | null; balance_after: number; created_at: string };
+
+type VaultRow = { id: number; entry_type: string; amount: number; ref_id: string | null; balance_after: number; created_at: string };
 
 export function Treasury() {
   const { positions } = useStore();
