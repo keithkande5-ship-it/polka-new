@@ -352,37 +352,59 @@ export function Cashier() {
                   No M-Pesa transactions yet.
                 </p>
               )}
-              {cashierLog.map((tx) => (
-                <div
-                  key={tx.id}
-                  className="flex items-center gap-3 rounded-lg bg-muted p-3 text-xs"
-                >
-                  <Smartphone
-                    className={cn(
-                      "h-4 w-4 shrink-0",
-                      tx.kind === "deposit" ? "text-up" : "text-chart-4",
+                            {cashierLog.map((tx) => {
+                const isWithdrawal = tx.kind === "withdraw";
+                const isDone = tx.status === "completed";
+                const isFailed = tx.status === "failed";
+                const isProcessing = tx.status === "processing";
+                return (
+                  <div key={tx.id} className="rounded-lg bg-muted p-3 text-xs space-y-2">
+                    <div className="flex items-center gap-3">
+                      <Smartphone
+                        className={cn(
+                          "h-4 w-4 shrink-0",
+                          tx.kind === "deposit" ? "text-up" : "text-chart-4",
+                        )}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="num font-semibold">{tx.receipt || "M-PESA"}</p>
+                        <p className="text-muted-foreground">{fmtDateTime(tx.at)}</p>
+                      </div>
+                      <div className="text-right">
+                        <p
+                          className={cn(
+                            "num font-bold",
+                            tx.kind === "deposit" ? "text-up" : "text-down",
+                          )}
+                        >
+                          {tx.kind === "deposit" ? "+" : "−"}
+                          {fmtKES(tx.amount)}
+                        </p>
+                        <p className={cn("font-semibold capitalize", isDone ? "text-up" : isFailed ? "text-down" : "text-chart-4")}>
+                          {tx.kind} · {isDone ? "Completed" : isFailed ? "Failed" : isProcessing ? "Dispatched" : "Pending review"}
+                        </p>
+                      </div>
+                    </div>
+                    {isWithdrawal && (
+                      <div className="pt-1 border-t border-border/50">
+                        <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
+                          <span className={cn("font-semibold", !isFailed && "text-up")}>1. Requested</span>
+                          <span className={cn("font-semibold", (isProcessing || isDone) && "text-up")}>
+                            {tx.receipt === "PENDING_REVIEW" ? "2. Admin Review" : "2. Dispatched"}
+                          </span>
+                          <span className={cn("font-semibold", isDone ? "text-up" : isFailed ? "text-down" : "text-muted-foreground")}>
+                            {isFailed ? "3. Rejected" : "3. Paid to M-Pesa"}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-background overflow-hidden flex">
+                          <div className={cn("h-full", isFailed ? "w-full bg-down" : isDone ? "w-full bg-up" : isProcessing ? "w-2/3 bg-primary animate-pulse" : "w-1/3 bg-chart-4")} />
+                        </div>
+                      </div>
                     )}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="num font-semibold">{tx.receipt}</p>
-                    <p className="text-muted-foreground">{fmtDateTime(tx.at)}</p>
                   </div>
-                  <div className="text-right">
-                    <p
-                      className={cn(
-                        "num font-bold",
-                        tx.kind === "deposit" ? "text-up" : "text-down",
-                      )}
-                    >
-                      {tx.kind === "deposit" ? "+" : "−"}
-                      {fmtKES(tx.amount)}
-                    </p>
-                    <p className={cn("font-semibold capitalize", tx.status === "completed" ? "text-up" : tx.status === "failed" ? "text-down" : "text-chart-4")}>
-                      {tx.kind} · {tx.status === "completed" ? "Completed" : tx.status === "failed" ? "Unsuccessful" : "Pending"}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
+
               <p className="pt-3 text-xs font-semibold">Stake history</p>
               {positions.length === 0 && (
                 <p className="py-4 text-center text-sm text-muted-foreground">No stakes yet.</p>
