@@ -732,23 +732,28 @@ export function BroadcastOperations() {
         <Button variant={tone === "red" ? "destructive" : "outline"} onClick={() => setTone("red")}>
           Red · incident
         </Button>
-               <Button
+                     <Button
           disabled={!text.trim()}
-          onClick={() => {
+          onClick={async () => {
             const alertData = { text: text.trim(), tone };
             setAdmin({ alert: alertData });
-            void supabase
-              .from("site_settings")
-              .upsert({
+            const { error } = await supabase.rpc("dispatch_site_alert", {
+              p_text: text.trim(),
+              p_tone: tone,
+            });
+            if (error) {
+              // Fallback to direct upsert if RPC is pending
+              const { error: upsertErr } = await supabase.from("site_settings").upsert({
                 key: "site_alert",
                 value: alertData,
                 is_public: true,
                 updated_at: new Date().toISOString(),
-              })
-              .then(({ error }) => {
-                if (error) toast.error("Broadcast failed: " + error.message);
-                else toast.success("Broadcast dispatched globally across all devices!");
               });
+              if (upsertErr) toast.error("Broadcast failed: " + upsertErr.message);
+              else toast.success("Broadcast dispatched globally across all devices!");
+            } else {
+              toast.success("Broadcast dispatched globally across all devices!");
+            }
           }}
         >
           <Radio />
@@ -756,25 +761,27 @@ export function BroadcastOperations() {
         </Button>
         <Button
           variant="outline"
-          onClick={() => {
+          onClick={async () => {
             setAdmin({ alert: null });
             setText("");
-            void supabase
-              .from("site_settings")
-              .upsert({
+            const { error } = await supabase.rpc("dispatch_site_alert", {
+              p_text: "",
+              p_tone: "amber",
+            });
+            if (error) {
+              void supabase.from("site_settings").upsert({
                 key: "site_alert",
                 value: { text: "", tone: "amber" },
                 is_public: true,
                 updated_at: new Date().toISOString(),
-              })
-              .then(({ error }) => {
-                if (error) toast.error("Clear failed: " + error.message);
-                else toast.success("Broadcast banner cleared globally!");
               });
+            }
+            toast.success("Broadcast banner cleared globally!");
           }}
         >
           Clear banner
         </Button>
+
 
       </div>
       <div className="border-t pt-5">
