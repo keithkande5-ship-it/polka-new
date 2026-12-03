@@ -1,4 +1,5 @@
 import { vaultPost, useVault } from "@/lib/trading-rules";
+import { releaseWithdrawal } from "@/lib/cashier.functions";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Download, Gavel, Wallet, Radio, RotateCcw, Play } from "lucide-react";
@@ -532,37 +533,39 @@ export function CashierOperations() {
                   <tr key={t.id} className="border-t">
                     <td className="py-4">{fmtDateTime(t.at)}</td>
                     <td>@{user?.handle}</td>
-                    <td>{user?.phone || "Not supplied"}</td>
+                                      <td>{t.phone || "Not supplied"}</td>
                     <td>{fmtKES(t.amount)}</td>
                     <td>{fmtKES(quote.fee)}</td>
                     <td>{fmtKES(quote.net)}</td>
-                    <td className={status === "released" ? "text-up" : "text-chart-4"}>{status}</td>
+                    <td className={status === "released" ? "text-up" : status === "processing" ? "text-chart-4" : "text-muted-foreground"}>{status}</td>
                     <td>
                       <div className="flex gap-2">
-                                                <Button
+                        <Button
                           size="sm"
-                          disabled={status === "released"}
+                          disabled={status === "released" || status === "processing"}
                           onClick={() => {
-                            setStates((s) => ({ ...s, [t.id]: "released" }));
-                            void supabase
-                              .from("cashier_transactions")
-                              .update({ status: "completed" })
-                              .eq("id", t.id)
-                              .then(({ error }) => {
-                                if (error) toast.error("Database update error: " + error.message);
-                                else toast.success("Payout marked completed in database!");
-                              });
-                            if (triggers.withdrawal)
-                              pushNotif({
-                                kind: "mpesa",
-                                title: "Withdrawal dispatched",
-                                body: `${fmtKES(quote.net)} · ${t.receipt}`,
+                            setStates((s) => ({ ...s, [t.id]: "processing" }));
+                            releaseWithdrawal({ data: { id: t.id } })
+                              .then(() => {
+                                setStates((s) => ({ ...s, [t.id]: "released" }));
+                                toast.success("Payout dispatched live via PalPluss M-Pesa B2C!");
+                                if (triggers.withdrawal) {
+                                  pushNotif({
+                                    kind: "mpesa",
+                                    title: "Withdrawal dispatched",
+                                    body: `${fmtKES(quote.net)} · ${t.receipt}`,
+                                  });
+                                }
+                              })
+                              .catch((err: Error) => {
+                                setStates((s) => ({ ...s, [t.id]: "failed" }));
+                                toast.error("Payout dispatch failed: " + (err.message || "Unknown error"));
                               });
                           }}
                         >
-
-                          Release via M-Pesa (preview)
+                          Release via PalPluss M-Pesa
                         </Button>
+
                         <Button
                           size="sm"
                           variant="outline"
