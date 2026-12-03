@@ -46,7 +46,7 @@ export function TradePanel({
   if (!m) return <p>Market unavailable.</p>;
   const o = m.outcomes.find((x) => x.id === sel) ?? m.outcomes[0];
   if (!o) return <p>No outcomes available.</p>;
-  const isExpired = (m.closes_at ? new Date(m.closes_at).getTime() : 0) <= Date.now() || (m.ends ? new Date(m.ends).getTime() : 0) <= Date.now();
+  const isExpired = typeof m.closesAt === "number" && m.closesAt > 0 && m.closesAt <= Date.now();
   const frozen = (!!m.state && m.state !== "open") || isExpired;
   const blocked = !canBuy(positions, m.id, o.label);
   const idx = m.outcomes.indexOf(o);
@@ -150,22 +150,22 @@ export function TradePanel({
           <span>Multiplier</span>
           <Odometer value={mult} format={(v) => `${v.toFixed(2)}x`} className="text-foreground" />
         </div>
-        <div className="flex justify-between text-muted-foreground">
-          <span className="num">
-            {fmtKES(stake)} × {mult.toFixed(2)}
+              <div className="flex justify-between text-muted-foreground">
+          <span className="num font-semibold text-foreground">
+            +{fmtKES(Math.max(0, win - stake))}
           </span>
-          <span>Estimated return</span>
+          <span>Estimated profit</span>
         </div>
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>Platform Rake</span>
+          <span>Market fee</span>
           <span>
             {zeroLeft > 0
-              ? "0% · referral welcome bonus"
-              : `${DEFAULT_EVENT_POT_RAKE_BPS / 100}% on losing pot upon settlement`}
+              ? "0% · referral bonus"
+              : `${DEFAULT_EVENT_POT_RAKE_BPS / 100}% · ${fmtKES(m.volume)} vol`}
           </span>
         </div>
         <div className="flex items-end justify-between border-t pt-2">
-          <span className="font-medium">Projected payout</span>
+          <span className="font-medium">If you are right you receive</span>
           <Odometer
             value={win}
             format={(v) => fmtKES(v, 2)}
@@ -221,10 +221,10 @@ export function TradePanel({
           {stake > 0 && <span className="num">· {fmtKES(stake)}</span>}
         </Btn3D>
       )}
-      <p className="text-center text-[11px] text-muted-foreground">
+          <p className="text-center text-[11px] text-muted-foreground">
         {frozen
           ? "This market is no longer accepting new positions."
-          : "Buy and hold until settlement. Opposing outcomes are blocked."}
+          : "Buy what you think will happen? you can only buy one outcome."}
       </p>
     </div>
   );
