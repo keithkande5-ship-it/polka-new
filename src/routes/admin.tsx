@@ -342,6 +342,8 @@ function Studio() {
   const [seed, setSeed] = useState(DEFAULT_MARKET_SEED);
   const [closes, setCloses] = useState("");
   const [source, setSource] = useState("");
+  const [embedOn, setEmbedOn] = useState(false);
+  const [embedUrl, setEmbedUrl] = useState("");
   const isCustom = cat === "__custom";
   const n = labels.length;
   const split = seedSplit(seed, n);
@@ -381,6 +383,8 @@ function Studio() {
     setRules(m.rules);
     setImage(m.thumb.img ?? null);
     setFeatured(m.featured ?? !!m.hot);
+    setEmbedOn(Boolean(m.embedUrl));
+    setEmbedUrl(m.embedUrl ?? "");
     setCloses(
       m.closesAt
         ? new Date(m.closesAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
@@ -409,12 +413,13 @@ function Studio() {
         ...(source.trim() ? { oracle: source.trim() } : {}),
         thumb: { ...existing.thumb, img: image ?? undefined },
       });
-      void supabase.from("markets").update({
+        void supabase.from("markets").update({
         title: q.trim(),
         category: chosen,
         closes_at: closes ? new Date(closes).toISOString() : null,
         ends: closes ? new Date(closes).toLocaleDateString("en-KE") : existing.endsLabel,
         featured,
+        embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
         ...(rules.trim() ? { rules: rules.trim() } : {}),
         ...(source.trim() ? { oracle: source.trim() } : {}),
         image: image ?? null,
@@ -488,6 +493,7 @@ function Studio() {
       }),
       rules: rules.trim(),
       oracle: source.trim(),
+      embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
       ...(sport ? { sport } : {}),
     };
 
@@ -551,10 +557,24 @@ function Studio() {
             onChange={(e) => setImage(e.target.value || null)}
           />
         </label>
-        <label className="flex items-center gap-3 text-sm">
+              <label className="flex items-center gap-3 text-sm">
           <Checkbox checked={featured} onCheckedChange={(v) => setFeatured(v === true)} />
           Feature in Spotlight Carousel
         </label>
+        <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/20 p-3 md:col-span-2">
+          <label className="flex items-center gap-3 text-sm font-medium">
+            <Checkbox checked={embedOn} onCheckedChange={(v) => setEmbedOn(v === true)} />
+            Enable Interactive Data Feed (View Data Embed)
+          </label>
+          {embedOn && (
+            <Input
+              placeholder="Embed URL (e.g. TradingView chart, live tracker, coin feed)"
+              value={embedUrl}
+              onChange={(e) => setEmbedUrl(e.target.value)}
+              className="text-xs"
+            />
+          )}
+        </div>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <Input
