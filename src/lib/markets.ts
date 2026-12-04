@@ -57,7 +57,9 @@ export type Market = {
     homeCrest?: string | undefined;
     awayCrest?: string | undefined;
   };
-  embedUrl?: string | undefined;
+    embedUrl?: string | undefined;
+  embedTitle?: string | undefined;
+  embedButtonText?: string | undefined;
 };
 
 /** Decimal multiplier from implied probability. */
@@ -501,7 +503,9 @@ export function mapDbMarket(r: Record<string, any>): Market {
         state: (r["state"] as MarketState) ?? "open",
     ...(r["winning_outcome"] ? { finalOutcome: String(r["winning_outcome"]) } : {}),
     ...(r["sport"] ? { sport: r["sport"] as NonNullable<Market["sport"]> } : {}),
-    ...(r["embed_url"] ? { embedUrl: String(r["embed_url"]) } : {}),
+       ...(r["embed_url"] ? { embedUrl: String(r["embed_url"]) } : {}),
+    ...(r["embed_title"] ? { embedTitle: String(r["embed_title"]) } : {}),
+    ...(r["embed_button_text"] ? { embedButtonText: String(r["embed_button_text"]) } : {}),
     flat: Number(r["traded"] ?? 0) === 0,
   };
 }
