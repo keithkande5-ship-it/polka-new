@@ -344,6 +344,8 @@ function Studio() {
   const [source, setSource] = useState("");
   const [embedOn, setEmbedOn] = useState(false);
   const [embedUrl, setEmbedUrl] = useState("");
+  const [embedTitle, setEmbedTitle] = useState("");
+  const [embedButtonText, setEmbedButtonText] = useState("");
   const isCustom = cat === "__custom";
   const n = labels.length;
   const split = seedSplit(seed, n);
@@ -385,6 +387,8 @@ function Studio() {
     setFeatured(m.featured ?? !!m.hot);
     setEmbedOn(Boolean(m.embedUrl));
     setEmbedUrl(m.embedUrl ?? "");
+    setEmbedTitle(m.embedTitle ?? "");
+    setEmbedButtonText(m.embedButtonText ?? "");
     setCloses(
       m.closesAt
         ? new Date(m.closesAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
@@ -561,18 +565,35 @@ function Studio() {
           <Checkbox checked={featured} onCheckedChange={(v) => setFeatured(v === true)} />
           Feature in Spotlight Carousel
         </label>
-        <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/20 p-3 md:col-span-2">
+               <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/20 p-3 md:col-span-2">
           <label className="flex items-center gap-3 text-sm font-medium">
             <Checkbox checked={embedOn} onCheckedChange={(v) => setEmbedOn(v === true)} />
-            Enable Interactive Data Feed (View Data Embed)
+            Attach Live Data / Embed Widget
           </label>
           {embedOn && (
-            <Input
-              placeholder="Embed URL (e.g. TradingView chart, live tracker, coin feed)"
-              value={embedUrl}
-              onChange={(e) => setEmbedUrl(e.target.value)}
-              className="text-xs"
-            />
+            <div className="space-y-2 pt-1">
+              <textarea
+                placeholder="Embed URL or HTML widget snippet (e.g. Scoreaxis league table, TradingView, Twitter/X, or https://...)"
+                value={embedUrl}
+                onChange={(e) => setEmbedUrl(e.target.value)}
+                rows={3}
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono placeholder:text-muted-foreground outline-none focus:ring-1 focus:ring-primary"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <Input
+                  placeholder="Button Label (Default: View Data)"
+                  value={embedButtonText}
+                  onChange={(e) => setEmbedButtonText(e.target.value)}
+                  className="text-xs"
+                />
+                <Input
+                  placeholder="Feed Header Title (Default: Market Live Data Feed)"
+                  value={embedTitle}
+                  onChange={(e) => setEmbedTitle(e.target.value)}
+                  className="text-xs"
+                />
+              </div>
+            </div>
           )}
         </div>
       </div>
