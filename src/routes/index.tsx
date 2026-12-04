@@ -4,9 +4,10 @@ import { Search, Flame, TrendingUp, Clock, HelpCircle, ShieldAlert } from "lucid
 import { markets, useCategories, useMarketsVersion, type Market } from "@/lib/markets";
 import { MarketCard } from "@/components/polka/MarketCard";
 import { cn } from "@/lib/utils";
+import { PromoBanner } from "@/components/polka/PromoBanner";
+import { ComboDerbyCard } from "@/components/polka/ComboDerbyCard";
 import { Tutorial } from "@/components/polka/Tutorial";
 import { BackToTop } from "@/components/polka/BackToTop";
-import { PromoBanner } from "@/components/polka/PromoBanner";
 
 const TRENDING_TAGS = ["#KPLDerby", "#RutoApproval", "#USDKES", "#EPL", "#BTC"];
 
@@ -237,8 +238,11 @@ function Home() {
               Try switching category or clearing your search filters.
             </p>
           </div>
-        ) : (
+               ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-4 lg:gap-4">
+            {status === "active" && !searchQuery && (
+              <ComboDerbyCard />
+            )}
             {filteredMarkets.map((m) => (
               <MarketCard key={m.id} m={m} />
             ))}
