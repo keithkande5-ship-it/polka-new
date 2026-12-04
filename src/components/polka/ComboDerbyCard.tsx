@@ -5,73 +5,98 @@ import { toast } from "sonner";
 
 const TUTORIAL_STORAGE_KEY = "polka_derby_tutorial_seen";
 
-export function ComboDerbyCard() {
+export function ComboDerbyCard({
+  slides = [
+    {
+      title: "Crypto Combo Cup",
+      subtitle: "Pick your 3-coin combo & win the KES 25,000 community purse",
+      purse: "KES 25,000",
+      entry: "KES 100",
+      timeLeft: "14m left",
+      img: "", // Admin can paste custom vector illustration URL here
+    },
+  ],
+}: {
+  slides?: Array<{
+    title: string;
+    subtitle: string;
+    purse: string;
+    entry: string;
+    timeLeft: string;
+    img?: string;
+  }>;
+}) {
   const [modalOpen, setModalOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [dontShowAgain, setDontShowAgain] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Auto-slide carousel if multiple illustrations are provided
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [slides.length]);
+
+  const active = slides[currentSlide] ?? slides[0];
 
   const handleCardClick = () => {
     const skip = localStorage.getItem(TUTORIAL_STORAGE_KEY) === "true";
     if (skip) {
-      toast.info("Opening Crypto Combo Derby Room (KES 25,000 purse)...");
+      window.location.href = "/derby";
       return;
     }
     setStep(1);
     setModalOpen(true);
   };
 
-  const handleComplete = () => {
-    if (dontShowAgain) {
-      localStorage.setItem(TUTORIAL_STORAGE_KEY, "true");
-    }
-    setModalOpen(false);
-    toast.success("Ready! Enter your 3-coin combo in the derby room.");
-  };
-
-  const handleShare = () => {
-    if (navigator.share) {
-      void navigator.share({
-        title: "Polka Crypto Combo Derby",
-        text: "Join the KES 25,000 Crypto Combo Derby! Pick 3 coins and win the purse.",
-        url: window.location.origin,
-      });
-    } else {
-      void navigator.clipboard.writeText(window.location.origin);
-      toast.success("Derby link copied to clipboard!");
-    }
-  };
-
   return (
     <>
       <div
         onClick={handleCardClick}
-        className="group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-gradient-to-br from-card via-card to-primary/10 p-3.5 transition-all hover:border-primary/60 min-h-[160px] cursor-pointer shadow-sm overflow-hidden"
+        className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card p-4 transition-all hover:border-primary/60 hover:shadow-md cursor-pointer"
+        style={{ minHeight: "170px" }}
       >
-        {/* Shimmer Tag Badge */}
-        <div className="absolute -top-2.5 left-3.5 z-10 flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-primary-foreground shadow-sm overflow-hidden pointer-events-none">
-          <span className="absolute inset-0 -translate-x-full animate-[shimmer_2.5s_infinite] bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+        {/* Shimmer Badge */}
+        <div className="absolute top-3 left-3.5 z-10 flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-primary-foreground shadow-sm">
           <Flame className="size-3" />
-          <span>COMBO DERBY · KES 25,000</span>
+          <span>COMBO DERBY · {active.purse}</span>
         </div>
 
-        {/* Card Header & Artwork */}
-        <div className="pt-1">
+        {/* Optional Custom Vector Artwork (Background/Right Hugging) */}
+        {active.img ? (
+          <div className="absolute inset-0 z-0">
+            <img
+              src={active.img}
+              alt={active.title}
+              className="h-full w-full object-cover object-right opacity-90 transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-card via-card/80 to-transparent" />
+          </div>
+        ) : null}
+
+        {/* Content */}
+        <div className="relative z-10 pt-6">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <h2 className="text-[clamp(0.95rem,3vw,1.1rem)] font-bold text-foreground leading-tight group-hover:text-primary transition-colors">
-                Crypto Combo Cup
+              <h2 className="text-[clamp(1rem,3vw,1.15rem)] font-bold text-foreground leading-tight group-hover:text-primary transition-colors">
+                {active.title}
               </h2>
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground font-medium">
-                Pick your 3-coin combo & win the KES 25,000 community purse
+              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground font-medium max-w-[280px]">
+                {active.subtitle}
               </p>
             </div>
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Trophy className="size-5" />
-            </div>
+            {!active.img && (
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Trophy className="size-5" />
+              </div>
+            )}
           </div>
 
-          {/* 3-Coin Glowing Tokens Preview */}
-          <div className="mt-2.5 flex items-center gap-2">
+          {/* Tokens Preview */}
+          <div className="mt-3 flex items-center gap-2">
             {[
               { sym: "BTC", gain: "+4.2%", color: "text-amber-500 bg-amber-500/10 border-amber-500/30" },
               { sym: "ETH", gain: "+6.8%", color: "text-indigo-500 bg-indigo-500/10 border-indigo-500/30" },
@@ -88,14 +113,28 @@ export function ComboDerbyCard() {
           </div>
         </div>
 
-        {/* Footer & CTA */}
-        <div className="mt-3 flex items-center justify-between border-t border-border/40 pt-2.5">
+        {/* Footer */}
+        <div className="relative z-10 mt-3 flex items-center justify-between border-t border-border/40 pt-2.5">
           <div className="flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
             <span className="inline-block size-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>14m left</span>
+            <span>{active.timeLeft}</span>
             <span>·</span>
-            <span>KES 100 entry</span>
+            <span>{active.entry} entry</span>
           </div>
+
+          {/* Slide Indicators if multi-image carousel */}
+          {slides.length > 1 && (
+            <div className="flex items-center gap-1">
+              {slides.map((_, i) => (
+                <span
+                  key={i}
+                  className={`size-1.5 rounded-full transition-all ${
+                    i === currentSlide ? "w-3 bg-primary" : "bg-muted-foreground/30"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
 
           <button
             type="button"
@@ -106,6 +145,7 @@ export function ComboDerbyCard() {
           </button>
         </div>
       </div>
+
 
       {/* 3-Step Interactive Tutorial Modal / Mobile Drawer */}
       <ResponsiveModal
