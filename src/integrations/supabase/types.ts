@@ -597,6 +597,10 @@ export type Database = {
         Args: { p_amount: number; p_ref: string; p_type: string }
         Returns: number
       }
+      dispatch_site_alert: {
+        Args: { p_text: string; p_tone: string }
+        Returns: Json
+      }
       finalize_cashier: {
         Args: {
           p_id: string
