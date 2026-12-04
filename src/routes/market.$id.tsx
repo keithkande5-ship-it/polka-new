@@ -562,7 +562,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
       )}
       {m.eat && <EatTargetBar m={m} />}
 
-      {/* Interactive Live Data Feed / View Data Embed */}
+          {/* Interactive Live Data Feed / View Data Embed */}
       {m.embedUrl && (
         <div className="relative my-2.5">
           {!showEmbed ? (
@@ -574,15 +574,17 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
               <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                 <BarChart3 className="size-3.5" />
               </span>
-              <span>View Data</span>
-              <span className="text-[10px] text-muted-foreground font-normal">(Interactive live feed)</span>
+              <span>{m.embedButtonText || "View Data"}</span>
+              <span className="text-[10px] text-muted-foreground font-normal">
+                ({m.embedTitle || "Interactive live feed"})
+              </span>
             </button>
           ) : (
             <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-md transition-all animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between border-b border-border/60 bg-muted/40 px-3.5 py-2.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <BarChart3 className="size-3.5 text-primary" />
-                  <span>Market Live Data Feed</span>
+                  <span>{m.embedTitle || "Market Live Data Feed"}</span>
                 </div>
                 <button
                   type="button"
@@ -593,19 +595,30 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                   <X className="size-3.5 stroke-[3]" />
                 </button>
               </div>
-              <div className="relative h-[320px] w-full bg-background sm:h-[400px]">
-                <iframe
-                  src={m.embedUrl}
-                  title={`${m.question} live data feed`}
-                  className="h-full w-full border-0"
-                  sandbox="allow-scripts allow-same-origin allow-popups"
-                  loading="lazy"
-                />
+              <div className="relative h-[380px] w-full bg-background sm:h-[450px]">
+                {m.embedUrl.trim().startsWith("<") || m.embedUrl.includes("<script") || m.embedUrl.includes("<div") || m.embedUrl.includes("<iframe") ? (
+                  <iframe
+                    srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;padding:8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:transparent;overflow:auto;color:#141416;}</style></head><body>${m.embedUrl}</body></html>`}
+                    title={`${m.question} live data feed`}
+                    className="h-full w-full border-0"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                    loading="lazy"
+                  />
+                ) : (
+                  <iframe
+                    src={m.embedUrl}
+                    title={`${m.question} live data feed`}
+                    className="h-full w-full border-0"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                    loading="lazy"
+                  />
+                )}
               </div>
             </div>
           )}
         </div>
       )}
+
 
       <section className="rounded-xl border bg-card p-4">
 
