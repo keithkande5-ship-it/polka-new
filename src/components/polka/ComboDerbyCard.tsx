@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ResponsiveModal } from "./Countdown";
 import { Coins, Flame, ArrowRight, CheckCircle2, Trophy, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ export function ComboDerbyCard({
       purse: "KES 25,000",
       entry: "KES 100",
       timeLeft: "14m left",
-      img: "", // Admin can paste custom vector illustration URL here
+      img: "",
     },
   ],
 }: {
@@ -33,24 +33,60 @@ export function ComboDerbyCard({
 
   // Auto-slide carousel if multiple illustrations are provided
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (!slides || slides.length <= 1) return;
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 4500);
     return () => clearInterval(interval);
-  }, [slides.length]);
+  }, [slides?.length]);
 
-  const active = slides[currentSlide] ?? slides[0];
+  const active = (slides && slides[currentSlide]) ?? (slides && slides[0]) ?? {
+    title: "Crypto Combo Cup",
+    subtitle: "Pick your 3-coin combo & win the KES 25,000 community purse",
+    purse: "KES 25,000",
+    entry: "KES 100",
+    timeLeft: "14m left",
+    img: "",
+  };
 
   const handleCardClick = () => {
-    const skip = localStorage.getItem(TUTORIAL_STORAGE_KEY) === "true";
-    if (skip) {
-      window.location.href = "/derby";
-      return;
+    if (typeof window !== "undefined") {
+      const skip = localStorage.getItem(TUTORIAL_STORAGE_KEY) === "true";
+      if (skip) {
+        window.location.href = "/derby";
+        return;
+      }
     }
     setStep(1);
     setModalOpen(true);
   };
+
+  const handleShare = () => {
+    const url = typeof window !== "undefined" ? window.location.origin + "/derby" : "https://polka.co.ke/derby";
+    if (typeof navigator !== "undefined" && navigator.share) {
+      navigator.share({
+        title: "Crypto Combo Derby on Polka",
+        text: "Join the Crypto Combo Derby and compete for the KES 25,000 purse on Polka!",
+        url,
+      }).catch(() => {});
+    } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(url);
+      toast.success("Derby link copied to clipboard!");
+    }
+  };
+
+  const handleComplete = () => {
+    if (dontShowAgain && typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(TUTORIAL_STORAGE_KEY, "true");
+      } catch {}
+    }
+    setModalOpen(false);
+    if (typeof window !== "undefined") {
+      window.location.href = "/derby";
+    }
+  };
+
 
   return (
     <>
