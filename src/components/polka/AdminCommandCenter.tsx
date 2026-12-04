@@ -30,6 +30,7 @@ import {
   solvencyCoverage,
 } from "@/lib/trading-rules";
 import { Tutorial } from "./Tutorial";
+import { buildMarketPromoDefaults, type PromoBannerItem } from "./PromoBanner";
 
 export function exportLedger(name: string, rows: (string | number)[][]) {
   const csv = rows
@@ -688,6 +689,170 @@ export function CashierOperations() {
         </Button>
       </section>
     </div>
+  );
+}
+
+export function PromoManager() {
+  const [banners, setBanners] = useState<PromoBannerItem[]>(() => buildMarketPromoDefaults(markets));
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadBanners = async () => {
+      const { data, error } = await supabase
+        .from("site_settings")
+        .select("value")
+        .eq("key", "promo_banners")
+        .maybeSingle();
+      if (!active) return;
+      if (error) {
+        toast.error("Promo banners could not be loaded: " + error.message);
+      } else if (Array.isArray(data?.value)) {
+        setBanners(data.value as unknown as PromoBannerItem[]);
+      }
+      setLoading(false);
+    };
+    void loadBanners();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const patchBanner = (id: string, patch: Partial<PromoBannerItem>) => {
+    setBanners((items) => items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+  };
+
+  const addBanner = () => {
+    setBanners((items) => [
+      ...items,
+      {
+        id: `promo-${crypto.randomUUID()}`,
+        title: "New promotion",
+        subtitle: "",
+        cta: "Explore",
+        href: "/",
+        image: "",
+        mark: "PK",
+        gradient: "ruby",
+        textTone: "light",
+        active: true,
+        vignette: true,
+        shadow: true,
+      },
+    ]);
+  };
+
+  const canSave = banners.length <= 4 && banners.every((banner) => {
+    const validHref = (banner.href.startsWith("/") && !banner.href.startsWith("//")) || banner.href.startsWith("https://");
+    return Boolean(banner.id.trim() && banner.title.trim() && banner.cta.trim() && validHref && (!banner.image || banner.image.startsWith("https://")));
+  });
+
+  const saveBanners = async () => {
+    setSaving(true);
+    const { error } = await supabase.rpc("save_promo_banners", { p_value: banners });
+    setSaving(false);
+    if (error) toast.error("Promo banner save failed: " + error.message);
+    else toast.success("Promo banners saved and published.");
+  };
+
+  return (
+    <section className="space-y-4 border-t pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Promo banners</h2>
+          <p className="text-xs text-muted-foreground">Choose the featured cards shown above market search.</p>
+        </div>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" disabled={loading || banners.length >= 4} onClick={addBanner}>
+            Add card
+          </Button>
+          <Button type="button" disabled={loading || saving || !canSave} onClick={() => void saveBanners()}>
+            {saving ? "Saving…" : "Save banners"}
+          </Button>
+        </div>
+      </div>
+
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading saved banners…</p>
+      ) : banners.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No banner cards yet. Add a card to publish one.</p>
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-2">
+          {banners.map((banner, index) => (
+            <article key={banner.id} className="space-y-3 rounded-lg border bg-card p-4">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold">Card {index + 1}</h3>
+                <Button type="button" variant="outline" size="sm" onClick={() => setBanners((items) => items.filter((item) => item.id !== banner.id))}>
+                  Remove
+                </Button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="space-y-1 text-xs font-medium">
+                  Title
+                  <Input maxLength={100} value={banner.title} onChange={(event) => patchBanner(banner.id, { title: event.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium">
+                  Subtitle
+                  <Input maxLength={140} value={banner.subtitle} onChange={(event) => patchBanner(banner.id, { subtitle: event.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium">
+                  Button text
+                  <Input maxLength={40} value={banner.cta} onChange={(event) => patchBanner(banner.id, { cta: event.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium">
+                  Click-through link
+                  <Input value={banner.href} placeholder="/market/market-id or https://…" onChange={(event) => patchBanner(banner.id, { href: event.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium sm:col-span-2">
+                  Image URL (HTTPS)
+                  <Input value={banner.image} placeholder="https://…" onChange={(event) => patchBanner(banner.id, { image: event.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium">
+                  Background colors
+                  <select
+                    value={banner.gradient}
+                    onChange={(event) => patchBanner(banner.id, { gradient: event.target.value as PromoBannerItem["gradient"] })}
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  >
+                    <option value="ruby">Coral / ruby</option>
+                    <option value="cobalt">Blue / cobalt</option>
+                    <option value="violet">Violet</option>
+                    <option value="teal">Teal / green</option>
+                  </select>
+                </label>
+                <label className="space-y-1 text-xs font-medium">
+                  Text color
+                  <select
+                    value={banner.textTone}
+                    onChange={(event) => patchBanner(banner.id, { textTone: event.target.value as PromoBannerItem["textTone"] })}
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  >
+                    <option value="light">White</option>
+                    <option value="dark">Dark</option>
+                  </select>
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-3 text-xs">
+                <label className="flex items-center gap-2">
+                  <Checkbox checked={banner.active} onCheckedChange={(checked) => patchBanner(banner.id, { active: checked === true })} />
+                  Published
+                </label>
+                <label className="flex items-center gap-2">
+                  <Checkbox checked={banner.vignette} onCheckedChange={(checked) => patchBanner(banner.id, { vignette: checked === true })} />
+                  Vignette
+                </label>
+                <label className="flex items-center gap-2">
+                  <Checkbox checked={banner.shadow} onCheckedChange={(checked) => patchBanner(banner.id, { shadow: checked === true })} />
+                  Card shadow
+                </label>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      {!canSave && !loading && <p className="text-xs text-destructive">Check that each card has a title, button text, a valid internal or HTTPS link, and an HTTPS image URL.</p>}
+    </section>
   );
 }
 
