@@ -52,11 +52,12 @@ export type Market = {
     league: string;
     home: string;
     away: string;
-    kickoff?: string;
+       kickoff?: string;
     liveMin?: number;
     homeCrest?: string | undefined;
     awayCrest?: string | undefined;
   };
+  embedUrl?: string | undefined;
 };
 
 /** Decimal multiplier from implied probability. */
@@ -497,9 +498,10 @@ export function mapDbMarket(r: Record<string, any>): Market {
     ...(r["hot"] ? { hot: { change: 0 } } : {}),
     ...(r["closes_at"] ? { closesAt: Date.parse(String(r["closes_at"])) } : {}),
     featured: Boolean(r["featured"]),
-    state: (r["state"] as MarketState) ?? "open",
+        state: (r["state"] as MarketState) ?? "open",
     ...(r["winning_outcome"] ? { finalOutcome: String(r["winning_outcome"]) } : {}),
     ...(r["sport"] ? { sport: r["sport"] as NonNullable<Market["sport"]> } : {}),
+    ...(r["embed_url"] ? { embedUrl: String(r["embed_url"]) } : {}),
     flat: Number(r["traded"] ?? 0) === 0,
   };
 }
