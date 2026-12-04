@@ -135,30 +135,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "icon",
-        href: "/favicon.ico",
-        sizes: "any",
-      },
-      {
-        rel: "icon",
         type: "image/png",
-        sizes: "192x192",
-        href: "/logo-dark.png",
+        href: "/favicon.png",
       },
       {
         rel: "apple-touch-icon",
-        href: "/logo-dark.png",
-      },
-      {
-        rel: "icon",
-        type: "image/png",
-        href: "/favicon-dark.png",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        rel: "icon",
-        type: "image/png",
-        href: "/favicon-light.png",
-        media: "(prefers-color-scheme: light)",
+        sizes: "256x256",
+        href: "/favicon.png",
       },
     ],
 

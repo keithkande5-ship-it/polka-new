@@ -32,6 +32,7 @@ import {
   MarketOperations,
   CashierOperations,
   BroadcastOperations,
+  PromoManager,
 } from "@/components/polka/AdminCommandCenter";
 import { useStore } from "@/lib/store";
 import { setAdmin, useAdmin } from "@/lib/admin";
@@ -232,6 +233,7 @@ function Admin() {
             </div>
             <div className={active === "comms" ? "space-y-8" : "hidden"}>
               <BroadcastOperations />
+              <PromoManager />
               <Site />
             </div>
           </div>

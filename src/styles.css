@@ -123,6 +123,27 @@
 
   --shadow-card: 0 1px 2px oklch(0.22 0.06 264 / 0.06), 0 8px 24px -16px oklch(0.22 0.06 264 / 0.18);
   --shadow-lift: 0 2px 6px oklch(0.22 0.06 264 / 0.08), 0 18px 40px -22px oklch(0.22 0.06 264 / 0.28);
+
+  /* Promo banner palette follows the supplied Polymarket references. */
+  --promo-ruby-start: oklch(0.68 0.17 12);
+  --promo-ruby-mid: oklch(0.56 0.18 344);
+  --promo-ruby-end: oklch(0.43 0.17 300);
+  --promo-cobalt-start: oklch(0.59 0.17 250);
+  --promo-cobalt-mid: oklch(0.52 0.17 274);
+  --promo-cobalt-end: oklch(0.42 0.13 260);
+  --promo-violet-start: oklch(0.61 0.19 304);
+  --promo-violet-mid: oklch(0.51 0.19 290);
+  --promo-violet-end: oklch(0.42 0.14 270);
+  --promo-teal-start: oklch(0.57 0.13 208);
+  --promo-teal-mid: oklch(0.61 0.15 172);
+  --promo-teal-end: oklch(0.67 0.16 158);
+  --promo-copy-light: oklch(1 0 0);
+  --promo-copy-dark: oklch(0.18 0.02 250);
+  --promo-ray: oklch(1 0 0 / 0.16);
+  --promo-pill: oklch(0.12 0.02 250 / 0.42);
+  --promo-art: oklch(1 0 0 / 0.13);
+  --promo-art-border: oklch(1 0 0 / 0.3);
+  --promo-shadow: 0 12px 28px -16px oklch(0 0 0 / 0.42);
 }
 
 /* Dark Mode (Sapphire Navy Terminal) */
@@ -183,6 +204,84 @@
   --sidebar-accent-foreground: oklch(0.975 0.006 240);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.62 0.13 252);
+}
+
+.promo-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image: linear-gradient(112deg, var(--promo-start), var(--promo-mid) 58%, var(--promo-end));
+}
+
+.promo-banner--ruby {
+  --promo-start: var(--promo-ruby-start);
+  --promo-mid: var(--promo-ruby-mid);
+  --promo-end: var(--promo-ruby-end);
+}
+
+.promo-banner--cobalt {
+  --promo-start: var(--promo-cobalt-start);
+  --promo-mid: var(--promo-cobalt-mid);
+  --promo-end: var(--promo-cobalt-end);
+}
+
+.promo-banner--violet {
+  --promo-start: var(--promo-violet-start);
+  --promo-mid: var(--promo-violet-mid);
+  --promo-end: var(--promo-violet-end);
+}
+
+.promo-banner--teal {
+  --promo-start: var(--promo-teal-start);
+  --promo-mid: var(--promo-teal-mid);
+  --promo-end: var(--promo-teal-end);
+}
+
+.promo-banner::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background-image:
+    radial-gradient(ellipse at 86% 50%, oklch(1 0 0 / 0.18), transparent 36%),
+    repeating-conic-gradient(from 4deg at 86% 50%, transparent 0deg 9deg, var(--promo-ray) 10deg 11deg, transparent 12deg 20deg);
+  opacity: 0.52;
+  mask-image: radial-gradient(ellipse at 86% 50%, black 0%, transparent 75%);
+}
+
+.promo-banner--vignette-off::before {
+  display: none;
+}
+
+.promo-banner--shadow {
+  box-shadow: var(--promo-shadow);
+}
+
+.promo-copy-light {
+  color: var(--promo-copy-light);
+}
+
+.promo-copy-dark {
+  color: var(--promo-copy-dark);
+}
+
+.promo-copy-muted-light {
+  color: color-mix(in oklab, var(--promo-copy-light) 82%, transparent);
+}
+
+.promo-copy-muted-dark {
+  color: color-mix(in oklab, var(--promo-copy-dark) 82%, transparent);
+}
+
+.promo-art {
+  background: var(--promo-art);
+  border-color: var(--promo-art-border);
+}
+
+.promo-cta {
+  background: var(--promo-pill);
+  border-color: var(--promo-art-border);
 }
 
 /* Glass hardware bevel */

@@ -644,6 +644,7 @@ export type Database = {
         Args: { p_action: string; p_id: string }
         Returns: Json
       }
+      save_promo_banners: { Args: { p_value: Json }; Returns: Json }
       set_frozen: { Args: { p_frozen: boolean; p_user: string }; Returns: Json }
       settle_crypto_position: {
         Args: { p_id: string; p_result: string }

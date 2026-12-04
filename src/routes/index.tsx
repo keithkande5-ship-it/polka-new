@@ -6,6 +6,7 @@ import { MarketCard } from "@/components/polka/MarketCard";
 import { cn } from "@/lib/utils";
 import { Tutorial } from "@/components/polka/Tutorial";
 import { BackToTop } from "@/components/polka/BackToTop";
+import { PromoBanner } from "@/components/polka/PromoBanner";
 
 const TRENDING_TAGS = ["#KPLDerby", "#RutoApproval", "#USDKES", "#EPL", "#BTC"];
 
@@ -125,6 +126,7 @@ function Home() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-5 space-y-4">
+        <PromoBanner />
         {/* 2. Search & Discovery Bar (BELOW Categories) */}
         <div className="space-y-2">
           <div className="relative flex items-center rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-sm focus-within:border-primary">
