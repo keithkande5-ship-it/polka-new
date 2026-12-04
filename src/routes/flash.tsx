@@ -876,7 +876,7 @@ function Flash() {
           </button>
         ))}
 
-        {/* Live Active Round Pill */}
+              {/* Live Active Round Pill */}
         <div className="flex shrink-0 items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 font-semibold text-primary">
           <span className="h-2 w-2 animate-ping rounded-full bg-primary" />
           <span>Round #{round !== null ? round % 10000 : "—"}</span>
@@ -884,12 +884,19 @@ function Flash() {
             {phase === "next" ? "PREPARING" : "LIVE"}
           </span>
         </div>
-      {/* Selected Round History Details */}
+
+        {/* Upcoming Round */}
+        <div className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border/40 bg-card px-2.5 py-1 text-muted-foreground">
+          <span>Next #{round !== null ? (round + 1) % 10000 : "—"}</span>
+        </div>
+      </div>
+
+      {/* Selected Round History Details (Rendered outside the horizontal pill carousel) */}
       {selectedHistory && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-secondary/50 p-3 text-xs">
+        <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-secondary/80 p-3 text-xs shadow-sm">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-bold">
-              Round #{selectedHistory.round % 10000} Details
+              Round #{selectedHistory.round % 10000}
             </span>
             <span
               className={cn(
@@ -899,40 +906,27 @@ function Flash() {
                   : "bg-down/20 text-down",
               )}
             >
-              {selectedHistory.dir.toUpperCase()} WIN
+              {selectedHistory.dir.toUpperCase()} WON
             </span>
             <span className="text-muted-foreground">
-              Price to Beat:{" "}
-              <strong className="text-foreground">
-                {fmtPrice(selectedHistory.lock, asset.decimals)}
-              </strong>
+              Target: <strong className="font-mono text-foreground">{fmtPrice(selectedHistory.lock, asset.decimals)}</strong>
             </span>
             <span className="text-muted-foreground">
-              Settled:{" "}
-              <strong className="text-foreground">
-                {fmtPrice(selectedHistory.settle, asset.decimals)}
-              </strong>
+              Settled: <strong className="font-mono text-foreground">{fmtPrice(selectedHistory.settle, asset.decimals)}</strong>
             </span>
             <span className="text-muted-foreground">
-              Settled at:{" "}
-              <strong className="text-foreground">
-                {new Date(selectedHistory.at).toLocaleTimeString()}
-              </strong>
+              Time: <strong className="font-mono text-foreground">{new Date(selectedHistory.at).toLocaleTimeString()}</strong>
             </span>
           </div>
           <button
             onClick={() => setSelectedHistory(null)}
-            className="rounded px-2 py-0.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+            className="rounded-lg bg-background/80 px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
             Close ✕
           </button>
         </div>
       )}
-       {/* Upcoming Round */}
-        <div className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border/40 bg-card px-2.5 py-1 text-muted-foreground">
-          <span>Next #{round !== null ? (round + 1) % 10000 : "—"}</span>
-        </div>
-      </div>
+
 
       {/* MAIN TWO-COLUMN TRADING GRID */}
       <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_340px]">
@@ -1461,26 +1455,45 @@ function Flash() {
       {/* MOBILE STICKY SETTLEMENT & BETTING BAR */}
       {mobile && (
         <div className="fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom))] z-40 space-y-2 border-t bg-background/95 p-2.5 backdrop-blur shadow-lg md:hidden">
-          {/* Determining Winner Loader */}
-          {isDetermining && (
-            <div className="flex items-center justify-between rounded-xl bg-primary/10 px-3 py-2 text-primary border border-primary/20">
+                  {/* Winner Resolution Card (Shown when winner is determined) */}
+          {resolution && (
+            <div className={cn(
+              "flex items-center justify-between rounded-xl border p-3 shadow-md animate-in fade-in duration-200",
+              resolution.dir === "up" ? "border-up/50 bg-up/10 text-up" : "border-down/50 bg-down/10 text-down"
+            )}>
               <div className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-xs font-bold">Hold on, determining winner...</span>
+                <span className="text-base font-black">
+                  {resolution.dir === "up" ? "▲ UP WON" : "▼ DOWN WON"}
+                </span>
+                <span className="text-[11px] text-foreground font-mono">
+                  Settled at ${fmtPrice(resolution.settle, asset.decimals)}
+                </span>
               </div>
-              <Btn3D
-                variant="up"
-                disabled={buyDisabled || lockUp}
-                onClick={() => place("up")}
-                className="h-8 px-3 text-xs font-bold"
-              >
-                ▲ UP
-              </Btn3D>
+              {resolution.returned > 0 ? (
+                <span className="rounded-lg bg-up px-2 py-1 text-xs font-extrabold text-black">
+                  +{fmtKES(resolution.returned, 2)} Won
+                </span>
+              ) : (
+                <span className="text-[11px] font-semibold text-muted-foreground">
+                  Target ${fmtPrice(resolution.lock, asset.decimals)}
+                </span>
+              )}
             </div>
           )}
 
-                  {/* Starting Next Round Banner */}
-          {phase === "next" && (
+          {/* Determining Winner Loader */}
+          {!resolution && isDetermining && (
+            <div className="flex items-center justify-between rounded-xl bg-primary/10 px-3 py-2 text-primary border border-primary/20 animate-pulse">
+              <div className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className="text-xs font-bold">Hold on, resolving Binance oracle...</span>
+              </div>
+              <span className="font-mono text-xs font-semibold">Round #{round !== null ? round % 10000 : ""}</span>
+            </div>
+          )}
+
+          {/* Starting Next Round Banner */}
+          {!resolution && !isDetermining && phase === "next" && (
             <div className="flex items-center justify-between rounded-xl border border-primary/40 bg-primary/10 px-3.5 py-2.5 text-primary">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 animate-ping rounded-full bg-primary" />
@@ -1489,7 +1502,7 @@ function Flash() {
                 </span>
                 {lastOutcome && (
                   <span className="text-[10px] text-muted-foreground">
-                    (Prev: <strong className={lastOutcome === "up" ? "text-up" : "text-down"}>{lastOutcome.toUpperCase()}</strong>)
+                    (Prev: <strong className={lastOutcome === "up" ? "text-up" : "text-down"}>{lastOutcome.toUpperCase()} WON</strong>)
                   </span>
                 )}
               </div>
@@ -1498,6 +1511,7 @@ function Flash() {
               </span>
             </div>
           )}
+
 
 
           {/* Regular Mobile Betting Controls */}
