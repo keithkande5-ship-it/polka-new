@@ -419,7 +419,7 @@ function Studio() {
         closes_at: closes ? new Date(closes).toISOString() : null,
         ends: closes ? new Date(closes).toLocaleDateString("en-KE") : existing.endsLabel,
         featured,
-        embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
+        embed_url: (embedOn && embedUrl.trim() ? embedUrl.trim() : null) as any,
         ...(rules.trim() ? { rules: rules.trim() } : {}),
         ...(source.trim() ? { oracle: source.trim() } : {}),
         image: image ?? null,
@@ -493,7 +493,7 @@ function Studio() {
       }),
       rules: rules.trim(),
       oracle: source.trim(),
-      embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
+      embed_url: (embedOn && embedUrl.trim() ? embedUrl.trim() : null) as any,
       ...(sport ? { sport } : {}),
     };
 
