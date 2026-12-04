@@ -11,6 +11,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
   BadgeCheck,
+  BarChart3,
   ExternalLink,
   Gavel,
   Lock,
@@ -18,6 +19,7 @@ import {
   ShieldCheck,
   ThumbsUp,
   Share2,
+  X,
 } from "lucide-react";
 import {
   fmtCompact,
@@ -391,8 +393,9 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         color: colors[m.outcomes.indexOf(x) % 4] ?? "var(--chart-1)",
       }));
   }, [m.id, m.outcomes, o, idx, binary, view, settled, yesHistory]);
-  const headRef = useRef<HTMLDivElement>(null);
+   const headRef = useRef<HTMLDivElement>(null);
   const [docked, setDocked] = useState(false);
+  const [showEmbed, setShowEmbed] = useState(false);
   const [navH, setNavH] = useState(57);
   useEffect(() => {
     const onScroll = () => {
@@ -555,11 +558,57 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                 <span>Ends <Countdown closesAt={m.closesAt} label={m.endsLabel} /></span>
               </div>
             </div>
-          </div>
-        )}
-        {m.eat && <EatTargetBar m={m} />}
+                </div>
+      )}
+      {m.eat && <EatTargetBar m={m} />}
 
-        <section className="rounded-xl border bg-card p-4">
+      {/* Interactive Live Data Feed / View Data Embed */}
+      {m.embedUrl && (
+        <div className="relative my-2.5">
+          {!showEmbed ? (
+            <button
+              type="button"
+              onClick={() => setShowEmbed(true)}
+              className="group flex items-center gap-2 rounded-xl border border-border bg-card/70 px-3.5 py-2 text-xs font-semibold text-foreground shadow-sm transition-all hover:border-primary/50 hover:bg-accent cursor-pointer"
+            >
+              <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                <BarChart3 className="size-3.5" />
+              </span>
+              <span>View Data</span>
+              <span className="text-[10px] text-muted-foreground font-normal">(Interactive live feed)</span>
+            </button>
+          ) : (
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-md transition-all animate-in fade-in zoom-in-95 duration-200">
+              <div className="flex items-center justify-between border-b border-border/60 bg-muted/40 px-3.5 py-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                  <BarChart3 className="size-3.5 text-primary" />
+                  <span>Market Live Data Feed</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowEmbed(false)}
+                  aria-label="Close data feed"
+                  className="flex size-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                >
+                  <X className="size-3.5 stroke-[3]" />
+                </button>
+              </div>
+              <div className="relative h-[320px] w-full bg-background sm:h-[400px]">
+                <iframe
+                  src={m.embedUrl}
+                  title={`${m.question} live data feed`}
+                  className="h-full w-full border-0"
+                  sandbox="allow-scripts allow-same-origin allow-popups"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <section className="rounded-xl border bg-card p-4">
+
           <div className="mb-2 flex items-baseline gap-3">
             <span style={{ color }}>
               <Odometer
