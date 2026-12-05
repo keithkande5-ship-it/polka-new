@@ -36,9 +36,9 @@ type SortOption = "trending" | "new" | "closing";
 function Home() {
   const cats = useCategories();
   const { category } = Route.useSearch();
-  const [cat, setCat] = useState<string>(category ?? "All");
+   const [cat, setCat] = useState<string>(category ?? "All");
   const [status, setStatus] = useState<StatusTab>("active");
-  const [sort, setSort] = useState<SortOption>("trending");
+  const [sort, setSort] = useState<SortOption>("closing");
   const [showTutorial, setShowTutorial] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const marketVersion = useMarketsVersion();
@@ -94,11 +94,18 @@ function Home() {
         if (!match) return false;
       }
       return true;
-    }).sort((a, b) => {
+        }).sort((a, b) => {
+      const now = Date.now();
+      if (sort === "closing") {
+        const aDelta = a.closesAt && a.closesAt > now ? a.closesAt - now : Infinity;
+        const bDelta = b.closesAt && b.closesAt > now ? b.closesAt - now : Infinity;
+        if (aDelta !== bDelta) return aDelta - bDelta;
+        return b.volume - a.volume;
+      }
       if (sort === "trending") return b.volume - a.volume;
-      if (sort === "closing") return (a.closesAt ?? Infinity) - (b.closesAt ?? Infinity);
       return b.id.localeCompare(a.id); // Newest
     });
+
   }, [cat, status, sort, searchQuery, marketVersion]);
 
 
@@ -188,7 +195,8 @@ function Home() {
           {/* Sort Controls */}
           <div className="flex items-center gap-1 text-xs self-end sm:self-center">
             <span className="text-muted-foreground mr-1">Sort by:</span>
-            {(["trending", "new", "closing"] as SortOption[]).map((s) => (
+            {(["closing", "trending", "new"] as SortOption[]).map((s) => (
+
               <button
                 key={s}
                 onClick={() => setSort(s)}
