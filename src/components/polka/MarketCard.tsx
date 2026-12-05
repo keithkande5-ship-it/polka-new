@@ -239,10 +239,31 @@ export function MarketCard({ m: base }: { m: Market }) {
                 ? `Kickoff: ${sport.kickoff}`
                 : isEat
                 ? `Round ${m.eat?.round ?? 1} · 60s Cycle`
+                : m.social
+                ? `${m.social.platform.toUpperCase()} · ${m.social.metric}`
                 : `${m.category} · Ends ${m.endsLabel || "Soon"}`}
             </p>
           </div>
         </div>
+
+        {/* Social Progress Bar */}
+        {m.social && (
+          <div className="mt-2 space-y-1">
+            <div className="flex justify-between text-[11px] font-medium tabular">
+              <span className="text-muted-foreground capitalize">{m.social.metric}: {Number(m.social.current ?? 0).toLocaleString()}</span>
+              <span className="font-semibold text-foreground">Target: {Number(m.social.target).toLocaleString()}</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-500"
+                style={{
+                  width: `${Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100))}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
+
 
         {/* EAT Price Info */}
         {isEat && m.eat && (
