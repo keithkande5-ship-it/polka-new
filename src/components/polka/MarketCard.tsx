@@ -246,24 +246,46 @@ export function MarketCard({ m: base }: { m: Market }) {
           </div>
         </div>
 
-        {/* Social Progress Bar */}
-        {m.social && (
-          <div className="mt-2 space-y-1">
-            <div className="flex justify-between text-[11px] font-medium tabular">
-              <span className="text-muted-foreground capitalize">{m.social.metric}: {Number(m.social.current ?? 0).toLocaleString()}</span>
-              <span className="font-semibold text-foreground">Target: {Number(m.social.target).toLocaleString()}</span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-500"
-                style={{
-                  width: `${Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100))}%`,
-                }}
-              />
-            </div>
-          </div>
-        )}
+             {/* Segmented Social Progress Bar */}
+        {m.social && (() => {
+          const pct = Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100));
+          const platformColors: Record<string, string> = {
+            youtube: "bg-red-500/15 text-red-500 border-red-500/30",
+            tiktok: "bg-cyan-500/15 text-cyan-500 border-cyan-500/30",
+            x: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
+            instagram: "bg-pink-500/15 text-pink-500 border-pink-500/30",
+          };
+          const badgeClass = platformColors[m.social.platform] ?? "bg-primary/15 text-primary border-primary/30";
 
+          return (
+            <div className="mt-2 space-y-1.5 rounded-lg border border-border/50 bg-muted/20 p-2">
+              <div className="flex items-center justify-between text-[11px] tabular">
+                <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${badgeClass}`}>
+                  {m.social.platform} · {m.social.metric}
+                </span>
+                <span className="font-bold text-foreground">{pct}%</span>
+              </div>
+              {/* 5-segment progress bar */}
+              <div className="grid grid-cols-5 gap-1">
+                {[0, 20, 40, 60, 80].map((step, idx) => {
+                  const fillRatio = Math.max(0, Math.min(1, (pct - step) / 20));
+                  return (
+                    <div key={idx} className="h-1.5 w-full overflow-hidden rounded-full bg-secondary/80">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                        style={{ width: `${Math.round(fillRatio * 100)}%` }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex justify-between text-[10px] text-muted-foreground tabular">
+                <span>{Number(m.social.current ?? 0).toLocaleString()} current</span>
+                <span>Goal: {Number(m.social.target).toLocaleString()}</span>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* EAT Price Info */}
         {isEat && m.eat && (
