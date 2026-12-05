@@ -541,7 +541,7 @@ function Flash() {
       } else {
         const settle = lastPrice.current ?? prev.p;
         const dir: Result["dir"] = settle >= prev.p ? "up" : "down";
-        setHistory((h) => [{ round: prev.r, dir, lock: prev.p, settle, at: Date.now() }, ...h].slice(0, 30));
+        setHistory((h) => [{ round: prev.r, dir, lock: prev.p, settle, at: Date.now() }, ...h].slice(0, 6));
         let net = 0;
         open.forEach((p) => {
           const won = p.outcome.toLowerCase() === dir;
