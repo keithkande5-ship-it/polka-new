@@ -542,14 +542,15 @@ function Studio() {
         toast.success("Market listed live on database across all devices!");
       });
 
-    setQ("");
+       setQ("");
     setLabels(["Yes", "No"]);
     setSportOn(false);
     setLeague("");
     setHome("");
     setAway("");
-    setHomeCrest(null);
-    setAwayCrest(null);
+    setSocialOn(false);
+    setSocialTarget("");
+    setSocialSourceUrl("");
     return undefined;
 
      
