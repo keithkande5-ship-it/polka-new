@@ -238,6 +238,7 @@ export type Database = {
           resolved: boolean
           rules: string
           seed: number
+          social: Json | null
           sport: Json | null
           state: string
           thumb: Json | null
@@ -268,6 +269,7 @@ export type Database = {
           resolved?: boolean
           rules: string
           seed?: number
+          social?: Json | null
           sport?: Json | null
           state?: string
           thumb?: Json | null
@@ -297,6 +299,7 @@ export type Database = {
           resolved?: boolean
           rules?: string
           seed?: number
+          social?: Json | null
           sport?: Json | null
           state?: string
           thumb?: Json | null
@@ -547,6 +550,36 @@ export type Database = {
         }
         Relationships: []
       }
+      social_metric_snapshots: {
+        Row: {
+          captured_at: string
+          id: string
+          market_id: string
+          metric_value: number
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          id?: string
+          market_id: string
+          metric_value: number
+        }
+        Update: {
+          captured_at?: string
+          id?: string
+          market_id?: string
+          metric_value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_metric_snapshots_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -605,6 +638,16 @@ export type Database = {
       _vault_post: {
         Args: { p_amount: number; p_ref: string; p_type: string }
         Returns: number
+      }
+      claim_social_metric_sync: { Args: { p_market_id: string }; Returns: Json }
+      complete_social_metric_sync: {
+        Args: {
+          p_error_code?: string
+          p_market_id: string
+          p_metric_value: number
+          p_probability_yes: number
+        }
+        Returns: Json
       }
       dispatch_site_alert: {
         Args: { p_text: string; p_tone: string }
