@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "@tanstack/react-router";
 import { Trophy, Flame, Coins, ChevronRight, Sparkles } from "lucide-react";
 
@@ -34,14 +35,52 @@ const DEFAULT_SLIDES: DerbySlide[] = [
 ];
 
 export function ComboDerbyCard({
-  slides = DEFAULT_SLIDES,
+  slides: initialSlides,
 }: {
   slides?: DerbySlide[];
 }) {
   const navigate = useNavigate();
+  const [dbSlides, setDbSlides] = useState<DerbySlide[]>(initialSlides || DEFAULT_SLIDES);
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const activeSlides = slides && slides.length > 0 ? slides : DEFAULT_SLIDES;
+  // Load and subscribe to live admin-saved derby banners
+  useEffect(() => {
+    let active = true;
+    const fetchBanners = async () => {
+      const { data, error } = await supabase
+        .from("site_settings")
+        .select("value")
+        .eq("key", "derby_banners")
+        .maybeSingle();
+
+      if (!active) return;
+      if (!error && Array.isArray(data?.value) && data.value.length > 0) {
+        setDbSlides(data.value as DerbySlide[]);
+      }
+    };
+
+    void fetchBanners();
+
+    const channel = supabase
+      .channel("derby-banners-live")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "site_settings", filter: "key=eq.derby_banners" },
+        (payload: any) => {
+          if (Array.isArray(payload.new?.value) && payload.new.value.length > 0) {
+            setDbSlides(payload.new.value as DerbySlide[]);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const activeSlides = dbSlides && dbSlides.length > 0 ? dbSlides : DEFAULT_SLIDES;
 
   // Auto-slide carousel every 4.5 seconds
   useEffect(() => {
