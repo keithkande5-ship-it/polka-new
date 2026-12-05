@@ -304,6 +304,14 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
   const [dispute, setDispute] = useState({ reason: "", proof: "" });
   const [draft, setDraft] = useState("");
   const [comments, setComments] = useState(m?.comments ?? []);
+    useEffect(() => {
+    if (m?.social && m.state === "open") {
+      import("@/lib/social.functions").then(({ syncSocialMarket }) => {
+        syncSocialMarket({ data: { marketId: m.id } }).catch(() => {});
+      });
+    }
+  }, [m?.id, m?.social, m?.state]);
+
   useEffect(() => {
     if (!m) return;
     setComments(readMarketComments(m.id, m.comments));
@@ -559,10 +567,47 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
               </div>
             </div>
                 </div>
-      )}
+           )}
       {m.eat && <EatTargetBar m={m} />}
 
+      {/* Social Media Tracker Bar */}
+      {m.social && (
+        <div className="my-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold uppercase tracking-wider text-primary">
+              {m.social.platform} · {m.social.metric}
+            </span>
+            <span className="text-muted-foreground text-[11px]">
+              {m.social.lastFetchedAt ? `Synced ${new Date(m.social.lastFetchedAt).toLocaleTimeString()}` : "Pending first sync"}
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline justify-between tabular">
+            <div>
+              <span className="text-lg font-black text-foreground">
+                {Number(m.social.current ?? 0).toLocaleString()}
+              </span>
+              <span className="text-xs text-muted-foreground ml-1.5">current</span>
+            </div>
+            <div className="text-right">
+              <span className="text-xs text-muted-foreground mr-1.5">target</span>
+              <span className="text-sm font-bold text-foreground">
+                {Number(m.social.target).toLocaleString()}
+              </span>
+            </div>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-700"
+              style={{
+                width: `${Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100))}%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
           {/* Interactive Live Data Feed / View Data Embed */}
+
       {m.embedUrl && (
         <div className="relative my-2.5">
           {!showEmbed ? (
