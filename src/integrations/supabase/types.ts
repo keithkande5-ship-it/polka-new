@@ -222,6 +222,9 @@ export type Database = {
           category: string
           closes_at: string | null
           created_at: string
+          embed_button_text: string | null
+          embed_title: string | null
+          embed_url: string | null
           ends: string
           featured: boolean
           hot: boolean | null
@@ -249,6 +252,9 @@ export type Database = {
           category: string
           closes_at?: string | null
           created_at?: string
+          embed_button_text?: string | null
+          embed_title?: string | null
+          embed_url?: string | null
           ends: string
           featured?: boolean
           hot?: boolean | null
@@ -275,6 +281,9 @@ export type Database = {
           category?: string
           closes_at?: string | null
           created_at?: string
+          embed_button_text?: string | null
+          embed_title?: string | null
+          embed_url?: string | null
           ends?: string
           featured?: boolean
           hot?: boolean | null
