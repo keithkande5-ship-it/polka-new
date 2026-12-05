@@ -69,6 +69,12 @@ export function normalizePhone(phone: string) {
   const digits = phone.replace(/\D/g, "").replace(/^254/, "").replace(/^0/, "");
   return /^[17]\d{8}$/.test(digits) ? `+254${digits}` : null;
 }
+/** Use a saved account number only when the submitted number matches it. */
+export function boundCashierPhone(profilePhone: string | null | undefined, requestedPhone: string | null | undefined) {
+  const saved = normalizePhone(profilePhone ?? "");
+  const requested = normalizePhone(requestedPhone ?? "");
+  return saved && requested === saved ? saved.slice(1) : null;
+}
 /**
  * Probability drift rate for Flash quotes. The high coefficient drives obvious
  * favorites to penny multipliers (≈1.01x–1.03x) so late-trend chasing is not

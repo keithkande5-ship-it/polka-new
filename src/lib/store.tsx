@@ -41,7 +41,7 @@ export type CashierTx = {
   amount: number;
   at: number;
   receipt: string;
-  status?: "completed" | "pending" | "failed";
+  status?: "completed" | "pending" | "processing" | "failed";
 };
 export type Notif = {
   id: string;

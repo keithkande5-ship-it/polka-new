@@ -1031,7 +1031,7 @@ function Site() {
             
             const targetM = markets.find((x) => x.id === nmid);
             const currentNews = Array.isArray(targetM?.news) ? targetM.news : [];
-            const newEntry = { source: n.source, title: n.title, url: n.url, time: "Just now" };
+            const newEntry = { source: n.source, title: n.title, url: n.url, ago: "now" };
             const updated = [newEntry, ...currentNews];
 
             setAdmin((s) => ({ news: [{ ...n, ago: "now", marketId: nmid }, ...s.news] }));

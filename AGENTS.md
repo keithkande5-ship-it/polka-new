@@ -41,5 +41,6 @@ use the editor.
 - Keep market presentation tied to market lifecycle and settlement data; display helpers must not settle markets.
 - Read and write market discussions through validated browser-only helpers after hydration and explicit user actions to preserve saved comments.
 - Gate the operator workspace with the authenticated `public.user_roles` record, while enforcing authorization again in database functions and row policies; a screen gate alone cannot secure financial actions.
+- Keep role helper RPCs invoker-scoped and user-role reads self-only so callers cannot enumerate other accounts’ staff assignments.
 - Store market close times and spotlight choices on the market model and update them through `editMarket` so operator edits reach public views.
 - Keep the imported TanStack file routes and root-level `StoreProvider` shell together; this preserves the existing app-wide preview state and navigation behavior.

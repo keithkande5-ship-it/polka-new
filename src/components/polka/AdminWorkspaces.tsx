@@ -140,9 +140,9 @@ export function UsersWorkspace() {
   });
     const patch = async (h: string, p: Partial<DirUser>) => {
     setUsers((us) => us.map((u) => (u.handle === h ? { ...u, ...p } : u)));
-    const dbPayload: Record<string, any> = {};
-    if (p.frozen !== undefined) dbPayload.frozen = p.frozen;
-    if (p.balance !== undefined) dbPayload.balance = p.balance;
+    const dbPayload: { frozen?: boolean; balance?: number } = {};
+    if (p["frozen"] !== undefined) dbPayload.frozen = p["frozen"];
+    if (p["balance"] !== undefined) dbPayload.balance = p["balance"];
     if (Object.keys(dbPayload).length > 0) {
       const { error } = await supabase.from("profiles").update(dbPayload).eq("handle", h);
       if (error) {

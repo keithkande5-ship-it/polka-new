@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { cashierQuote } from "./trading-rules";
+import { boundCashierPhone, cashierQuote } from "./trading-rules";
 
 /** Start an M-Pesa STK push deposit through PalPluss. Credit happens only after verified webhook/poll. */
 export const startDeposit = createServerFn({ method: "POST" })
@@ -10,10 +10,11 @@ export const startDeposit = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const pal = await import("./palpluss.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const phone = pal.toMsisdn(data.phone);
-    if (!phone) throw new Error("Enter a valid Safaricom number");
-    const { data: prof } = await supabaseAdmin.from("profiles").select("frozen").eq("id", context.userId).single();
+    const { data: prof, error: profileError } = await supabaseAdmin.from("profiles").select("phone,frozen").eq("id", context.userId).single();
+    if (profileError || !prof) throw new Error("Profile could not be verified");
     if (prof?.frozen) throw new Error("Account is frozen");
+    const phone = boundCashierPhone(prof.phone, data.phone);
+    if (!phone) throw new Error(prof.phone ? "Use the M-Pesa number saved to your profile" : "Save your M-Pesa number before depositing");
     const q = cashierQuote(data.amount, true);
     const reference = "PK" + crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
     const { data: row, error } = await supabaseAdmin
@@ -71,7 +72,17 @@ export const releaseWithdrawal = createServerFn({ method: "POST" })
     if (!t) throw new Error("Withdrawal is not pending");
     const pal = await import("./palpluss.server");
     try {
-      const tx = await pal.b2cPayout({ amount: Number(t.net ?? t.amount), phone: t.phone, reference: t.reference ?? t.id });
+      const { data: owner, error: ownerError } = await supabaseAdmin.from("profiles").select("phone").eq("id", t.user_id).maybeSingle();
+      const phone = ownerError || !owner ? null : boundCashierPhone(owner.phone, t.phone);
+      if (!phone) {
+        await supabaseAdmin
+          .from("cashier_transactions")
+          .update({ status: "pending", reviewed_by: null, updated_at: new Date().toISOString() })
+          .eq("id", t.id)
+          .eq("status", "processing");
+        throw new Error("Withdrawal recipient must match the phone saved on the trader's profile");
+      }
+      const tx = await pal.b2cPayout({ amount: Number(t.net ?? t.amount), phone, reference: t.reference ?? t.id });
       await supabaseAdmin.from("cashier_transactions").update({ palpluss_id: tx.transactionId }).eq("id", t.id);
     } catch (e) {
       await supabaseAdmin.rpc("finalize_cashier", { p_id: t.id, p_status: "FAILED", p_receipt: null as unknown as string, p_payload: { error: String(e) } });
@@ -86,8 +97,11 @@ export const startWithdrawal = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const pal = await import("./palpluss.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const phone = pal.toMsisdn(data.phone);
-    if (!phone) throw new Error("Enter a valid Safaricom number");
+    const { data: prof, error: profileError } = await supabaseAdmin.from("profiles").select("phone,frozen").eq("id", context.userId).single();
+    if (profileError || !prof) throw new Error("Profile could not be verified");
+    if (prof.frozen) throw new Error("Account is frozen");
+    const phone = boundCashierPhone(prof.phone, data.phone);
+    if (!phone) throw new Error(prof.phone ? "Use the M-Pesa number saved to your profile" : "Save your M-Pesa number before withdrawing");
 
     const q = cashierQuote(data.amount, false);
     const { data: txId, error: rpcErr } = await context.supabase.rpc("request_withdrawal", {

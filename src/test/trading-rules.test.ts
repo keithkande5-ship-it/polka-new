@@ -7,6 +7,7 @@ import {
   canTradeFlash,
   validHandle,
   normalizePhone,
+  boundCashierPhone,
   setRake,
   parimutuelMultiplier,
   FLASH_LOCK_WINDOW_SECONDS,
@@ -92,6 +93,11 @@ it("normalizes Kenyan mobile numbers", () => {
   expect(normalizePhone("0712345678")).toBe("+254712345678");
   expect(normalizePhone("+254112345678")).toBe("+254112345678");
   expect(normalizePhone("234")).toBe(null);
+});
+it("only accepts a cashier number that matches the saved profile number", () => {
+  expect(boundCashierPhone("0712345678", "+254712345678")).toBe("254712345678");
+  expect(boundCashierPhone("0712345678", "0711111111")).toBe(null);
+  expect(boundCashierPhone(null, "0712345678")).toBe(null);
 });
 import {
   seedSplit,

@@ -60,7 +60,7 @@ export function Metric({
   );
 }
 
-type VaultRow = { id: number; entry_type: string; amount: number; ref_id: string | null; balance_after: number; created_at: string };
+type VaultRow = { id: string; entry_type: string; amount: number; ref_id: string | null; balance_after: number; created_at: string };
 
 export function Treasury() {
   const { positions } = useStore();
@@ -79,8 +79,9 @@ export function Treasury() {
       .limit(50)
       .then(({ data }) => {
         if (data && data.length > 0) {
-          setLedgerEntries(data as VaultRow[]);
-          setVaultBalance(Number(data[0].balance_after ?? 0));
+          setLedgerEntries(data);
+          const newest = data[0];
+          if (newest) setVaultBalance(Number(newest.balance_after ?? 0));
         }
       });
 
