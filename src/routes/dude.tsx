@@ -346,10 +346,15 @@ function Studio() {
   const [seed, setSeed] = useState(DEFAULT_MARKET_SEED);
   const [closes, setCloses] = useState("");
   const [source, setSource] = useState("");
-  const [embedOn, setEmbedOn] = useState(false);
+   const [embedOn, setEmbedOn] = useState(false);
   const [embedUrl, setEmbedUrl] = useState("");
   const [embedTitle, setEmbedTitle] = useState("");
   const [embedButtonText, setEmbedButtonText] = useState("");
+  const [socialOn, setSocialOn] = useState(false);
+  const [socialPlatform, setSocialPlatform] = useState<"youtube" | "tiktok" | "x" | "instagram">("youtube");
+  const [socialMetric, setSocialMetric] = useState<"subscribers" | "views" | "posts" | "followers" | "likes">("subscribers");
+  const [socialTarget, setSocialTarget] = useState("");
+  const [socialSourceUrl, setSocialSourceUrl] = useState("");
   const isCustom = cat === "__custom";
   const n = labels.length;
   const split = seedSplit(seed, n);
