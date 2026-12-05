@@ -57,10 +57,20 @@ export type Market = {
     homeCrest?: string | undefined;
     awayCrest?: string | undefined;
   };
-    embedUrl?: string | undefined;
+     embedUrl?: string | undefined;
   embedTitle?: string | undefined;
   embedButtonText?: string | undefined;
+  social?: {
+    platform: "youtube" | "tiktok" | "x" | "instagram";
+    metric: "views" | "followers" | "likes" | "shares";
+    current: number;
+    target: number;
+    unit?: string;
+    accountUrl?: string;
+    platformLogo?: string;
+  } | undefined;
 };
+
 
 /** Decimal multiplier from implied probability. */
 export function toMultiplier(prob: number): number {
@@ -503,11 +513,13 @@ export function mapDbMarket(r: Record<string, any>): Market {
         state: (r["state"] as MarketState) ?? "open",
     ...(r["winning_outcome"] ? { finalOutcome: String(r["winning_outcome"]) } : {}),
     ...(r["sport"] ? { sport: r["sport"] as NonNullable<Market["sport"]> } : {}),
-       ...(r["embed_url"] ? { embedUrl: String(r["embed_url"]) } : {}),
+    ...(r["embed_url"] ? { embedUrl: String(r["embed_url"]) } : {}),
     ...(r["embed_title"] ? { embedTitle: String(r["embed_title"]) } : {}),
     ...(r["embed_button_text"] ? { embedButtonText: String(r["embed_button_text"]) } : {}),
+    ...(r["social"] ? { social: r["social"] as NonNullable<Market["social"]> } : {}),
     flat: Number(r["traded"] ?? 0) === 0,
   };
+
 }
 
 export function upsertMarket(market: Market) {
