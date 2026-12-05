@@ -506,8 +506,19 @@ function Studio() {
       }),
       rules: rules.trim(),
       oracle: source.trim(),
-      embed_url: (embedOn && embedUrl.trim() ? embedUrl.trim() : null) as any,
+           embed_url: (embedOn && embedUrl.trim() ? embedUrl.trim() : null) as any,
       ...(sport ? { sport } : {}),
+      ...(socialOn && socialTarget.trim() && socialSourceUrl.trim()
+        ? {
+            social: {
+              platform: socialPlatform,
+              metric: socialMetric,
+              target: Number(socialTarget),
+              sourceUrl: socialSourceUrl.trim(),
+              syncCount: 0,
+            },
+          }
+        : {}),
     };
 
     void supabase
@@ -604,9 +615,61 @@ function Studio() {
               </div>
             </div>
           )}
+              </div>
+
+        {/* Social Media Live Oracle Tracker */}
+        <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/20 p-3 md:col-span-2">
+          <label className="flex items-center gap-3 text-sm font-medium">
+            <Checkbox checked={socialOn} onCheckedChange={(v) => setSocialOn(v === true)} />
+            Track Social Media Metric (YouTube, TikTok, X, Instagram)
+          </label>
+          {socialOn && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+              <select
+                aria-label="Social platform"
+                value={socialPlatform}
+                onChange={(e) => setSocialPlatform(e.target.value as any)}
+                className="input-field text-xs"
+              >
+                <option value="youtube">YouTube</option>
+                <option value="tiktok">TikTok</option>
+                <option value="x">X / Twitter</option>
+                <option value="instagram">Instagram</option>
+              </select>
+
+              <select
+                aria-label="Tracked metric"
+                value={socialMetric}
+                onChange={(e) => setSocialMetric(e.target.value as any)}
+                className="input-field text-xs"
+              >
+                <option value="subscribers">Subscribers</option>
+                <option value="followers">Followers</option>
+                <option value="views">Views</option>
+                <option value="likes">Likes</option>
+                <option value="posts">Total Posts / Videos</option>
+              </select>
+
+              <Input
+                placeholder="Target number (e.g. 100000)"
+                type="number"
+                value={socialTarget}
+                onChange={(e) => setSocialTarget(e.target.value)}
+                className="text-xs"
+              />
+
+              <Input
+                placeholder="Account or video URL (e.g. https://youtube.com/@channel)"
+                value={socialSourceUrl}
+                onChange={(e) => setSocialSourceUrl(e.target.value)}
+                className="text-xs"
+              />
+            </div>
+          )}
         </div>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
+
         <Input
           placeholder="Event question"
           value={q}
