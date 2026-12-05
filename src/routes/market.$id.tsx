@@ -304,13 +304,14 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
   const [dispute, setDispute] = useState({ reason: "", proof: "" });
   const [draft, setDraft] = useState("");
   const [comments, setComments] = useState(m?.comments ?? []);
-    useEffect(() => {
+     useEffect(() => {
     if (m?.social && m.state === "open") {
       import("@/lib/social.functions").then(({ syncSocialMarket }) => {
         syncSocialMarket({ data: { marketId: m.id } }).catch(() => {});
       });
     }
-  }, [m?.id, m?.social, m?.state]);
+  }, [m?.id, m?.state, Boolean(m?.social)]);
+
 
   useEffect(() => {
     if (!m) return;
@@ -570,41 +571,75 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
            )}
       {m.eat && <EatTargetBar m={m} />}
 
-      {/* Social Media Tracker Bar */}
-      {m.social && (
-        <div className="my-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-wider text-primary">
-              {m.social.platform} · {m.social.metric}
-            </span>
-            <span className="text-muted-foreground text-[11px]">
-              {m.social.lastFetchedAt ? `Synced ${new Date(m.social.lastFetchedAt).toLocaleTimeString()}` : "Pending first sync"}
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline justify-between tabular">
-            <div>
-              <span className="text-lg font-black text-foreground">
-                {Number(m.social.current ?? 0).toLocaleString()}
+          {/* Social Media Tracker & Live Odds Engine */}
+      {m.social && (() => {
+        const pct = Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100));
+        const isReached = (m.social.current ?? 0) >= m.social.target;
+
+        return (
+          <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
+            <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2">
+                <span className="font-bold uppercase tracking-wider text-primary">
+                  {m.social.platform} · {m.social.metric}
+                </span>
+                {m.social.sourceUrl && (
+                  <a
+                    href={m.social.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+                  >
+                    View Source <ExternalLink className="size-3" />
+                  </a>
+                )}
+              </div>
+              <span className="text-[11px] text-muted-foreground tabular">
+                {m.social.lastFetchedAt ? `Updated ${new Date(m.social.lastFetchedAt).toLocaleTimeString()}` : "Awaiting first sync"}
               </span>
-              <span className="text-xs text-muted-foreground ml-1.5">current</span>
             </div>
-            <div className="text-right">
-              <span className="text-xs text-muted-foreground mr-1.5">target</span>
-              <span className="text-sm font-bold text-foreground">
-                {Number(m.social.target).toLocaleString()}
+
+            <div className="mt-2 flex items-baseline justify-between tabular">
+              <div>
+                <span className="text-2xl font-black text-foreground">
+                  {Number(m.social.current ?? 0).toLocaleString()}
+                </span>
+                <span className="ml-1.5 text-xs text-muted-foreground">current {m.social.metric}</span>
+              </div>
+              <div className="text-right">
+                <span className="mr-1.5 text-xs text-muted-foreground">target</span>
+                <span className="text-base font-bold text-foreground">
+                  {Number(m.social.target).toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            {/* 5-segment progress bar */}
+            <div className="mt-2.5 grid grid-cols-5 gap-1.5">
+              {[0, 20, 40, 60, 80].map((step, idx) => {
+                const fillRatio = Math.max(0, Math.min(1, (pct - step) / 20));
+                return (
+                  <div key={idx} className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+                    <div
+                      className={`h-full rounded-full transition-all duration-700 ${isReached ? "bg-emerald-400" : "bg-primary"}`}
+                      style={{ width: `${Math.round(fillRatio * 100)}%` }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-2 flex items-center justify-between text-xs">
+              <span className="font-medium text-muted-foreground">
+                Progress: <strong className="text-foreground">{pct}%</strong> towards target
+              </span>
+              <span className={`font-semibold ${isReached ? "text-emerald-500" : "text-primary"}`}>
+                {isReached ? "✓ Target Hit (98% Implied Odds)" : `YES Implied Odds: ${Math.round((m.outcomes[0]?.prob ?? 0.5) * 100)}%`}
               </span>
             </div>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-700"
-              style={{
-                width: `${Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100))}%`,
-              }}
-            />
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
           {/* Interactive Live Data Feed / View Data Embed */}
 
