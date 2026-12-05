@@ -32,8 +32,9 @@ import {
   Treasury,
   MarketOperations,
   CashierOperations,
-  BroadcastOperations,
+   BroadcastOperations,
   PromoManager,
+  DerbyCarouselManager,
 } from "@/components/polka/AdminCommandCenter";
 import { useStore } from "@/lib/store";
 import { setAdmin, useAdmin } from "@/lib/admin";
@@ -235,8 +236,10 @@ function Admin() {
             <div className={active === "comms" ? "space-y-8" : "hidden"}>
               <BroadcastOperations />
               <PromoManager />
+              <DerbyCarouselManager />
               <Site />
             </div>
+
           </div>
         </div>
         <Sheet open={drawer} onOpenChange={setDrawer}>
