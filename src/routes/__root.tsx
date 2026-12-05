@@ -32,9 +32,9 @@ function NotFoundComponent() {
 function PageViewTracker() {
   const router = useRouter();
   useEffect(() => {
-    if (!window.location.pathname.startsWith("/admin")) track("view", window.location.pathname);
+     if (!window.location.pathname.startsWith("/dude") && !window.location.pathname.startsWith("/admin")) track("view", window.location.pathname);
     return router.subscribe("onResolved", ({ toLocation }) => {
-      if (!toLocation.pathname.startsWith("/admin")) track("view", toLocation.pathname);
+      if (!toLocation.pathname.startsWith("/dude") && !toLocation.pathname.startsWith("/admin")) track("view", toLocation.pathname);
     });
   }, [router]);
   return null;
@@ -168,7 +168,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const operator = useRouterState({ select: s => s.location.pathname === "/admin" || s.location.pathname === "/ops" });
+    const operator = useRouterState({ select: s => s.location.pathname === "/dude" || s.location.pathname === "/admin" || s.location.pathname === "/ops" });
+
 
   return (
     <QueryClientProvider client={queryClient}>
