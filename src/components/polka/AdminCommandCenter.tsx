@@ -2,7 +2,7 @@ import { vaultPost, useVault } from "@/lib/trading-rules";
 import { releaseWithdrawal } from "@/lib/cashier.functions";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Download, Gavel, Wallet, Radio, RotateCcw, Play } from "lucide-react";
+import { Download, Gavel, Wallet, Radio, RotateCcw, Play, ImagePlus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -852,12 +852,252 @@ export function PromoManager() {
           ))}
         </div>
       )}
-      {!canSave && !loading && <p className="text-xs text-destructive">Check that each card has a title, button text, a valid internal or HTTPS link, and an HTTPS image URL.</p>}
+         {!canSave && !loading && <p className="text-xs text-destructive">Check that each card has a title, button text, a valid internal or HTTPS link, and an HTTPS image URL.</p>}
+    </section>
+  );
+}
+
+function BannerImageUploader({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (url: string) => void;
+}) {
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file (PNG, JPG, WebP).");
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      toast.error("Image file must be under 3 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      onChange(String(reader.result));
+      toast.success("Image uploaded!");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <span className="text-xs font-medium text-foreground">{label}</span>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+        {value ? (
+          <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-border bg-secondary">
+            <img src={value} alt="Preview" className="h-full w-full object-cover" />
+            <button
+              type="button"
+              onClick={() => onChange("")}
+              className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px] font-bold text-white opacity-0 transition-opacity hover:opacity-100"
+            >
+              Clear
+            </button>
+          </div>
+        ) : (
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground">
+            <ImagePlus className="size-5" />
+          </div>
+        )}
+
+        <div className="flex flex-1 flex-wrap items-center gap-2 w-full">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary transition-colors">
+            <Upload className="size-3.5" />
+            <span>{value ? "Replace File" : "Upload Image"}</span>
+            <input type="file" accept="image/*" className="hidden" onChange={handleFile} />
+          </label>
+          <Input
+            value={value.startsWith("data:") ? "" : value}
+            placeholder={value.startsWith("data:") ? "Uploaded from device" : "Or paste HTTPS image URL"}
+            onChange={(e) => onChange(e.target.value)}
+            className="flex-1 min-w-[180px] text-xs"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface DerbySlideAdmin {
+  id: string;
+  title: string;
+  subtitle: string;
+  purse: string;
+  entry: string;
+  timeLeft: string;
+  img: string;
+}
+
+const DEFAULT_DERBY_ADMIN_SLIDES: DerbySlideAdmin[] = [
+  {
+    id: "derby-1",
+    title: "Crypto Combo Cup",
+    subtitle: "Pick 3 coins. Top 3 gainers take the community purse.",
+    purse: "KES 50,000",
+    entry: "KES 100",
+    timeLeft: "04m 12s",
+    img: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    id: "derby-2",
+    title: "Speedway Sprint",
+    subtitle: "Fast 15m crypto rally. Real-time live leaderboard.",
+    purse: "KES 25,000",
+    entry: "KES 50",
+    timeLeft: "08m 40s",
+    img: "https://images.unsplash.com/photo-1622979135225-d2ba269bc1cd?q=80&w=1200&auto=format&fit=crop",
+  },
+];
+
+export function DerbyCarouselManager() {
+  const [slides, setSlides] = useState<DerbySlideAdmin[]>(DEFAULT_DERBY_ADMIN_SLIDES);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadSlides = async () => {
+      const { data, error } = await supabase
+        .from("site_settings")
+        .select("value")
+        .eq("key", "derby_banners")
+        .maybeSingle();
+
+      if (!active) return;
+      if (!error && Array.isArray(data?.value) && data.value.length > 0) {
+        setSlides(data.value as DerbySlideAdmin[]);
+      }
+      setLoading(false);
+    };
+    void loadSlides();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const addSlide = () => {
+    setSlides((prev) => [
+      ...prev,
+      {
+        id: `derby-${crypto.randomUUID()}`,
+        title: "New Derby Competition",
+        subtitle: "Select 3 tokens and race for the pool.",
+        purse: "KES 25,000",
+        entry: "KES 100",
+        timeLeft: "15m 00s",
+        img: "",
+      },
+    ]);
+  };
+
+  const removeSlide = (id: string) => {
+    setSlides((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const patchSlide = (id: string, patch: Partial<DerbySlideAdmin>) => {
+    setSlides((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  };
+
+  const saveSlides = async () => {
+    setSaving(true);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert(
+        {
+          key: "derby_banners",
+          value: slides,
+          is_public: true,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" }
+      );
+
+    setSaving(false);
+    if (error) {
+      toast.error("Failed to save Derby slides: " + error.message);
+    } else {
+      toast.success("Derby card carousel saved & updated globally!");
+    }
+  };
+
+  return (
+    <section className="space-y-4 border-t pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Crypto Derby Card Banners & Carousel</h2>
+          <p className="text-xs text-muted-foreground">
+            Upload illustration images, configure purses, titles, and swipe carousel for the Derby feed card.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" disabled={loading || slides.length >= 6} onClick={addSlide}>
+            Add Slide
+          </Button>
+          <Button type="button" disabled={loading || saving} onClick={saveSlides}>
+            {saving ? "Saving…" : "Save Derby Carousel"}
+          </Button>
+        </div>
+      </div>
+
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading Derby slides…</p>
+      ) : slides.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No slides configured. Add a slide to publish.</p>
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-2">
+          {slides.map((slide, idx) => (
+            <article key={slide.id} className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs">
+              <div className="flex items-center justify-between gap-2 border-b border-border/40 pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-primary">Slide #{idx + 1}</span>
+                <Button type="button" variant="outline" size="sm" onClick={() => removeSlide(slide.id)}>
+                  Remove
+                </Button>
+              </div>
+
+              <BannerImageUploader
+                label="Illustration Banner (Image file or HTTPS URL)"
+                value={slide.img}
+                onChange={(img) => patchSlide(slide.id, { img })}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="space-y-1 text-xs font-medium">
+                  Title
+                  <Input value={slide.title} onChange={(e) => patchSlide(slide.id, { title: e.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium">
+                  Subtitle
+                  <Input value={slide.subtitle} onChange={(e) => patchSlide(slide.id, { subtitle: e.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium">
+                  Prize Purse (e.g. KES 50,000)
+                  <Input value={slide.purse} onChange={(e) => patchSlide(slide.id, { purse: e.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium">
+                  Entry Fee (e.g. KES 100)
+                  <Input value={slide.entry} onChange={(e) => patchSlide(slide.id, { entry: e.target.value })} />
+                </label>
+                <label className="space-y-1 text-xs font-medium sm:col-span-2">
+                  Timer Badge Text (e.g. 04m 12s left)
+                  <Input value={slide.timeLeft} onChange={(e) => patchSlide(slide.id, { timeLeft: e.target.value })} />
+                </label>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
 export function BroadcastOperations() {
+
   const { alert, triggers } = useAdmin();
   const [text, setText] = useState(alert?.text ?? "");
   const [tone, setTone] = useState<"amber" | "red">(alert?.tone ?? "amber");
