@@ -260,7 +260,8 @@ export function MarketCard({ m: base }: { m: Market }) {
           return (
             <div className="mt-2 space-y-1.5 rounded-lg border border-border/50 bg-muted/20 p-2">
               <div className="flex items-center justify-between text-[11px] tabular">
-                <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${badgeClass}`}>
+                <span className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${badgeClass}`}>
+                  {m.embedIcon && <img src={m.embedIcon} alt="" className="size-3.5 object-contain" />}
                   {m.social.platform} · {m.social.metric}
                 </span>
                 <span className="font-bold text-foreground">{pct}%</span>

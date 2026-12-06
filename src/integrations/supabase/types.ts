@@ -223,6 +223,7 @@ export type Database = {
           closes_at: string | null
           created_at: string
           embed_button_text: string | null
+          embed_icon: string | null
           embed_title: string | null
           embed_url: string | null
           ends: string
@@ -254,6 +255,7 @@ export type Database = {
           closes_at?: string | null
           created_at?: string
           embed_button_text?: string | null
+          embed_icon?: string | null
           embed_title?: string | null
           embed_url?: string | null
           ends: string
@@ -284,6 +286,7 @@ export type Database = {
           closes_at?: string | null
           created_at?: string
           embed_button_text?: string | null
+          embed_icon?: string | null
           embed_title?: string | null
           embed_url?: string | null
           ends?: string

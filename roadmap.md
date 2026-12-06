@@ -11,5 +11,5 @@
 - [ ] Enable leaked-password protection in the Supabase dashboard.
 ## Derby and market image fixes
 - [ ] Replace the Derby card text/gradient treatment with a clean image-first carousel.
-- [ ] Move Derby and embed-icon uploads to staff-controlled Supabase Storage and persist URLs.
+- [ ] Compress Derby and embed-icon images in the browser because public Storage is workspace-blocked; preserve transparency and cap the saved payload.
 - [ ] Add market embed icon fields and show the icon beside live data.

@@ -1,4 +1,5 @@
 import { vaultPost, useVault } from "@/lib/trading-rules";
+import { makeCompressedImageDataUrl } from "@/lib/image-data-url";
 import { releaseWithdrawal } from "@/lib/cashier.functions";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -866,23 +867,27 @@ function BannerImageUploader({
   value: string;
   onChange: (url: string) => void;
 }) {
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file (PNG, JPG, WebP).");
-      return;
+
+    setUploading(true);
+    try {
+      const dataUrl = await makeCompressedImageDataUrl(file, {
+        maxDimension: 1440,
+        maxBytes: 140 * 1024,
+      });
+      onChange(dataUrl);
+      toast.success("Image compressed and ready to save.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The image could not be prepared.");
+    } finally {
+      setUploading(false);
     }
-    if (file.size > 3 * 1024 * 1024) {
-      toast.error("Image file must be under 3 MB.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      onChange(String(reader.result));
-      toast.success("Image uploaded!");
-    };
-    reader.readAsDataURL(file);
   };
 
   return (
@@ -895,7 +900,7 @@ function BannerImageUploader({
             <button
               type="button"
               onClick={() => onChange("")}
-              className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px] font-bold text-white opacity-0 transition-opacity hover:opacity-100"
+              className="absolute inset-0 flex items-center justify-center bg-background/85 text-[10px] font-bold text-foreground opacity-0 transition-opacity hover:opacity-100"
             >
               Clear
             </button>
@@ -906,24 +911,23 @@ function BannerImageUploader({
           </div>
         )}
 
-        <div className="flex flex-1 flex-wrap items-center gap-2 w-full">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary transition-colors">
+        <div className="flex w-full flex-1 flex-wrap items-center gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary">
             <Upload className="size-3.5" />
-            <span>{value ? "Replace File" : "Upload Image"}</span>
-            <input type="file" accept="image/*" className="hidden" onChange={handleFile} />
+            <span>{uploading ? "Compressing…" : value ? "Replace File" : "Upload Image"}</span>
+            <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={handleFile} />
           </label>
           <Input
             value={value.startsWith("data:") ? "" : value}
             placeholder={value.startsWith("data:") ? "Uploaded from device" : "Or paste HTTPS image URL"}
             onChange={(e) => onChange(e.target.value)}
-            className="flex-1 min-w-[180px] text-xs"
+            className="min-w-[180px] flex-1 text-xs"
           />
         </div>
       </div>
     </div>
   );
 }
-
 export interface DerbySlideAdmin {
   id: string;
   title: string;
@@ -934,29 +938,9 @@ export interface DerbySlideAdmin {
   img: string;
 }
 
-const DEFAULT_DERBY_ADMIN_SLIDES: DerbySlideAdmin[] = [
-  {
-    id: "derby-1",
-    title: "Crypto Combo Cup",
-    subtitle: "Pick 3 coins. Top 3 gainers take the community purse.",
-    purse: "KES 50,000",
-    entry: "KES 100",
-    timeLeft: "04m 12s",
-    img: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=1200&auto=format&fit=crop",
-  },
-  {
-    id: "derby-2",
-    title: "Speedway Sprint",
-    subtitle: "Fast 15m crypto rally. Real-time live leaderboard.",
-    purse: "KES 25,000",
-    entry: "KES 50",
-    timeLeft: "08m 40s",
-    img: "https://images.unsplash.com/photo-1622979135225-d2ba269bc1cd?q=80&w=1200&auto=format&fit=crop",
-  },
-];
 
 export function DerbyCarouselManager() {
-  const [slides, setSlides] = useState<DerbySlideAdmin[]>(DEFAULT_DERBY_ADMIN_SLIDES);
+  const [slides, setSlides] = useState<DerbySlideAdmin[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -970,7 +954,7 @@ export function DerbyCarouselManager() {
         .maybeSingle();
 
       if (!active) return;
-      if (!error && Array.isArray(data?.value) && data.value.length > 0) {
+      if (!error && Array.isArray(data?.value)) {
         setSlides(data.value as DerbySlideAdmin[]);
       }
       setLoading(false);
@@ -1005,6 +989,11 @@ export function DerbyCarouselManager() {
   };
 
   const saveSlides = async () => {
+    const payloadBytes = new TextEncoder().encode(JSON.stringify(slides)).byteLength;
+    if (payloadBytes > 1_500_000) {
+      toast.error("Carousel images are too large. Re-upload them so they can be compressed before saving.");
+      return;
+    }
     setSaving(true);
     const { error } = await supabase
       .from("site_settings")

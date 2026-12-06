@@ -1,5 +1,6 @@
 
 import { vaultPost, getVault } from "@/lib/trading-rules";
+import { makeCompressedImageDataUrl } from "@/lib/image-data-url";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -350,6 +351,7 @@ function Studio() {
   const [embedUrl, setEmbedUrl] = useState("");
   const [embedTitle, setEmbedTitle] = useState("");
   const [embedButtonText, setEmbedButtonText] = useState("");
+  const [embedIcon, setEmbedIcon] = useState("");
   const [socialOn, setSocialOn] = useState(false);
   const [socialPlatform, setSocialPlatform] = useState<"youtube" | "tiktok" | "x" | "instagram">("youtube");
   const [socialMetric, setSocialMetric] = useState<"subscribers" | "views" | "posts" | "followers" | "likes">("subscribers");
@@ -359,16 +361,29 @@ function Studio() {
   const n = labels.length;
   const split = seedSplit(seed, n);
 
-  const readCrest = (set: (v: string | null) => void) => (e: ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (!f.type.startsWith("image/") || f.size > 2_000_000) {
-      toast.error("Choose an image under 2 MB.");
-      return;
+  const readCrest = (set: (v: string | null) => void) => async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      set(await makeCompressedImageDataUrl(file, { maxDimension: 900, maxBytes: 90 * 1024 }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The image could not be prepared.");
     }
-    const r = new FileReader();
-    r.onload = () => set(String(r.result));
-    r.readAsDataURL(f);
+  };
+
+  const readEmbedIcon = async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      setEmbedIcon(await makeCompressedImageDataUrl(file, { maxDimension: 512, maxBytes: 80 * 1024 }));
+      toast.success("Transparent source icon is ready.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The icon could not be prepared.");
+    }
   };
 
   const addOutcome = () =>
@@ -385,6 +400,11 @@ function Studio() {
       setRules("");
       setSource("");
       setCloses("");
+      setEmbedOn(false);
+      setEmbedUrl("");
+      setEmbedTitle("");
+      setEmbedButtonText("");
+      setEmbedIcon("");
       return;
     }
     setQ(m.question);
@@ -398,6 +418,7 @@ function Studio() {
     setEmbedUrl(m.embedUrl ?? "");
     setEmbedTitle(m.embedTitle ?? "");
     setEmbedButtonText(m.embedButtonText ?? "");
+    setEmbedIcon(m.embedIcon ?? "");
     setCloses(
       m.closesAt
         ? new Date(m.closesAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
@@ -422,6 +443,10 @@ function Studio() {
         closesAt: Date.parse(closes),
         endsLabel: new Date(closes).toLocaleDateString("en-KE"),
         featured,
+        embedUrl: embedOn && embedUrl.trim() ? embedUrl.trim() : undefined,
+        embedTitle: embedOn && embedTitle.trim() ? embedTitle.trim() : undefined,
+        embedButtonText: embedOn && embedButtonText.trim() ? embedButtonText.trim() : undefined,
+        embedIcon: embedIcon || undefined,
         ...(rules.trim() ? { rules: rules.trim() } : {}),
         ...(source.trim() ? { oracle: source.trim() } : {}),
         thumb: { ...existing.thumb, img: image ?? undefined },
@@ -432,7 +457,10 @@ function Studio() {
         closes_at: closes ? new Date(closes).toISOString() : null,
         ends: closes ? new Date(closes).toLocaleDateString("en-KE") : existing.endsLabel,
         featured,
-        embed_url: (embedOn && embedUrl.trim() ? embedUrl.trim() : null) as any,
+        embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
+        embed_title: embedOn && embedTitle.trim() ? embedTitle.trim() : null,
+        embed_button_text: embedOn && embedButtonText.trim() ? embedButtonText.trim() : null,
+        embed_icon: embedIcon || null,
         ...(rules.trim() ? { rules: rules.trim() } : {}),
         ...(source.trim() ? { oracle: source.trim() } : {}),
         image: image ?? null,
@@ -506,7 +534,10 @@ function Studio() {
       }),
       rules: rules.trim(),
       oracle: source.trim(),
-           embed_url: (embedOn && embedUrl.trim() ? embedUrl.trim() : null) as any,
+           embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
+           embed_title: embedOn && embedTitle.trim() ? embedTitle.trim() : null,
+           embed_button_text: embedOn && embedButtonText.trim() ? embedButtonText.trim() : null,
+           embed_icon: embedIcon || null,
       ...(sport ? { sport } : {}),
       ...(socialOn && socialTarget.trim() && socialSourceUrl.trim()
         ? {
@@ -550,6 +581,11 @@ function Studio() {
     setAway("");
     setSocialOn(false);
     setSocialTarget("");
+    setEmbedOn(false);
+    setEmbedUrl("");
+    setEmbedTitle("");
+    setEmbedButtonText("");
+    setEmbedIcon("");
     setSocialSourceUrl("");
     return undefined;
 
@@ -617,6 +653,30 @@ function Studio() {
             </div>
           )}
               </div>
+
+        {(embedOn || socialOn) && (
+          <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/20 p-3 md:col-span-2">
+            <span className="text-sm font-medium">Custom transparent icon for the data feed and social source</span>
+            <div className="flex flex-wrap items-center gap-3">
+              {embedIcon ? (
+                <img src={embedIcon} alt="Selected source icon" className="size-9 object-contain" />
+              ) : (
+                <span className="flex size-9 items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground">Icon</span>
+              )}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                aria-label="Upload transparent source icon"
+                onChange={readEmbedIcon}
+                className="max-w-full text-xs text-foreground file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-foreground"
+              />
+              {embedIcon && (
+                <Button type="button" variant="outline" size="sm" onClick={() => setEmbedIcon("")}>Clear icon</Button>
+              )}
+              <span className="text-xs text-muted-foreground">PNG, WebP, or small SVG; transparent backgrounds are preserved.</span>
+            </div>
+          </div>
+        )}
 
         {/* Social Media Live Oracle Tracker */}
         <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/20 p-3 md:col-span-2">

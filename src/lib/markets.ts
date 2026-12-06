@@ -60,6 +60,7 @@ export type Market = {
         embedUrl?: string | undefined;
   embedTitle?: string | undefined;
   embedButtonText?: string | undefined;
+  embedIcon?: string | undefined;
   social?: {
     platform: "youtube" | "tiktok" | "x" | "instagram";
     metric: "subscribers" | "views" | "posts" | "followers" | "likes";
@@ -519,6 +520,7 @@ export function mapDbMarket(r: Record<string, any>): Market {
           ...(r["embed_url"] ? { embedUrl: String(r["embed_url"]) } : {}),
     ...(r["embed_title"] ? { embedTitle: String(r["embed_title"]) } : {}),
     ...(r["embed_button_text"] ? { embedButtonText: String(r["embed_button_text"]) } : {}),
+    ...(r["embed_icon"] ? { embedIcon: String(r["embed_icon"]) } : {}),
     ...(r["social"] ? { social: r["social"] as NonNullable<Market["social"]> } : {}),
     flat: Number(r["traded"] ?? 0) === 0,
   };

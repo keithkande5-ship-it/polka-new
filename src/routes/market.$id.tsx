@@ -580,6 +580,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
           <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
+                {m.embedIcon && <img src={m.embedIcon} alt="" className="size-5 shrink-0 object-contain" />}
                 <span className="font-bold uppercase tracking-wider text-primary">
                   {m.social.platform} · {m.social.metric}
                 </span>
@@ -651,8 +652,8 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
               onClick={() => setShowEmbed(true)}
               className="group flex items-center gap-2 rounded-xl border border-border bg-card/70 px-3.5 py-2 text-xs font-semibold text-foreground shadow-sm transition-all hover:border-primary/50 hover:bg-accent cursor-pointer"
             >
-              <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                <BarChart3 className="size-3.5" />
+              <span className="flex size-6 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                {m.embedIcon ? <img src={m.embedIcon} alt="" className="size-4 object-contain" /> : <BarChart3 className="size-3.5" />}
               </span>
               <span>{m.embedButtonText || "View Data"}</span>
               <span className="text-[10px] text-muted-foreground font-normal">
@@ -663,7 +664,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-md transition-all animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between border-b border-border/60 bg-muted/40 px-3.5 py-2.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                  <BarChart3 className="size-3.5 text-primary" />
+                  {m.embedIcon ? <img src={m.embedIcon} alt="" className="size-4 object-contain" /> : <BarChart3 className="size-3.5 text-primary" />}
                   <span>{m.embedTitle || "Market Live Data Feed"}</span>
                 </div>
                 <button
