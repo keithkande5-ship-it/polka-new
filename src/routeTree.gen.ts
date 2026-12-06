@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CashierRouteImport } from './routes/cashier'
 import { Route as DerbyRouteImport } from './routes/derby'
+import { Route as DudeRouteImport } from './routes/dude'
 import { Route as FlashRouteImport } from './routes/flash'
 import { Route as KeRouteImport } from './routes/ke'
 import { Route as OpsRouteImport } from './routes/ops'
@@ -39,9 +41,19 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CashierRoute = CashierRouteImport.update({
+  id: '/cashier',
+  path: '/cashier',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DerbyRoute = DerbyRouteImport.update({
   id: '/derby',
   path: '/derby',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DudeRoute = DudeRouteImport.update({
+  id: '/dude',
+  path: '/dude',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FlashRoute = FlashRouteImport.update({
@@ -129,7 +141,9 @@ const ApiPublicPalplussWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/cashier': typeof CashierRoute
   '/derby': typeof DerbyRoute
+  '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
   '/ke': typeof KeRoute
   '/ops': typeof OpsRoute
@@ -150,7 +164,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/cashier': typeof CashierRoute
   '/derby': typeof DerbyRoute
+  '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
   '/ke': typeof KeRoute
   '/ops': typeof OpsRoute
@@ -172,7 +188,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/cashier': typeof CashierRoute
   '/derby': typeof DerbyRoute
+  '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
   '/ke': typeof KeRoute
   '/ops': typeof OpsRoute
@@ -195,7 +213,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/cashier'
     | '/derby'
+    | '/dude'
     | '/flash'
     | '/ke'
     | '/ops'
@@ -216,7 +236,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/cashier'
     | '/derby'
+    | '/dude'
     | '/flash'
     | '/ke'
     | '/ops'
@@ -237,7 +259,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/cashier'
     | '/derby'
+    | '/dude'
     | '/flash'
     | '/ke'
     | '/ops'
@@ -259,7 +283,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  CashierRoute: typeof CashierRoute
   DerbyRoute: typeof DerbyRoute
+  DudeRoute: typeof DudeRoute
   FlashRoute: typeof FlashRoute
   KeRoute: typeof KeRoute
   OpsRoute: typeof OpsRoute
@@ -294,11 +320,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cashier': {
+      id: '/cashier'
+      path: '/cashier'
+      fullPath: '/cashier'
+      preLoaderRoute: typeof CashierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/derby': {
       id: '/derby'
       path: '/derby'
       fullPath: '/derby'
       preLoaderRoute: typeof DerbyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dude': {
+      id: '/dude'
+      path: '/dude'
+      fullPath: '/dude'
+      preLoaderRoute: typeof DudeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/flash': {
@@ -419,7 +459,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  CashierRoute: CashierRoute,
   DerbyRoute: DerbyRoute,
+  DudeRoute: DudeRoute,
   FlashRoute: FlashRoute,
   KeRoute: KeRoute,
   OpsRoute: OpsRoute,

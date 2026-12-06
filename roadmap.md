@@ -9,3 +9,7 @@
 - [ ] Enforce server-verified Flash payouts (awaiting confirmation to pause Flash without a trusted quote source).
 - [ ] Restrict market settlement to super-admins (awaiting permission-change confirmation).
 - [ ] Enable leaked-password protection in the Supabase dashboard.
+## Derby and market image fixes
+- [ ] Replace the Derby card text/gradient treatment with a clean image-first carousel.
+- [ ] Move Derby and embed-icon uploads to staff-controlled Supabase Storage and persist URLs.
+- [ ] Add market embed icon fields and show the icon beside live data.

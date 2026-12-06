@@ -44,3 +44,4 @@ use the editor.
 - Keep role helper RPCs invoker-scoped and user-role reads self-only so callers cannot enumerate other accounts’ staff assignments.
 - Store market close times and spotlight choices on the market model and update them through `editMarket` so operator edits reach public views.
 - Keep the imported TanStack file routes and root-level `StoreProvider` shell together; this preserves the existing app-wide preview state and navigation behavior.
+- Store uploaded user-managed images in Supabase Storage and persist public URLs in application rows/settings; never store image payloads as base64 in JSON, and restrict file writes to staff.
