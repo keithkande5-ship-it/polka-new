@@ -120,22 +120,24 @@ export function Treasury() {
   const realized = settlements.reduce((sum, s) => sum + s.rake, 0);
   const estimate = (open.reduce((sum, p) => sum + p.stake, 0) * DEFAULT_EVENT_POT_RAKE_BPS) / 10000;
 
-  const handleTopup = async () => {
+  const handleTopup = async (direction: 1 | -1 = 1) => {
     if (topup <= 0) return;
+    const delta = direction * topup;
     setLoading(true);
     const { error } = await supabase.rpc("vault_topup", {
-      p_amount: topup,
-      p_note: "Operator manual float top-up",
+      p_amount: delta,
+      p_note: delta > 0 ? "Operator manual float top-up" : "Operator manual float adjustment (deduction)",
     });
     setLoading(false);
     if (error) {
-      toast.error("Vault top-up failed: " + error.message);
+      toast.error("Vault adjustment failed: " + error.message);
     } else {
-      toast.success(`Added ${fmtKES(topup)} to central vault ledger!`);
+      toast.success(`${delta > 0 ? "Added" : "Deducted"} ${fmtKES(topup)} in central vault ledger!`);
       setTopup(0);
       loadTreasuryData();
     }
   };
+
 
   return (
     <section className="space-y-6">
@@ -160,13 +162,22 @@ export function Treasury() {
             value={topup}
             onChange={(e) => setTopup(Math.max(0, Number(e.target.value) || 0))}
           />
-          <Button
-            type="button"
-            disabled={loading || topup <= 0}
-            onClick={handleTopup}
+                   <Button
+            size="sm"
+            disabled={topup <= 0 || loading}
+            onClick={() => handleTopup(1)}
           >
-            {loading ? "Adding..." : "Add to Vault"}
+            {loading ? "Posting..." : "+ Add Float"}
           </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={topup <= 0 || loading}
+            onClick={() => handleTopup(-1)}
+          >
+            - Deduct Float
+          </Button>
+
         </div>
       </label>
       <div className="max-h-56 overflow-auto border-y text-xs">
@@ -550,9 +561,10 @@ export function CashierOperations() {
 
   const queue = realTxs.filter((t) => t.type === "withdrawal" || t.type === "payout");
 
-  const audit = cashierLog.filter((t) =>
-    `${user?.handle} ${user?.phone} ${t.receipt}`.toLowerCase().includes(search.toLowerCase()),
+   const audit = realTxs.filter((t) =>
+    `${t.phone} ${t.receipt} ${t.status} ${t.type}`.toLowerCase().includes(search.toLowerCase()),
   );
+
   return (
     <div className="space-y-8">
       <section>
@@ -588,8 +600,9 @@ export function CashierOperations() {
                 return (
                   <tr key={t.id} className="border-t">
                     <td className="py-4">{fmtDateTime(t.at)}</td>
-                    <td>@{user?.handle}</td>
-                                      <td>{t.phone || "Not supplied"}</td>
+                    <td className="font-mono text-[11px]">{t.phone ? `@${t.phone.slice(-4)}` : "Trader"}</td>
+
+                    <td>{t.phone || "Not supplied"}</td>
                     <td>{fmtKES(t.amount)}</td>
                     <td>{fmtKES(quote.fee)}</td>
                     <td>{fmtKES(quote.net)}</td>
@@ -672,19 +685,20 @@ export function CashierOperations() {
         )}
         <Button
           variant="outline"
-          onClick={() =>
+                  onClick={() =>
             exportLedger("polka-transactions.csv", [
-              ["Time", "Handle", "Phone", "Reference", "Kind", "KES"],
+              ["Time", "Phone", "Reference", "Type", "Status", "KES"],
               ...audit.map((t) => [
                 fmtDateTime(t.at),
-                user?.handle ?? "",
-                user?.phone ?? "",
+                t.phone || "",
                 t.receipt,
-                t.kind,
+                t.type,
+                t.status,
                 t.amount,
               ]),
             ])
           }
+
         >
           <Download />
           Export audit CSV
