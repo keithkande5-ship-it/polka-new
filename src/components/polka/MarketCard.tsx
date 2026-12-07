@@ -219,61 +219,64 @@ export function MarketCard({ m: base }: { m: Market }) {
         </div>
       )}
 
-      {/* 1. Top Header */}
+         {/* 1. Top Header */}
       <div>
-        <div className="flex items-start gap-2.5">
-          {/* Square thumbnail for non-sports markets only */}
-          {!sport && (
-            <div className="shrink-0 size-10 rounded-lg overflow-hidden flex items-center justify-center">
+        {sport ? (
+          /* Sports Header: Kickoff pill + Vol without 0-0 scores */
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground pb-2 border-b border-border/30">
+            <span className="font-semibold text-foreground/90 tabular">
+              {sport.kickoff ? `Kickoff: ${sport.kickoff}` : "Upcoming Match"}
+            </span>
+            <span className="tabular font-medium">KES {fmtCompact(m.volume)} Vol</span>
+          </div>
+        ) : (
+          /* Non-sports Header: Thumbnail + Question + (Stacked Top-Right Social Metric if present) */
+          <div className="flex items-start gap-2.5">
+            <div className="shrink-0 size-10 rounded-lg overflow-hidden flex items-center justify-center bg-muted/40">
               <Thumb m={m} />
             </div>
-          )}
 
-          <div className="min-w-0 flex-1">
-            <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
-              {m.question}
-            </span>
-            <p className="mt-0.5 text-[11px] text-muted-foreground tabular">
-              {sport?.kickoff
-                ? `Kickoff: ${sport.kickoff}`
-                : isEat
-                ? `Round ${m.eat?.round ?? 1} · 60s Cycle`
-                : m.social
-                ? `${m.social.platform.toUpperCase()} · ${m.social.metric}`
-                : `${m.category} · Ends ${m.endsLabel || "Soon"}`}
-            </p>
-          </div>
-        </div>
-
-             {/* Segmented Social Progress Bar */}
-               {/* Compact Integrated Social Progress Engine */}
-        {m.social && (() => {
-          const currentVal = m.social.current ?? 0;
-          const targetVal = m.social.target || 1;
-          const pct = Math.min(100, Math.round((currentVal / targetVal) * 100));
-
-          return (
-            <div className="mt-2 space-y-1">
-              <div className="flex items-center justify-between text-[11px] tabular">
-                <span className="flex items-center gap-1 font-semibold text-muted-foreground">
-                  <span>Current:</span>
-                  <span className="font-bold text-foreground">
-                    <Odometer value={currentVal} format={(v) => Math.round(v).toLocaleString()} />
-                  </span>
-                </span>
-                <span className="font-bold text-primary">{pct}%</span>
-              </div>
-              {/* Seamless animated progress bar with shimmer */}
-              <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-500 transition-all duration-700 ease-out"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
+            <div className="min-w-0 flex-1">
+              <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
+                {m.question}
+              </span>
+              <p className="mt-0.5 text-[11px] text-muted-foreground tabular">
+                {isEat
+                  ? `Round ${m.eat?.round ?? 1} · 60s Cycle`
+                  : m.social
+                  ? `${m.social.platform.toUpperCase()} · ${m.social.metric}`
+                  : `${m.category} · Ends ${m.endsLabel || "Soon"}`}
+              </p>
             </div>
-          );
-        })()}
 
+            {/* Top-Right Clean Stacked Social Metric Count */}
+            {m.social && (
+              <div className="shrink-0 text-right pl-2 leading-tight">
+                <div className="text-xs font-bold text-foreground tabular">
+                  {fmtCompact(Number(m.social.current ?? 0))}
+                </div>
+                <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tabular">
+                  / {fmtCompact(Number(m.social.target))}
+                </div>
+                <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
+                  {m.social.metric}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Slim Progress Bar for Social Markets */}
+        {m.social && (
+          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-secondary/80">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+              style={{
+                width: `${Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100))}%`,
+              }}
+            />
+          </div>
+        )}
 
         {/* EAT Price Info */}
         {isEat && m.eat && (
@@ -285,7 +288,7 @@ export function MarketCard({ m: base }: { m: Market }) {
         )}
       </div>
 
-          {/* 2. Middle Outcome Area */}
+      {/* 2. Middle Outcome Area */}
       <div className="my-2.5">
         {isSettled ? (
           <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 text-xs font-semibold text-emerald-400">
@@ -302,8 +305,102 @@ export function MarketCard({ m: base }: { m: Market }) {
             <Lock className="h-4 w-4 shrink-0" />
             <span>Market Closed · Trading Disabled</span>
           </div>
+        ) : sport ? (
+          /* Sports Fixtures: Clean borderless crests + Shield fallback + Odds & % buttons */
+          <div className="flex flex-col gap-2.5">
+            <div className="space-y-1.5 text-xs">
+              {/* Home Team */}
+              <div className="flex items-center justify-between font-medium">
+                <div className="flex items-center gap-2 min-w-0">
+                  {sport.homeCrest ? (
+                    <img
+                      src={sport.homeCrest}
+                      alt={sport.home}
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = "none";
+                      }}
+                      className="size-5 shrink-0 bg-transparent object-contain"
+                    />
+                  ) : (
+                    <Shield className="size-4.5 text-muted-foreground/40 shrink-0" />
+                  )}
+                  <span className="truncate text-foreground text-sm font-semibold">{sport.home}</span>
+                </div>
+                <span className="text-muted-foreground font-semibold tabular">
+                  {Math.round((m.outcomes[0]?.prob ?? 0.45) * 100)}%
+                </span>
+              </div>
+
+              {/* Away Team */}
+              <div className="flex items-center justify-between font-medium">
+                <div className="flex items-center gap-2 min-w-0">
+                  {sport.awayCrest ? (
+                    <img
+                      src={sport.awayCrest}
+                      alt={sport.away}
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = "none";
+                      }}
+                      className="size-5 shrink-0 bg-transparent object-contain"
+                    />
+                  ) : (
+                    <Shield className="size-4.5 text-muted-foreground/40 shrink-0" />
+                  )}
+                  <span className="truncate text-foreground text-sm font-semibold">{sport.away}</span>
+                </div>
+                <span className="text-muted-foreground font-semibold tabular">
+                  {Math.round((m.outcomes[2]?.prob ?? m.outcomes[1]?.prob ?? 0.3) * 100)}%
+                </span>
+              </div>
+            </div>
+
+            {/* Outcome Buttons displaying odds and % chances */}
+            <div className={cn("grid gap-1.5", m.outcomes.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+              {m.outcomes.map((o) => {
+                const probPct = Math.round(o.prob * 100);
+                const mult = toMultiplier(o.prob).toFixed(2);
+                const shortLabel = o.label.length > 5 ? o.label.slice(0, 4).toUpperCase() : o.label;
+                return (
+                  <button
+                    key={o.id}
+                    onClick={(e) => handleOutcomeClick(e, o)}
+                    className="chunky-solid h-7.5 rounded-lg bg-secondary text-secondary-foreground border border-border text-[11px] font-bold hover:bg-muted flex items-center justify-between px-2"
+                  >
+                    <span className="truncate font-semibold">{shortLabel}</span>
+                    <span className="tabular text-[10px] text-muted-foreground ml-1">
+                      {probPct}% ({mult}x)
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : m.social ? (
+          /* Social Media: Side-by-Side Yes/No Buttons */
+          <div className="grid grid-cols-2 gap-2">
+            {m.outcomes.map((o, idx) => {
+              const isYes = idx === 0;
+              const probPct = Math.round(o.prob * 100);
+              const mult = toMultiplier(o.prob).toFixed(2);
+              return (
+                <button
+                  key={o.id}
+                  onClick={(e) => handleOutcomeClick(e, o)}
+                  className={cn(
+                    "chunky-solid h-8 rounded-lg text-xs font-bold text-white flex items-center justify-between px-2.5 transition-transform",
+                    isYes ? "bg-yes hover:brightness-105" : "bg-no hover:brightness-105"
+                  )}
+                >
+                  <span>{o.label}</span>
+                  <span className="tabular text-[11px]">
+                    {probPct}% ({mult}x)
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         ) : isBinary ? (
-          /* Binary Markets: Stacked Yes/No with 2px indicator bar and chunky buttons */
+          /* Standard Binary Markets: Stacked Yes/No */
           <div className="flex flex-col gap-1.5">
             {m.outcomes.map((o, idx) => {
               const isYes = idx === 0;
@@ -329,72 +426,8 @@ export function MarketCard({ m: base }: { m: Market }) {
               );
             })}
           </div>
-        ) : sport ? (
-          /* Sports Fixtures: Stacked teams with transparent crest or dot + 3 outcome buttons */
-          <div className="flex flex-col gap-2">
-            <div className="space-y-1.5 text-xs">
-              {/* Home Team */}
-              <div className="flex items-center justify-between font-medium">
-                <div className="flex items-center gap-2 min-w-0">
-                  {sport.homeCrest ? (
-                    <img
-                      src={sport.homeCrest}
-                      alt={sport.home}
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                      className="h-4 w-4 shrink-0 bg-transparent object-contain"
-                    />
-                  ) : (
-                    <span className="h-2 w-2 rounded-full shrink-0 bg-blue-500" />
-                  )}
-                  <span className="truncate text-foreground">{sport.home}</span>
-                </div>
-                <span className="text-muted-foreground font-semibold tabular">
-                  {Math.round((m.outcomes[0]?.prob ?? 0.45) * 100)}%
-                </span>
-              </div>
-
-              {/* Away Team */}
-              <div className="flex items-center justify-between font-medium">
-                <div className="flex items-center gap-2 min-w-0">
-                  {sport.awayCrest ? (
-                    <img
-                      src={sport.awayCrest}
-                      alt={sport.away}
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                      className="h-4 w-4 shrink-0 bg-transparent object-contain"
-                    />
-                  ) : (
-                    <span className="h-2 w-2 rounded-full shrink-0 bg-red-500" />
-                  )}
-                  <span className="truncate text-foreground">{sport.away}</span>
-                </div>
-                <span className="text-muted-foreground font-semibold tabular">
-                  {Math.round((m.outcomes[2]?.prob ?? m.outcomes[1]?.prob ?? 0.3) * 100)}%
-                </span>
-              </div>
-            </div>
-
-            {/* 3 Outcome Buttons (Team A / Draw / Team B) */}
-            <div className="grid grid-cols-3 gap-1.5">
-              {m.outcomes.map((o) => (
-                <button
-                  key={o.id}
-                  onClick={(e) => handleOutcomeClick(e, o)}
-                  className="chunky-solid h-7 rounded-lg bg-secondary text-secondary-foreground border border-border text-[11px] font-bold hover:bg-muted"
-                >
-                  <span className="truncate block px-1">
-                    {o.label.split(" ")[0]} {Math.round(o.prob * 100)}%
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
         ) : isMulti ? (
-          /* Multi-Outcome Markets: Stacked candidates with individual image or distinct colors */
+          /* Multi-Outcome Markets */
           <div className="flex flex-col gap-1.5">
             {m.outcomes.slice(0, 2).map((o, idx) => (
               <div key={o.id} className="flex items-center justify-between">
@@ -406,11 +439,11 @@ export function MarketCard({ m: base }: { m: Market }) {
                       onError={(e) => {
                         (e.target as HTMLElement).style.display = "none";
                       }}
-                      className="h-4 w-4 rounded-full object-cover shrink-0"
+                      className="size-4 rounded-full object-cover shrink-0"
                     />
                   ) : (
                     <span
-                      className="h-2 w-2 rounded-full shrink-0"
+                      className="size-2 rounded-full shrink-0"
                       style={{ backgroundColor: CANDIDATE_COLORS[idx % CANDIDATE_COLORS.length] }}
                     />
                   )}
@@ -426,7 +459,7 @@ export function MarketCard({ m: base }: { m: Market }) {
             ))}
           </div>
         ) : (
-          /* Default / EAT Yes/No side-by-side */
+          /* Default / EAT */
           <div className="grid grid-cols-2 gap-2">
             {m.outcomes.map((o, idx) => (
               <button
@@ -443,7 +476,6 @@ export function MarketCard({ m: base }: { m: Market }) {
           </div>
         )}
       </div>
-
 
       {/* 3. Card Footer */}
       <div className="flex items-center justify-between border-t border-border/40 pt-2 text-[11px] text-muted-foreground">
