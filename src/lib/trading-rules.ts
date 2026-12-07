@@ -31,28 +31,27 @@ export const MIN_DEPOSIT = 50;
 export const MIN_WITHDRAWAL = 50;
 
 export const WITHDRAWAL_TIERS = [
-  [50, 17],
-  [500, 17],
-  [1000, 23],
-  [1500, 28],
-  [2500, 35],
-  [3500, 38],
-  [5000, 45],
-  [7500, 55],
-  [10000, 60],
-  [Infinity, 70],
+  [100, 6],
+  [500, 10],
+  [1000, 12],
+  [2500, 16],
+  [5000, 22],
+  [10000, 28],
+  [Infinity, 35],
 ] as const;
 
 export function cashierQuote(amount: number, deposit: boolean) {
   let providerFee = 0;
   if (deposit) {
-    // Model A: Free at KES 100+ (Polka absorbs KES 3 fee); KES 3 deducted below KES 100
+    // Model A: Free at KES 100+ (Polka absorbs M-Pesa fee); KES 3 below KES 100
     providerFee = amount >= 100 ? 0 : 3;
   } else {
-    providerFee = WITHDRAWAL_TIERS.find(([upper]) => amount <= upper)?.[1] ?? 70;
+    // Official PalPluss B2C rates
+    providerFee = WITHDRAWAL_TIERS.find(([upper]) => amount <= upper)?.[1] ?? 35;
   }
   const handlingFee = 0;
   const fee = providerFee + handlingFee;
+
   return {
     amount,
     providerFee,
