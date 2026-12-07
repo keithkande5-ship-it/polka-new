@@ -1,7 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { Json } from "@/integrations/supabase/types";
 
 interface SyncInput {
   marketId: string;
+}
+
+interface SocialConfig {
+  platform?: string;
+  metric?: string;
+  sourceUrl?: string;
+  target?: number;
+}
+
+interface ClaimResult {
+  status: string;
+  social?: SocialConfig;
+  error?: string;
 }
 
 /** Server handler: claims lock, calls YouTube/Apify, and completes database snapshot */
@@ -11,13 +25,15 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // 1. Claim rate-limited sync lock from Postgres
-    const { data: claim, error: claimErr } = await supabaseAdmin.rpc("claim_social_metric_sync", {
+    const { data: claimRaw, error: claimErr } = await supabaseAdmin.rpc("claim_social_metric_sync", {
       p_market_id: data.marketId,
     });
 
-    if (claimErr || !claim) {
+    if (claimErr || !claimRaw) {
       return { status: "error", error: claimErr?.message ?? "Claim failed" };
     }
+
+    const claim = claimRaw as unknown as ClaimResult;
 
     if (claim.status !== "claimed") {
       return claim; // Status: 'cooldown' | 'busy' | 'closed' | 'not_social'
@@ -33,10 +49,9 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
 
     try {
       if (platform === "youtube") {
-        const apiKey = process.env.YOUTUBE_API_KEY;
+        const apiKey = process.env["YOUTUBE_API_KEY"];
         if (!apiKey) throw new Error("YOUTUBE_API_KEY missing");
 
-        // Parse channel handle or ID or video ID
         if (metric === "views" || metric === "likes") {
           const videoMatch = sourceUrl.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/);
           if (videoMatch?.[1]) {
@@ -46,11 +61,10 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
             const json = (await res.json()) as { items?: Array<{ statistics: Record<string, string> }> };
             const stats = json.items?.[0]?.statistics;
             if (stats) {
-              fetchedMetric = metric === "views" ? Number(stats.viewCount || 0) : Number(stats.likeCount || 0);
+              fetchedMetric = metric === "views" ? Number(stats["viewCount"] || 0) : Number(stats["likeCount"] || 0);
             }
           }
         } else {
-          // Channel subscribers or views
           const handleMatch = sourceUrl.match(/@([a-zA-Z0-9_.-]+)/);
           const url = handleMatch?.[1]
             ? `https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle=${encodeURIComponent(handleMatch[1])}&key=${apiKey}`
@@ -60,14 +74,13 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
           const json = (await res.json()) as { items?: Array<{ statistics: Record<string, string> }> };
           const stats = json.items?.[0]?.statistics;
           if (stats) {
-            fetchedMetric = metric === "subscribers" ? Number(stats.subscriberCount || 0) : Number(stats.viewCount || 0);
+            fetchedMetric = metric === "subscribers" ? Number(stats["subscriberCount"] || 0) : Number(stats["viewCount"] || 0);
           }
         }
       } else if (["tiktok", "x", "instagram"].includes(platform)) {
-        const apifyToken = process.env.APIFY_API_TOKEN;
+        const apifyToken = process.env["APIFY_API_TOKEN"];
         if (!apifyToken) throw new Error("APIFY_API_TOKEN missing");
 
-        // Apify profile / post scraper invocation
         const username = sourceUrl.replace(/\/$/, "").split("/").pop()?.replace(/^@/, "") ?? "";
         if (username) {
           const actorId =
@@ -87,7 +100,6 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
             const run = (await res.json()) as { data?: { defaultDatasetId?: string } };
             const datasetId = run.data?.defaultDatasetId;
             if (datasetId) {
-              // Wait up to 12s for dataset result
               await new Promise((r) => setTimeout(r, 6000));
               const itemsRes = await fetch(`https://api.apify.com/v2/datasets/${datasetId}/items?token=${apifyToken}&limit=1`);
               if (itemsRes.ok) {
@@ -105,8 +117,8 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
     } catch (err) {
       await supabaseAdmin.rpc("complete_social_metric_sync", {
         p_market_id: data.marketId,
-        p_metric_value: null,
-        p_probability_yes: null,
+        p_metric_value: 0,
+        p_probability_yes: 0,
         p_error_code: String(err),
       });
       return { status: "provider_error", error: String(err) };
@@ -115,8 +127,8 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
     if (fetchedMetric === null || !Number.isFinite(fetchedMetric)) {
       await supabaseAdmin.rpc("complete_social_metric_sync", {
         p_market_id: data.marketId,
-        p_metric_value: null,
-        p_probability_yes: null,
+        p_metric_value: 0,
+        p_probability_yes: 0,
         p_error_code: "metric_parse_failed",
       });
       return { status: "fetch_failed" };
@@ -133,5 +145,5 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
       p_probability_yes: probYes,
     });
 
-    return complete ?? { status: "updated", metric: fetchedMetric, probYes };
+    return (complete as unknown as Json) ?? { status: "updated", metric: fetchedMetric, probYes };
   });
