@@ -20,6 +20,8 @@ export function ComboDerbyCard({
   const navigate = useNavigate();
   const [dbSlides, setDbSlides] = useState<DerbySlide[]>(initialSlides ?? []);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [loading, setLoading] = useState(!initialSlides || initialSlides.length === 0);
+
 
   useEffect(() => {
     let active = true;
@@ -33,7 +35,9 @@ export function ComboDerbyCard({
       if (!active) return;
       if (!error && Array.isArray(data?.value)) {
         setDbSlides(data.value as unknown as DerbySlide[]);
-      }
+           }
+      setLoading(false);
+
 
     };
 
@@ -68,8 +72,17 @@ export function ComboDerbyCard({
     return () => clearInterval(interval);
   }, [activeSlides.length]);
 
+   if (loading) {
+    return (
+      <div className="relative h-[160px] w-full overflow-hidden rounded-xl border border-border/60 bg-muted/40 shadow-sm sm:h-[184px]">
+        <div className="size-full animate-pulse bg-gradient-to-r from-muted/30 via-muted/60 to-muted/30" />
+      </div>
+    );
+  }
+
   const active = activeSlides[currentSlide] ?? activeSlides[0];
   if (!active) return null;
+
 
   const handleClick = () => {
     navigate({ to: "/derby" });
