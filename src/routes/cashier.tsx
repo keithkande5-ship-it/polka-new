@@ -59,15 +59,9 @@ function CashierPage() {
     setStage("pending");
     const cleanPhone = (normalizePhone(phone) ?? phone).replace(/^\+/, "");
 
-    if (deposit) {
+       if (deposit) {
       try {
         const res = await startDeposit({ data: { amount, phone: cleanPhone } });
-        if (res.status === "failed") {
-          toast.error(res.message || "Deposit request failed");
-          setFailMsg(res.message || "Failed");
-          setStage("failed");
-          return;
-        }
         adjustBalance(q.net);
         recordCashierTx({
           kind: "deposit",
@@ -78,6 +72,7 @@ function CashierPage() {
         });
         toast.success(`STK prompt sent to ${phone}. Enter M-Pesa PIN.`);
         setStage("done");
+
       } catch (err: any) {
         toast.error(err.message || "Network error");
         setFailMsg(err.message || "Network error");
@@ -229,11 +224,12 @@ function CashierPage() {
             </div>
 
             <Btn3D
-              variant={deposit ? "yes" : "primary"}
+              variant={deposit ? "mpesa" : "primary"}
               disabled={invalid || stage === "pending"}
               onClick={handleAction}
               className="w-full py-3 text-sm font-bold"
             >
+
               {stage === "pending"
                 ? "Processing..."
                 : deposit
