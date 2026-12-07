@@ -94,14 +94,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#0B0E14" },
       { name: "geo.region", content: "KE" },
       { name: "geo.placename", content: "Nairobi" },
-      { name: "content-language", content: "en-KE" },
-      { name: "keywords", content: "prediction market Kenya, bet on Kenya politics, M-Pesa prediction market, Kenya election odds 2027, FKF predictions, Mashemeji Derby odds, KES dollar forecast, CBK rate predictions, 5050 markets alternative, polymarket kenya, polymarket alternative kenya" },
-          { property: "og:site_name", content: "Polka Kenya" },
+         { name: "content-language", content: "en-KE" },
+      {
+        name: "keywords",
+        content:
+          "polka, polka trading platform, polka prediction market, best prediction market in kenya, trade on elections in kenya, kalshi kenya, how polymarket in kenya works. polka Kenyan prediction market, polymarket alternatives in Kenya, kenya polymarket, even markets, 5050 markets, jua markets, polka trading, trading in Kenya, events contracts, kalshi Kenya, opinions in Kenya, Kenya election polls, polka trade, trade on polymarket Kenya, how to deposit with mpesa in polymarket, how to join polymarket in Kenya, M-Pesa prediction market, bet on Kenya politics, Kenya election odds 2027, FKF predictions, Mashemeji Derby odds, KES dollar forecast",
+      },
+      { property: "og:site_name", content: "Polka Kenya" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://polka.co.ke/" },
-      { property: "og:title", content: "Polka — Kenya's Largest Prediction Market" },
-      { property: "og:description", content: "Trade on Kenyan politics, FKF football, USD/KES exchange rates, and breaking events with instant M-Pesa deposits and payouts." },
-      { property: "og:image", content: "https://polka.co.ke/logo-dark.png" },
+      { property: "og:title", content: "Polka — Kenya's Largest Prediction Market | Bet on Politics, Football & Current Events" },
+      { property: "og:description", content: "Kenya's largest prediction market. Bet on elections, politics, football and current events with instant M-Pesa deposits and payouts." },
+      { property: "og:image", content: "https://polka.co.ke/logo-white.png" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Polka — Kenya's Largest Prediction Market" },
       { name: "twitter:description", content: "Predict outcomes in Kenya and win real money with instant M-Pesa cashouts." },
@@ -133,16 +137,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap",
       },
-      {
-        rel: "icon",
-        type: "image/png",
-        href: "/favicon.png",
-      },
-      {
-        rel: "apple-touch-icon",
-        sizes: "256x256",
-        href: "/favicon.png",
-      },
+        {
+      rel: "icon",
+      type: "image/png",
+      href: "/favicon-light.png",
+    },
+    {
+      rel: "icon",
+      type: "image/x-icon",
+      href: "/favicon.ico",
+    },
+    {
+      rel: "apple-touch-icon",
+      sizes: "256x256",
+      href: "/favicon-light.png",
+    },
+
     ],
 
   }),
