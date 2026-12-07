@@ -83,8 +83,10 @@ export function MarketCard({ m: base }: { m: Market }) {
     (m.state === "closed" || (Boolean(m.closesAt) && m.closesAt! <= Date.now()));
   const sport = m.sport;
   const isBinary = !sport && m.outcomes.length === 2;
-  const isMulti = !sport && m.outcomes.length > 2;
+   const isMulti = !sport && m.outcomes.length > 2;
+  const hasCandidateThumbnails = !sport && !m.social && m.outcomes.some((o) => Boolean(o.img));
   const isEat = Boolean(m.eat);
+
 
   // Closing today check (within 24 hours)
   const isClosingToday =
@@ -231,10 +233,13 @@ export function MarketCard({ m: base }: { m: Market }) {
           </div>
         ) : (
           /* Non-sports Header: Thumbnail + Question + (Stacked Top-Right Social Metric if present) */
-          <div className="flex items-start gap-2.5">
-            <div className="shrink-0 size-10 rounded-lg overflow-hidden flex items-center justify-center bg-muted/40">
-              <Thumb m={m} />
-            </div>
+                   <div className="flex items-start gap-2.5">
+            {!hasCandidateThumbnails && (
+              <div className="shrink-0 size-10 rounded-lg overflow-hidden flex items-center justify-center bg-muted/40">
+                <Thumb m={m} />
+              </div>
+            )}
+
 
             <div className="min-w-0 flex-1">
               <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
@@ -426,13 +431,33 @@ export function MarketCard({ m: base }: { m: Market }) {
               );
             })}
           </div>
-        ) : isMulti ? (
-          /* Multi-Outcome Markets */
-          <div className="flex flex-col gap-1.5">
-            {m.outcomes.slice(0, 2).map((o, idx) => (
-              <div key={o.id} className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  {o.img ? (
+               ) : (isMulti || hasCandidateThumbnails) ? (
+          /* Multi-Outcome / Candidate Markets (Polymarket Style) */
+          <div className="flex flex-col gap-2">
+            {m.outcomes.slice(0, 2).map((o, idx) => {
+              const isLeading = o.prob >= 0.5 || (idx === 0 && o.prob >= (m.outcomes[1]?.prob ?? 0));
+              const pct = Math.round(o.prob * 100);
+              return (
+                <div key={o.id} className="flex items-center gap-2.5">
+                  {/* Candidate Squircle Thumbnail */}
+                  {hasCandidateThumbnails ? (
+                    <div className="size-8 rounded-lg overflow-hidden shrink-0 bg-muted/60 border border-border/60 flex items-center justify-center">
+                      {o.img ? (
+                        <img
+                          src={o.img}
+                          alt={o.label}
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = "none";
+                          }}
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                          {o.label.slice(0, 3)}
+                        </span>
+                      )}
+                    </div>
+                  ) : o.img ? (
                     <img
                       src={o.img}
                       alt={o.label}
@@ -447,17 +472,44 @@ export function MarketCard({ m: base }: { m: Market }) {
                       style={{ backgroundColor: CANDIDATE_COLORS[idx % CANDIDATE_COLORS.length] }}
                     />
                   )}
-                  <span className="truncate text-xs font-medium">{o.label}</span>
+
+                  {/* Candidate Name & Stacked Slim Poll */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between">
+                      <span className="truncate text-xs font-semibold text-foreground">{o.label}</span>
+                    </div>
+                    {/* Slim poll progress bar under candidate name */}
+                    <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-secondary/80">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all duration-500",
+                          isLeading ? "bg-primary" : "bg-muted-foreground/35"
+                        )}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Percentage badge / buy button */}
+                  <button
+                    onClick={(e) => handleOutcomeClick(e, o)}
+                    className={cn(
+                      "chunky-solid h-7 min-w-[50px] rounded-lg text-xs font-bold transition-all px-2 flex items-center justify-center shrink-0",
+                      isLeading
+                        ? "bg-primary text-primary-foreground hover:brightness-105"
+                        : "bg-secondary text-secondary-foreground border border-border text-muted-foreground hover:bg-muted"
+                    )}
+                  >
+                    <Odometer
+                      value={oddsMode === "prob" ? pct : toMultiplier(o.prob)}
+                      format={(v) => (oddsMode === "prob" ? `${Math.round(v)}%` : `${v.toFixed(2)}x`)}
+                    />
+                  </button>
                 </div>
-                <button
-                  onClick={(e) => handleOutcomeClick(e, o)}
-                  className="chunky-solid h-6 w-16 rounded-md bg-secondary text-secondary-foreground border border-border text-[11px] font-bold"
-                >
-                  {Math.round(o.prob * 100)}%
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
+
         ) : (
           /* Default / EAT */
           <div className="grid grid-cols-2 gap-2">
@@ -480,18 +532,27 @@ export function MarketCard({ m: base }: { m: Market }) {
       {/* 3. Card Footer */}
       <div className="flex items-center justify-between border-t border-border/40 pt-2 text-[11px] text-muted-foreground">
         <span className="font-semibold tabular">KES {fmtCompact(m.volume)} Vol</span>
-        {isMulti && m.outcomes.length > 2 && (
+              {(isMulti || hasCandidateThumbnails) && m.outcomes.length > 2 && (
           <Link to="/market/$id" params={{ id: m.id }} className="text-primary hover:underline">
             +{m.outcomes.length - 2} more
           </Link>
         )}
         <div className="tabular">
-          {m.closesAt !== undefined ? (
+          {isSettled ? (
+            <span className="inline-flex items-center gap-1 font-bold text-purple-600 dark:text-purple-400">
+              <CheckCircle2 className="size-3.5" /> Resolved
+            </span>
+          ) : isClosed ? (
+            <span className="inline-flex items-center gap-1 font-bold text-red-600 dark:text-red-400">
+              <Lock className="size-3.5" /> Closed
+            </span>
+          ) : m.closesAt !== undefined ? (
             <CardCountdown closesAt={m.closesAt} label={m.endsLabel} />
           ) : (
             <span>{m.endsLabel || "—"}</span>
           )}
         </div>
+
       </div>
     </div>
   );
