@@ -12,8 +12,7 @@ import { useStore } from "@/lib/store";
 import { Thumb } from "./ui";
 import { Odometer } from "./Odometer";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, AlertCircle, Lock } from "lucide-react";
-
+import { CheckCircle2, AlertCircle, Lock, Shield } from "lucide-react";
 const CANDIDATE_COLORS = [
   "#2563EB", // Blue
   "#16A34A", // Emerald
