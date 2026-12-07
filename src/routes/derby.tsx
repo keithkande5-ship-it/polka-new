@@ -109,7 +109,7 @@ interface LeaderboardEntry {
 
 function DerbyLobby() {
   const { balance, adjustBalance, openCashier, user } = useStore();
-  const [selectedComp, setSelectedComp] = useState<Competition>(COMPETITIONS[1]); // Default to Speedway Cup
+   const [selectedComp, setSelectedComp] = useState<Competition>(COMPETITIONS[1] ?? COMPETITIONS[0]!);
   const [selectedCoins, setSelectedCoins] = useState<string[]>(["BTC", "ETH", "SOL"]);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [doNotRemind, setDoNotRemind] = useState(false);
