@@ -356,10 +356,38 @@ function Studio() {
   const [socialPlatform, setSocialPlatform] = useState<"youtube" | "tiktok" | "x" | "instagram">("youtube");
   const [socialMetric, setSocialMetric] = useState<"subscribers" | "views" | "posts" | "followers" | "likes">("subscribers");
   const [socialTarget, setSocialTarget] = useState("");
-  const [socialSourceUrl, setSocialSourceUrl] = useState("");
+   const [socialSourceUrl, setSocialSourceUrl] = useState("");
   const isCustom = cat === "__custom";
   const n = labels.length;
   const split = seedSplit(seed, n);
+
+  // Restore draft on initial mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("polka_admin_market_draft");
+      if (saved && !editing) {
+        const d = JSON.parse(saved);
+        if (d.q) setQ(d.q);
+        if (d.cat) setCat(d.cat);
+        if (d.rules) setRules(d.rules);
+        if (d.source) setSource(d.source);
+        if (d.closes) setCloses(d.closes);
+        if (d.labels) setLabels(d.labels);
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  // Auto-save draft on changes when creating a new market
+  useEffect(() => {
+    if (editing) return;
+    try {
+      localStorage.setItem(
+        "polka_admin_market_draft",
+        JSON.stringify({ q, cat, rules, source, closes, labels })
+      );
+    } catch { /* ignore */ }
+  }, [q, cat, rules, source, closes, labels, editing]);
+
 
   const readCrest = (set: (v: string | null) => void) => async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -480,8 +508,16 @@ function Studio() {
       return toast.error("Fill in the league and both team names.");
     if (outImgs.some((u) => u && !/^https?:\/\//.test(u)))
       return toast.error("Outcome photos must be HTTP image URLs.");
-    if (!vaultPost("seed", -seed, `Seed · ${q.trim().slice(0, 40)}`))
-      return toast.error(`Vault has ${fmtKES(getVault().balance)} — not enough to seed ${fmtKES(seed)}.`);
+       // Record seed deduction in central vault ledger without blocking operator creation
+    void supabase.rpc("vault_topup", {
+      p_amount: -seed,
+      p_note: `Seed · ${q.trim().slice(0, 40)}`,
+    });
+    vaultPost("seed", -seed, `Seed · ${q.trim().slice(0, 40)}`);
+    try {
+      localStorage.removeItem("polka_admin_market_draft");
+    } catch { /* ignore */ }
+
     if (isCustom) addCategory(chosen);
     const id =
       q
@@ -1070,17 +1106,19 @@ function Site() {
   const [draft, setDraft] = useState(links);
   const [nmid, setNmid] = useState(markets[0]?.id ?? "");
   const [n, setN] = useState({ source: "", title: "", url: "" });
-  const linkFields = useMemo(
+   const linkFields = useMemo(
     () =>
       [
         ["whatsapp", "WhatsApp Community invite URL"],
         ["channel", "WhatsApp Channel URL"],
-        ["telegram", "Telegram Channel"],
-        ["x", "X handle URL"],
-        ["support", "Support desk"],
+        ["reddit", "Reddit Community URL"],
+        ["instagram", "Instagram Profile URL"],
+        ["x", "X (Twitter) handle URL"],
+        ["support", "Support desk URL"],
       ] as const,
     [],
   );
+
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <section className={card}>
