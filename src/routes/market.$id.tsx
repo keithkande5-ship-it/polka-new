@@ -1044,7 +1044,15 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
 /** Polymarket-style related markets from the same category. */
 function RelatedMarkets({ m }: { m: Market }) {
   useMarketsVersion();
-  const rel = markets.filter((x) => x.id !== m.id && x.category === m.category).slice(0, 4);
+  const isInactive = (x: Market) =>
+    x.state === "settled" ||
+    x.state === "resolved" ||
+    x.state === "closed" ||
+    (Boolean(x.closesAt) && x.closesAt! <= Date.now());
+  const rel = markets
+    .filter((x) => x.id !== m.id && x.category === m.category && !isInactive(x))
+    .slice(0, 4);
+
   if (rel.length === 0) return null;
   return (
     <section className="rounded-xl border bg-card p-4">
