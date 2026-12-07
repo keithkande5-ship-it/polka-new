@@ -31,20 +31,36 @@ function Portfolio() {
     0,
   );
   const pnlData = useMemo(() => {
-    let total = 0;
-    return [
-      { t: 0, p: 0 },
-      { t: 1, p: 0 },
-      ...positions
-        .filter((p) => p.status !== "open")
-        .slice()
-        .reverse()
-        .map((p, i) => {
-          total += p.status === "won" ? p.stake * p.mult - p.stake : -p.stake;
-          return { t: i + 2, p: total };
-        }),
-    ];
+    let running = 0;
+    const nowMs = Date.now();
+    const sorted = positions
+      .filter((p) => p.status === "won" || p.status === "lost")
+      .slice()
+      .sort((a, b) => (a.settledAt ?? a.placedAt ?? 0) - (b.settledAt ?? b.placedAt ?? 0));
+
+    if (sorted.length === 0) {
+      return [
+        { t: nowMs - 86400000, p: 0 },
+        { t: nowMs, p: 0 },
+      ];
+    }
+
+    const firstTime = sorted[0]?.settledAt ?? sorted[0]?.placedAt ?? (nowMs - 86400000);
+    const points = [{ t: firstTime - 3600000, p: 0 }];
+
+    for (const p of sorted) {
+      const net = p.status === "won" ? p.stake * p.mult - p.stake : -p.stake;
+      running += net;
+      points.push({
+        t: p.settledAt ?? p.placedAt ?? nowMs,
+        p: running,
+      });
+    }
+
+    points.push({ t: nowMs, p: running });
+    return points;
   }, [positions]);
+
   if (!user)
     return (
       <div className="mx-auto max-w-5xl px-5 py-12">
