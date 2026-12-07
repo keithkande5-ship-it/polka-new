@@ -955,8 +955,9 @@ export function DerbyCarouselManager() {
 
       if (!active) return;
       if (!error && Array.isArray(data?.value)) {
-        setSlides(data.value as DerbySlideAdmin[]);
+        setSlides(data.value as unknown as DerbySlideAdmin[]);
       }
+
       setLoading(false);
     };
     void loadSlides();
@@ -995,17 +996,18 @@ export function DerbyCarouselManager() {
       return;
     }
     setSaving(true);
-    const { error } = await supabase
+       const { error } = await supabase
       .from("site_settings")
       .upsert(
         {
           key: "derby_banners",
-          value: slides,
+          value: slides as unknown as import("@/integrations/supabase/types").Json,
           is_public: true,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "key" }
       );
+
 
     setSaving(false);
     if (error) {
