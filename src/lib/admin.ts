@@ -3,7 +3,16 @@ import type { News } from "./markets";
 import { supabase } from "@/integrations/supabase/client";
 /** Preview-only admin state. Lives in memory for this session; no server enforces roles. */
 export type AdminRole = "operator" | "finance" | "super_admin";
-export type SiteLinks = { whatsapp: string; channel: string; telegram: string; x: string; support: string };
+export type SiteLinks = {
+  whatsapp: string;
+  channel: string;
+  telegram?: string;
+  reddit?: string;
+  instagram?: string;
+  x: string;
+  support: string;
+  [key: string]: string | undefined;
+};
 const LINKS_KEY = "polka-site-links";
 export const DEFAULT_WA_COMMUNITY = "https://chat.whatsapp.com/";
 export const DEFAULT_WA_CHANNEL = "https://whatsapp.com/channel/";
