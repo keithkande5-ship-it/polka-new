@@ -350,7 +350,8 @@ export function addMarket(m: Market) {
 }
 
 /** Session-only studio edits; keep the same market identity and trade overrides. */
-export function editMarket(id: string, patch: Partial<Pick<Market, "question" | "category" | "thumb" | "closesAt" | "endsLabel" | "featured" | "rules" | "oracle">>) {
+export function editMarket(id: string, patch: Partial<Market>) {
+
   const market = markets.find((m) => m.id === id);
   if (!market) return false;
   Object.assign(market, patch);
