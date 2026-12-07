@@ -32,8 +32,9 @@ export function ComboDerbyCard({
 
       if (!active) return;
       if (!error && Array.isArray(data?.value)) {
-        setDbSlides(data.value as DerbySlide[]);
+        setDbSlides(data.value as unknown as DerbySlide[]);
       }
+
     };
 
     void fetchBanners();
