@@ -179,11 +179,14 @@ export function Cashier() {
     }
   }, [cashier.open, cashier.amount, user?.phone, cashier.tab]);
 
-  // Save phone number whenever it changes and normalizes
   const handlePhoneChange = (val: string) => {
     setPhone(val);
-    if (typeof window !== "undefined" && val.length >= 9) {
-      localStorage.setItem("polka_safaricom_phone", val);
+    const valid = normalizePhone(val);
+    if (valid) {
+      if (typeof window !== "undefined") {
+        localStorage.setItem("polka_safaricom_phone", valid);
+      }
+      updateProfile({ phone: valid });
     }
   };
 
@@ -424,11 +427,27 @@ export function Cashier() {
                 </div>
               ))}
             </div>
-          ) : stage === "form" ? (
+               ) : stage === "form" ? (
             <>
-                           <label className="block text-xs text-muted-foreground">
+              {/* Linked Safaricom Phone Input with inline Edit */}
+              <div className="rounded-xl border border-border/70 bg-card p-3 space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-foreground">Safaricom M-Pesa Number</span>
+                  <span className="text-[10px] text-muted-foreground">Linked to Wallet</span>
+                </div>
+                <input
+                  type="tel"
+                  placeholder="0712345678 or 2547..."
+                  value={phone}
+                  onChange={(e) => handlePhoneChange(e.target.value)}
+                  className="input-field num w-full text-sm font-semibold"
+                />
+              </div>
+
+              <label className="block text-xs text-muted-foreground">
                 <div className="flex items-center justify-between">
                   <span>{deposit ? "Deposit amount" : "Requested payout"} (KES)</span>
+
                   <span
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary"
                     title={
@@ -545,27 +564,27 @@ export function Onboarding() {
     }
   }, [onboarding]);
 
-  // Once-per-day scroll trigger ONLY for logged-in users who have no phone saved in DB
+   // Prompt logged-in users who have balance < KES 50 or have no phone saved in DB
   useEffect(() => {
     if (typeof window === "undefined" || !user) return;
-    const saved = user.phone || localStorage.getItem("polka_safaricom_phone");
-    if (saved) return;
+    const hasPhone = Boolean(user.phone || localStorage.getItem("polka_safaricom_phone"));
+    const isUnfunded = (user.balance ?? 0) < 50;
+
+    if (hasPhone && !isUnfunded) return;
 
     const lastDismissed = localStorage.getItem("polka_daily_phone_prompt");
     const now = Date.now();
-    if (lastDismissed && now - Number(lastDismissed) < 24 * 60 * 60 * 1000) {
-      return; // Cap to once per 24 hours
+    if (lastDismissed && now - Number(lastDismissed) < 12 * 60 * 60 * 1000) {
+      return;
     }
 
-    const handleScroll = () => {
-      if (window.scrollY > 300) {
-        setOpen(true);
-        window.removeEventListener("scroll", handleScroll);
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [user?.phone]);
+    const timer = setTimeout(() => {
+      setOpen(true);
+    }, 2500);
+
+    return () => clearTimeout(timer);
+  }, [user?.phone, user?.balance]);
+
 
   const handleDismiss = () => {
     setOpen(false);
