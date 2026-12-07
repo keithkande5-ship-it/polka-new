@@ -75,7 +75,7 @@ function Home() {
         !isDisputed &&
         (m.state === "closed" || (m.closesAt !== undefined && m.closesAt <= Date.now()));
 
-      if (status === "active") {
+           if (status === "active") {
         if (isClosed || isDisputed || isSettled) return false;
       } else if (status === "closed") {
         if (!isClosed) return false;
@@ -84,6 +84,12 @@ function Home() {
       } else if (status === "resolved") {
         if (!isSettled) return false;
       }
+
+      // Never show closed or settled markets when searching or browsing categories unless explicitly selected
+      if (status !== "closed" && status !== "resolved") {
+        if (isClosed || isSettled) return false;
+      }
+
       // 3. Search Query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().replace(/^#/, "");
@@ -155,21 +161,7 @@ function Home() {
             )}
           </div>
 
-          {/* Trending Chips */}
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1 font-semibold text-foreground mr-1">
-              <Flame className="h-3.5 w-3.5 text-primary" /> Trending:
-            </span>
-            {TRENDING_TAGS.map((tag) => (
-              <button
-                key={tag}
-                onClick={() => setSearchQuery(tag.replace("#", ""))}
-                className="rounded-md bg-secondary/80 px-2 py-0.5 text-[11px] font-medium text-secondary-foreground hover:bg-primary/20 hover:text-primary transition-colors"
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
+        
         </div>
 
         {/* 3. Markets Controller (Status Tabs + Sort Controls) */}
