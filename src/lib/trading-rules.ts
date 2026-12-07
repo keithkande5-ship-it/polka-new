@@ -31,7 +31,7 @@ export const MIN_DEPOSIT = 50;
 export const MIN_WITHDRAWAL = 50;
 
 export const WITHDRAWAL_TIERS = [
-  [100, 6],
+  [100, 5],
   [500, 10],
   [1000, 12],
   [2500, 16],
