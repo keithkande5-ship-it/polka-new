@@ -563,9 +563,17 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
               <h1 className="text-xl font-semibold leading-tight md:text-2xl">{m.question}</h1>
               <div className="num mt-1.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                 <span className="text-foreground/80">KES {fmtCompact(m.volume)} Vol</span>
-                <span>{m.category}</span>
-                <span>Ends <Countdown closesAt={m.closesAt} label={m.endsLabel} /></span>
+                             <span>{m.category}</span>
+                <span className="flex items-center gap-1.5">
+                  Ends <Countdown closesAt={m.closesAt} label={m.endsLabel} />
+                  {m.closesAt && (
+                    <span className="text-foreground/70 font-semibold">
+                      ({new Date(m.closesAt).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", hour12: false })} EAT)
+                    </span>
+                  )}
+                </span>
               </div>
+
             </div>
                 </div>
            )}
