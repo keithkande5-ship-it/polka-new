@@ -203,12 +203,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (event === "SIGNED_IN") setAuth((a) => ({ ...a, open: false }));
       void loadAccount(uidRef.current);
     });
-    // Keep wallet in sync while M-Pesa confirmations land.
-    const t = setInterval(() => uidRef.current && void loadAccount(uidRef.current), 20000);
+       // Realtime subscription for positions, profile balance, and cashier transactions
+    const channel = supabase
+      .channel("user-account-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "positions" }, () => {
+        if (uidRef.current) void loadAccount(uidRef.current);
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles" }, (payload) => {
+        const row = payload.new as Record<string, unknown>;
+        if (row["id"] === uidRef.current && row["balance"] !== undefined) {
+          const bal = Number(row["balance"]);
+          setBalance(bal);
+          stateRef.current.balance = bal;
+        }
+      })
+      .subscribe();
+
+    const t = setInterval(() => uidRef.current && void loadAccount(uidRef.current), 15000);
     return () => {
       sub.subscription.unsubscribe();
+      void supabase.removeChannel(channel);
       clearInterval(t);
     };
+
   }, [loadAccount]);
   const openAuth = useCallback(
     (mode: "login" | "signup" = "login", provider: "email" | "google" = "email") => {
@@ -316,17 +333,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setProfileOpen(false);
       setOnboarding(null);
     },
-        updateProfile: (p) => {
+           updateProfile: (p) => {
       setUser((u) => (u ? { ...u, ...p } : null));
       const uid = uidRef.current;
       if (uid) {
-        const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
+        const payload: Record<string, unknown> = {};
         if (p["phone"] !== undefined) payload["phone"] = p["phone"];
         if (p["displayName"] !== undefined) payload["display_name"] = p["displayName"];
         if (p["bio"] !== undefined) payload["bio"] = p["bio"];
-       void supabase.from("profiles").update(payload as any).eq("id", uid);
+        if (p["avatar"] !== undefined) payload["avatar"] = p["avatar"];
+        if (p["handle"] !== undefined) payload["handle"] = p["handle"];
+        if (Object.keys(payload).length > 0) {
+          void supabase
+            .from("profiles")
+            .update(payload as any)
+            .eq("id", uid)
+            .then(({ error }) => {
+              if (error) console.error("Profile update failed:", error.message);
+            });
+        }
       }
     },
+
     onboarding,
     setOnboarding,
     balance,
