@@ -50,7 +50,18 @@ function safeHref(href: string) {
 }
 
 export function PromoBanner() {
-  const [savedCards, setSavedCards] = useState<PromoBannerItem[] | null>(null);
+  const [savedCards, setSavedCards] = useState<PromoBannerItem[] | null>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const cached = localStorage.getItem("polka_cached_promos");
+        return cached ? (JSON.parse(cached) as PromoBannerItem[]) : null;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
+  const [isReady, setIsReady] = useState(false);
   const marketVersion = useMarketsVersion();
   const marketCards = useMemo(() => buildMarketPromoDefaults(markets), [marketVersion]);
 
@@ -62,10 +73,17 @@ export function PromoBanner() {
         .select("value")
         .eq("key", "promo_banners")
         .maybeSingle();
-      if (!active) return;
-      setSavedCards(Array.isArray(data?.value) ? (data.value as unknown as PromoBannerItem[]) : null);
+         if (!active) return;
+      if (Array.isArray(data?.value)) {
+        setSavedCards(data.value as unknown as PromoBannerItem[]);
+        try {
+          localStorage.setItem("polka_cached_promos", JSON.stringify(data.value));
+        } catch {}
+      }
+      setIsReady(true);
     };
     void loadBanners();
+
 
     const channel = supabase
       .channel(`promo-banners-${Math.random().toString(36).slice(2)}`)
