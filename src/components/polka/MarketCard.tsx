@@ -247,46 +247,34 @@ export function MarketCard({ m: base }: { m: Market }) {
         </div>
 
              {/* Segmented Social Progress Bar */}
+               {/* Compact Integrated Social Progress Engine */}
         {m.social && (() => {
-          const pct = Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100));
-          const platformColors: Record<string, string> = {
-            youtube: "bg-red-500/15 text-red-500 border-red-500/30",
-            tiktok: "bg-cyan-500/15 text-cyan-500 border-cyan-500/30",
-            x: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
-            instagram: "bg-pink-500/15 text-pink-500 border-pink-500/30",
-          };
-          const badgeClass = platformColors[m.social.platform] ?? "bg-primary/15 text-primary border-primary/30";
+          const currentVal = m.social.current ?? 0;
+          const targetVal = m.social.target || 1;
+          const pct = Math.min(100, Math.round((currentVal / targetVal) * 100));
 
           return (
-            <div className="mt-2 space-y-1.5 rounded-lg border border-border/50 bg-muted/20 p-2">
+            <div className="mt-2 space-y-1">
               <div className="flex items-center justify-between text-[11px] tabular">
-                <span className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${badgeClass}`}>
-                  {m.embedIcon && <img src={m.embedIcon} alt="" className="size-3.5 object-contain" />}
-                  {m.social.platform} · {m.social.metric}
+                <span className="flex items-center gap-1 font-semibold text-muted-foreground">
+                  <span>Current:</span>
+                  <span className="font-bold text-foreground">
+                    <Odometer value={currentVal} format={(v) => Math.round(v).toLocaleString()} />
+                  </span>
                 </span>
-                <span className="font-bold text-foreground">{pct}%</span>
+                <span className="font-bold text-primary">{pct}%</span>
               </div>
-              {/* 5-segment progress bar */}
-              <div className="grid grid-cols-5 gap-1">
-                {[0, 20, 40, 60, 80].map((step, idx) => {
-                  const fillRatio = Math.max(0, Math.min(1, (pct - step) / 20));
-                  return (
-                    <div key={idx} className="h-1.5 w-full overflow-hidden rounded-full bg-secondary/80">
-                      <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                        style={{ width: `${Math.round(fillRatio * 100)}%` }}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="flex justify-between text-[10px] text-muted-foreground tabular">
-                <span>{Number(m.social.current ?? 0).toLocaleString()} current</span>
-                <span>Goal: {Number(m.social.target).toLocaleString()}</span>
+              {/* Seamless animated progress bar with shimmer */}
+              <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-500 transition-all duration-700 ease-out"
+                  style={{ width: `${pct}%` }}
+                />
               </div>
             </div>
           );
         })()}
+
 
         {/* EAT Price Info */}
         {isEat && m.eat && (
