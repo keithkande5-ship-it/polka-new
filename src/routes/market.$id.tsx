@@ -531,11 +531,15 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             {m.sport.liveMin !== undefined && state === "open" ? (
                 <span className="font-bold text-up">● LIVE {m.sport.liveMin}&apos;</span>
               ) : (
-                <Countdown closesAt={m.closesAt} label={m.endsLabel} />
+                            <Countdown closesAt={m.closesAt} label={m.endsLabel} />
+              {m.volume >= 1000 && (
+                <>
+                  <span>·</span>
+                  <span className="text-foreground/80">KES {fmtCompact(m.volume)} Vol</span>
+                </>
               )}
               <span>·</span>
-              <span className="text-foreground/80">KES {fmtCompact(m.volume)} Vol</span>
-              <span>·</span>
+
               <span>{m.sport.league}</span>
             </div>
             <div className="mt-4 flex items-start justify-center gap-4 md:gap-10">
@@ -561,9 +565,12 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             <Thumb m={m} size={52} />
             <div className="min-w-0">
               <h1 className="text-xl font-semibold leading-tight md:text-2xl">{m.question}</h1>
-              <div className="num mt-1.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-                <span className="text-foreground/80">KES {fmtCompact(m.volume)} Vol</span>
-                             <span>{m.category}</span>
+                           <div className="num mt-1.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                {m.volume >= 1000 && (
+                  <span className="text-foreground/80">KES {fmtCompact(m.volume)} Vol</span>
+                )}
+                <span>{m.category}</span>
+
                 <span className="flex items-center gap-1.5">
                   Ends <Countdown closesAt={m.closesAt} label={m.endsLabel} />
                   {m.closesAt && (
