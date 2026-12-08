@@ -435,9 +435,11 @@ function Studio() {
       setEmbedIcon("");
       return;
     }
-    setQ(m.question);
+      setQ(m.question);
     setCat(m.category);
     setLabels(m.outcomes.map((o) => o.label));
+    setOutImgs(m.outcomes.map((o) => o.img ?? ""));
+    setSeed(m.volume || DEFAULT_MARKET_SEED);
     setSource(m.oracle);
     setRules(m.rules);
     setImage(m.thumb.img ?? null);
@@ -479,26 +481,40 @@ function Studio() {
         ...(source.trim() ? { oracle: source.trim() } : {}),
         thumb: { ...existing.thumb, img: image ?? undefined },
       });
+                const updatedOutcomes = labels.map((l, i) => {
+          const img = outImgs[i]?.trim();
+          return {
+            id: existing.outcomes[i]?.id ?? `o${i}`,
+            label: l.trim() || `Outcome ${i + 1}`,
+            prob: existing.outcomes[i]?.prob ?? Math.round((1 / labels.length) * 1000) / 1000,
+            ...(img ? { img } : {}),
+          };
+        });
+
         void supabase.from("markets").update({
-        title: q.trim(),
-        category: chosen,
-        closes_at: closes ? new Date(closes).toISOString() : null,
-        ends: closes ? new Date(closes).toLocaleDateString("en-KE") : existing.endsLabel,
-        featured,
-        embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
-        embed_title: embedOn && embedTitle.trim() ? embedTitle.trim() : null,
-        embed_button_text: embedOn && embedButtonText.trim() ? embedButtonText.trim() : null,
-        embed_icon: embedIcon || null,
-        ...(rules.trim() ? { rules: rules.trim() } : {}),
-        ...(source.trim() ? { oracle: source.trim() } : {}),
-        image: image ?? null,
-        thumb: image
-          ? { ...existing.thumb, img: image }
-          : { text: existing.thumb.text, tone: existing.thumb.tone },
-      }).eq("id", editing).then(({ error }) => {
-        if (error) toast.error("Database error updating market: " + error.message);
-        else toast.success("Market updated live in database across all devices!");
-      });
+          title: q.trim(),
+          category: chosen,
+          closes_at: closes ? new Date(closes).toISOString() : null,
+          ends: closes ? new Date(closes).toLocaleDateString("en-KE") : existing.endsLabel,
+          featured,
+          embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
+          embed_title: embedOn && embedTitle.trim() ? embedTitle.trim() : null,
+          embed_button_text: embedOn && embedButtonText.trim() ? embedButtonText.trim() : null,
+          embed_icon: embedIcon || null,
+          outcomes: updatedOutcomes,
+          seed,
+          traded: seed,
+          ...(rules.trim() ? { rules: rules.trim() } : {}),
+          ...(source.trim() ? { oracle: source.trim() } : {}),
+          image: image ?? null,
+          thumb: image
+            ? { ...existing.thumb, img: image }
+            : { text: existing.thumb.text, tone: existing.thumb.tone },
+        }).eq("id", editing).then(({ error }) => {
+          if (error) toast.error("Database error updating market: " + error.message);
+          else toast.success("Market updated live in database across all devices!");
+        });
+
       return;
     }
 
@@ -637,12 +653,15 @@ function Studio() {
         value={editing}
         onChange={(e) => load(e.target.value)}
       >
-        <option value="">Create new market</option>
-        {markets.map((m) => (
-          <option key={m.id} value={m.id}>
-            {m.question}
-          </option>
-        ))}
+              <option value="">Create new market</option>
+        {markets
+          .filter((m) => m.state !== "resolved" && m.state !== "settled" && !m.resolved)
+          .map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.question}
+            </option>
+          ))}
+
       </select>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <CrestUploader label="Thumbnail / banner" value={image} onPick={readCrest(setImage)} />
