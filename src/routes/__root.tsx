@@ -137,20 +137,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap",
       },
-             {
-      rel: "icon",
-      type: "image/png",
-      href: "/favicon-light.png?v=3",
-    },
-    {
-      rel: "icon",
-      type: "image/x-icon",
-      href: "/favicon.ico?v=3",
-    },
-    {
-      rel: "apple-touch-icon",
-      href: "/apple-touch-icon.png?v=3",
-    },
+            {
+  rel: "icon",
+  type: "image/png",
+  href: "/favicon-light.png?v=3",
+},
+{
+  rel: "icon",
+  type: "image/x-icon",
+  href: "/favicon.ico?v=3",
+},
+
+{
+  rel: "apple-touch-icon",
+  sizes: "256x256",
+  href: "/favicon-light.png?v=3",
+},
 
 
     ],
