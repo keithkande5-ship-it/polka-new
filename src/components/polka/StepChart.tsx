@@ -81,21 +81,18 @@ export function StepChart({
     // 1H is anchored to the present; macro frames anchor to the latest trade.
     const anchor = frame === "1H" ? Math.max(nowMs, last.t) : last.t;
     const cutoff = anchor - frames[frame];
-    let rows = data.filter((p) => p.t >= cutoff);
+      let rows = data.filter((p) => p.t >= cutoff);
     if (rows.length < 2) {
       const prev = data.filter((p) => p.t < cutoff).at(-1) ?? last;
-      rows = [{ ...prev, t: cutoff }, ...(rows.length ? rows : [last])];
+      rows = [{ ...prev, t: cutoff }, ...(rows.length ? rows : [{ ...last, t: nowMs }])];
     }
-    // Append the live probability as the newest step so trades show instantly.
-    if (liveProb !== undefined && Math.abs((rows.at(-1)?.p ?? 0) - liveProb) > 1e-9) {
-      rows = [...rows, { t: nowMs, p: liveProb }];
+    // Ensure quiet markets tick horizontally without duplicate timestamp collision
+    const lastRow = rows.at(-1);
+    if (lastRow && lastRow.t < nowMs) {
+      const currentProb = liveProb !== undefined ? liveProb : lastRow.p;
+      rows.push({ t: nowMs, p: currentProb });
     }
-    // Option 1 continuity: 1H always runs to now; other frames only when the
-    // last trade is recent (<30 min), so quiet markets don't show a flat desert.
-    const tail = rows.at(-1);
-    if (tail && tail.t < nowMs && (frame === "1H" || nowMs - tail.t < 30 * 60_000)) {
-      rows = [...rows, { ...tail, t: nowMs }];
-    }
+
     const n = lines.length + 1;
     const stepAt = (d: { t: number; p: number }[], t: number) => {
       let v = d[0]?.p ?? 0;
