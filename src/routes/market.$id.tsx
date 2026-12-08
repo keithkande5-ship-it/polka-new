@@ -527,11 +527,12 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         )}
         {m.sport ? (
           <div>
-            <div className="num flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            {m.sport.liveMin !== undefined && state === "open" ? (
+             <div className="num flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+              {m.sport.liveMin !== undefined && state === "open" ? (
                 <span className="font-bold text-up">● LIVE {m.sport.liveMin}&apos;</span>
               ) : (
-                            <Countdown closesAt={m.closesAt} label={m.endsLabel} />
+                <Countdown closesAt={m.closesAt} label={m.endsLabel} />
+              )}
               {m.volume >= 1000 && (
                 <>
                   <span>·</span>
@@ -542,6 +543,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
 
               <span>{m.sport.league}</span>
             </div>
+
             <div className="mt-4 flex items-start justify-center gap-4 md:gap-10">
               <div className="flex w-28 flex-col items-center gap-2 text-center">
                 <span className="grid place-items-center">
