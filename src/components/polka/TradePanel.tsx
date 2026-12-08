@@ -38,7 +38,7 @@ export function TradePanel({
   const { balance, addPosition, openCashier, oddsMode, openSlip, positions, user, openAuth } =
     useStore();
   const [sel, setSel] = useState(outcomeId);
-  const [stake, setAmount] = useState(10);
+  const [stake, setAmount] = useState(50);
   useEffect(() => setSel(outcomeId), [outcomeId]);
   const nowTick = useNowTick();
   const zeroLeft = zeroFeeRemainingMs(user, nowTick);
@@ -56,16 +56,24 @@ export function TradePanel({
   const win = stake > 0 ? quote.payout : payout(stake, mult);
   const short = !!user && stake > balance;
 
-  const place = () => {
+   const [placing, setPlacing] = useState(false);
+  const place = async () => {
     if (!user) return openAuth();
-    if (frozen || stake <= 0 || stake > balance || blocked) return;
-    if (!addPosition({ marketId: m.id, title: m.question, outcome: o.label, stake, mult })) return;
+    if (frozen || stake <= 0 || stake > balance || blocked || placing) return;
+    setPlacing(true);
+    await new Promise((r) => setTimeout(r, 450));
+    if (!addPosition({ marketId: m.id, title: m.question, outcome: o.label, stake, mult })) {
+      setPlacing(false);
+      return;
+    }
     toast.success(`Bought ${o.label} · ${fmtKES(stake)}`, {
       description: `Projected payout ${fmtKES(win, 2)} at ${mult.toFixed(2)}x`,
     });
-    setAmount(10);
+    setPlacing(false);
+    setAmount(50);
     onDone?.();
   };
+
 
   return (
     <div className="flex flex-col gap-4">
