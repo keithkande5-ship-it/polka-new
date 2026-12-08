@@ -12,7 +12,7 @@ import { useStore } from "@/lib/store";
 import { Thumb } from "./ui";
 import { Odometer } from "./Odometer";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, AlertCircle, Lock, Shield } from "lucide-react";
+import { CheckCircle2, AlertCircle, Lock, Shield, Users } from "lucide-react";
 const CANDIDATE_COLORS = [
   "#2563EB", // Blue
   "#16A34A", // Emerald
@@ -227,10 +227,13 @@ export function MarketCard({ m: base }: { m: Market }) {
           /* Sports Header: Kickoff pill + Vol without 0-0 scores */
           <div className="flex items-center justify-between text-[11px] text-muted-foreground pb-2 border-b border-border/30">
             <span className="font-semibold text-foreground/90 tabular">
-              {sport.kickoff ? `Kickoff: ${sport.kickoff}` : "Upcoming Match"}
+                        {sport.kickoff ? `Kickoff: ${sport.kickoff}` : "Upcoming Match"}
             </span>
-            <span className="tabular font-medium">KES {fmtCompact(m.volume)} Vol</span>
+            {m.volume >= 1000 && (
+              <span className="tabular font-medium">KES {fmtCompact(m.volume)} Vol</span>
+            )}
           </div>
+
         ) : (
           /* Non-sports Header: Thumbnail + Question + (Stacked Top-Right Social Metric if present) */
                    <div className="flex items-start gap-2.5">
@@ -331,9 +334,12 @@ export function MarketCard({ m: base }: { m: Market }) {
                   )}
                   <span className="truncate text-foreground text-sm font-semibold">{sport.home}</span>
                 </div>
-                <span className="text-muted-foreground font-semibold tabular">
-                  {Math.round((m.outcomes[0]?.prob ?? 0.45) * 100)}%
+                             <span className="text-muted-foreground font-semibold tabular">
+                  {oddsMode === "prob"
+                    ? `${Math.round((m.outcomes[0]?.prob ?? 0.45) * 100)}%`
+                    : `${toMultiplier(m.outcomes[0]?.prob ?? 0.45).toFixed(2)}x`}
                 </span>
+
               </div>
 
               {/* Away Team */}
@@ -354,56 +360,59 @@ export function MarketCard({ m: base }: { m: Market }) {
                   <span className="truncate text-foreground text-sm font-semibold">{sport.away}</span>
                 </div>
                 <span className="text-muted-foreground font-semibold tabular">
-                  {Math.round((m.outcomes[2]?.prob ?? m.outcomes[1]?.prob ?? 0.3) * 100)}%
+                  {oddsMode === "prob"
+                    ? `${Math.round((m.outcomes[2]?.prob ?? m.outcomes[1]?.prob ?? 0.3) * 100)}%`
+                    : `${toMultiplier(m.outcomes[2]?.prob ?? m.outcomes[1]?.prob ?? 0.3).toFixed(2)}x`}
                 </span>
+
               </div>
             </div>
 
-            {/* Outcome Buttons displaying odds and % chances */}
-            <div className={cn("grid gap-1.5", m.outcomes.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
-              {m.outcomes.map((o) => {
-                const probPct = Math.round(o.prob * 100);
-                const mult = toMultiplier(o.prob).toFixed(2);
-                const shortLabel = o.label.length > 5 ? o.label.slice(0, 4).toUpperCase() : o.label;
+                     {/* Outcome Buttons (Team A White/Grey, Draw Orange, Away Purple) */}
+            <div className={cn("grid gap-1.5 max-w-sm mx-auto w-full", m.outcomes.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+              {m.outcomes.map((o, idx) => {
+                const shortLabel = o.label.length > 7 ? o.label.slice(0, 6) : o.label;
+                const colorClass =
+                  idx === 0
+                    ? "bg-zinc-100 text-foreground dark:bg-card border-border hover:bg-zinc-200 dark:hover:bg-muted"
+                    : idx === 1 && m.outcomes.length === 3
+                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/25"
+                    : "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30 hover:bg-purple-500/25";
                 return (
                   <button
                     key={o.id}
                     onClick={(e) => handleOutcomeClick(e, o)}
-                    className="chunky-solid h-7.5 rounded-lg bg-secondary text-secondary-foreground border border-border text-[11px] font-bold hover:bg-muted flex items-center justify-between px-2"
+                    className={cn(
+                      "chunky-solid h-7.5 rounded-lg border text-[11px] font-bold flex items-center justify-center px-2 text-center transition-transform",
+                      colorClass
+                    )}
                   >
                     <span className="truncate font-semibold">{shortLabel}</span>
-                    <span className="tabular text-[10px] text-muted-foreground ml-1">
-                      {probPct}% ({mult}x)
-                    </span>
                   </button>
                 );
               })}
             </div>
           </div>
         ) : m.social ? (
-          /* Social Media: Side-by-Side Yes/No Buttons */
-          <div className="grid grid-cols-2 gap-2">
+          /* Social Media: Compact Centered Outcome-Only Buttons */
+          <div className="grid grid-cols-2 gap-2 max-w-xs mx-auto w-full">
             {m.outcomes.map((o, idx) => {
               const isYes = idx === 0;
-              const probPct = Math.round(o.prob * 100);
-              const mult = toMultiplier(o.prob).toFixed(2);
               return (
                 <button
                   key={o.id}
                   onClick={(e) => handleOutcomeClick(e, o)}
                   className={cn(
-                    "chunky-solid h-8 rounded-lg text-xs font-bold text-white flex items-center justify-between px-2.5 transition-transform",
+                    "chunky-solid h-7.5 rounded-lg text-xs font-bold text-white flex items-center justify-center px-2 transition-transform text-center",
                     isYes ? "bg-yes hover:brightness-105" : "bg-no hover:brightness-105"
                   )}
                 >
-                  <span>{o.label}</span>
-                  <span className="tabular text-[11px]">
-                    {probPct}% ({mult}x)
-                  </span>
+                  <span className="font-semibold">{o.label}</span>
                 </button>
               );
             })}
           </div>
+
         ) : isBinary ? (
           /* Standard Binary Markets: Stacked Yes/No */
           <div className="flex flex-col gap-1.5">
@@ -531,7 +540,16 @@ export function MarketCard({ m: base }: { m: Market }) {
 
       {/* 3. Card Footer */}
       <div className="flex items-center justify-between border-t border-border/40 pt-2 text-[11px] text-muted-foreground">
-        <span className="font-semibold tabular">KES {fmtCompact(m.volume)} Vol</span>
+             <div className="flex items-center gap-2.5">
+          {m.volume >= 1000 && (
+            <span className="font-semibold tabular">KES {fmtCompact(m.volume)} Vol</span>
+          )}
+          <span className="inline-flex items-center gap-1 tabular font-medium text-muted-foreground/80">
+            <Users className="size-3 text-muted-foreground/60" />
+            {fmtCompact(m.views || Math.max(14, Math.round(m.volume / 80)))}
+          </span>
+        </div>
+
               {(isMulti || hasCandidateThumbnails) && m.outcomes.length > 2 && (
           <Link to="/market/$id" params={{ id: m.id }} className="text-primary hover:underline">
             +{m.outcomes.length - 2} more
