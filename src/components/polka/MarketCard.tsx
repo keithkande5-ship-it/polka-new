@@ -248,16 +248,21 @@ export function MarketCard({ m: base }: { m: Market }) {
               <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
                 {m.question}
               </span>
-              <p className="mt-0.5 text-[11px] text-muted-foreground tabular">
+             <p className="mt-0.5 text-[11px] text-muted-foreground tabular">
                 {isEat
                   ? `Round ${m.eat?.round ?? 1} · 60s Cycle`
                   : m.social
                   ? `${m.social.platform.toUpperCase()} · ${m.social.metric}`
+                  : m.weather
+                  ? `${m.weather.city} · ${m.weather.metric.toUpperCase()}`
+                  : m.music
+                  ? `${m.music.platform.toUpperCase()} · ${m.music.chart}`
                   : `${m.category} · Ends ${m.endsLabel || "Soon"}`}
               </p>
+
             </div>
 
-            {/* Top-Right Clean Stacked Social Metric Count */}
+                       {/* Top-Right Clean Stacked Social Metric Count */}
             {m.social && (
               <div className="shrink-0 text-right pl-2 leading-tight">
                 <div className="text-xs font-bold text-foreground tabular">
@@ -271,7 +276,38 @@ export function MarketCard({ m: base }: { m: Market }) {
                 </div>
               </div>
             )}
+
+            {/* Top-Right Weather Pulse Telemetry */}
+            {m.weather && (
+              <div className="shrink-0 text-right pl-2 leading-tight">
+                <div className="text-xs font-bold text-foreground tabular">
+                  {m.weather.current !== undefined ? `${m.weather.current}${m.weather.unit}` : "--"}
+                </div>
+                <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tabular">
+                  / {m.weather.target}{m.weather.unit}
+                </div>
+                <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
+                  {m.weather.metric}
+                </div>
+              </div>
+            )}
+
+            {/* Top-Right Music Chart Telemetry */}
+            {m.music && (
+              <div className="shrink-0 text-right pl-2 leading-tight">
+                <div className="text-xs font-bold text-foreground tabular">
+                  {m.music.currentRank ? `#${m.music.currentRank}` : "--"}
+                </div>
+                <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tabular">
+                  GOAL #{m.music.targetRank}
+                </div>
+                <div className="text-[9px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {m.music.movement || "CHART"}
+                </div>
+              </div>
+            )}
           </div>
+
         )}
 
         {/* Slim Progress Bar for Social Markets */}
