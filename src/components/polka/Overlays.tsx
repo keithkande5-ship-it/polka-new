@@ -480,12 +480,14 @@ export function Cashier() {
               </div>
 
               <div className="grid grid-cols-4 gap-2">
-                {[50, 100, 250, 500].map((v) => (
+                {[100, 250, 500, 1000].map((v) => (
                   <Btn3D className="num h-9 text-xs" key={v} onClick={() => setAmount(v)}>
                     {v.toLocaleString()}
                   </Btn3D>
                 ))}
               </div>
+
+
               <dl className="space-y-2 border-y py-4 text-xs">
                 <div className="flex justify-between">
                   <dt>{deposit ? "Wallet credit" : "Requested payout"}</dt>
@@ -642,8 +644,8 @@ export function Onboarding() {
               <span>Quick Deposit Preset</span>
               <span className="text-primary">{presetAmount >= 100 ? "100% Free" : "KES 3 Fee"}</span>
             </div>
-            <div className="grid grid-cols-4 gap-2">
-              {[50, 100, 250, 500].map((v) => (
+                       <div className="grid grid-cols-4 gap-2">
+              {[100, 250, 500, 1000].map((v) => (
                 <Btn3D
                   key={v}
                   className={cn("num h-9 text-xs", presetAmount === v && "border-primary bg-primary/10")}
@@ -654,6 +656,7 @@ export function Onboarding() {
                 </Btn3D>
               ))}
             </div>
+
           </div>
 
           <div className="space-y-2 pt-2">
