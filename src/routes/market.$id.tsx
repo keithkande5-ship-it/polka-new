@@ -302,15 +302,43 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
   const [shareOpen, setShareOpen] = useState(false);
   const [disputeOpen, setDisputeOpen] = useState(false);
   const [dispute, setDispute] = useState({ reason: "", proof: "" });
-  const [draft, setDraft] = useState("");
+   const [draft, setDraft] = useState("");
   const [comments, setComments] = useState(m?.comments ?? []);
-     useEffect(() => {
+  const [liveWeatherVal, setLiveWeatherVal] = useState<number | null>(null);
+
+  useEffect(() => {
     if (m?.social && m.state === "open") {
       import("@/lib/social.functions").then(({ syncSocialMarket }) => {
         syncSocialMarket({ data: { marketId: m.id } }).catch(() => {});
       });
     }
   }, [m?.id, m?.state, Boolean(m?.social)]);
+
+  // Real-time live Open-Meteo AWS feed (Nairobi, Mombasa, Kisumu, Nakuru, Eldoret)
+  useEffect(() => {
+    if (!m?.weather || m.state !== "open") return;
+    const cityCoords: Record<string, { lat: number; lon: number }> = {
+      nairobi: { lat: -1.286389, lon: 36.817223 },
+      mombasa: { lat: -4.043477, lon: 39.668206 },
+      kisumu: { lat: -0.102212, lon: 34.761713 },
+      nakuru: { lat: -0.303099, lon: 36.080026 },
+      eldoret: { lat: 0.514277, lon: 35.26978 },
+    };
+    const key = (m.weather.city || "nairobi").toLowerCase().trim();
+    const coords = cityCoords[key] ?? cityCoords["nairobi"]!;
+    fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,precipitation&timezone=Africa/Nairobi`
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        const cur = m.weather?.metric === "temperature" ? data.current?.temperature_2m : data.current?.precipitation;
+        if (typeof cur === "number" && Number.isFinite(cur)) {
+          setLiveWeatherVal(cur);
+        }
+      })
+      .catch(() => {});
+  }, [m?.id, m?.weather?.city, m?.weather?.metric, m?.state]);
+
 
 
   useEffect(() => {
@@ -655,6 +683,128 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                 {isReached ? "✓ Target Hit (98% Implied Odds)" : `YES Implied Odds: ${Math.round((m.outcomes[0]?.prob ?? 0.5) * 100)}%`}
               </span>
             </div>
+                  </div>
+        );
+      })()}
+
+      {/* Live Weather Pulse Telemetry Bar */}
+      {m.weather && (() => {
+        const isRain = m.weather.metric === "rain";
+        const cur = liveWeatherVal !== null ? liveWeatherVal : Number(m.weather.current ?? 0);
+        const tgt = Number(m.weather.target || 1);
+        const pct = Math.min(100, Math.round((cur / tgt) * 100));
+        const isReached = cur >= tgt;
+
+        return (
+          <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
+            <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2">
+                <span className="flex size-5 items-center justify-center rounded-md bg-chart-4/15 text-chart-4 font-bold text-xs">
+                  {isRain ? "🌧️" : "☀️"}
+                </span>
+                <span className="font-bold uppercase tracking-wider text-primary">
+                  {m.weather.city} · {m.weather.metric.toUpperCase()} PULSE
+                </span>
+                <span className="text-[11px] text-muted-foreground font-medium">
+                  Open-Meteo AWS
+                </span>
+              </div>
+              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 tabular flex items-center gap-1">
+                <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live Meteorological Feed
+              </span>
+            </div>
+
+            <div className="mt-2 flex items-baseline justify-between tabular">
+              <div>
+                <span className="text-2xl font-black text-foreground">
+                  {cur.toFixed(1)}{m.weather.unit}
+                </span>
+                <span className="ml-1.5 text-xs text-muted-foreground">recorded {m.weather.metric}</span>
+              </div>
+              <div className="text-right">
+                <span className="mr-1.5 text-xs text-muted-foreground">target to YES</span>
+                <span className="text-base font-bold text-foreground">
+                  {tgt.toFixed(1)}{m.weather.unit}
+                </span>
+              </div>
+            </div>
+
+            {/* Threshold progress gauge */}
+            <div className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className={`h-full rounded-full transition-all duration-700 ${isReached ? "bg-emerald-500" : "bg-chart-4"}`}
+                style={{ width: `${pct}%` }}
+              />
+              <div className="absolute inset-y-0 right-0 w-0.5 bg-foreground/60" />
+            </div>
+
+            <div className="mt-2 flex items-center justify-between text-xs">
+              <span className="font-medium text-muted-foreground">
+                {isReached
+                  ? "✓ Threshold reached! Event resolves YES."
+                  : `${Math.max(0, tgt - cur).toFixed(1)}${m.weather.unit} needed before settlement cutoff`}
+              </span>
+              <span className={`font-semibold ${isReached ? "text-emerald-500" : "text-chart-4"}`}>
+                {isReached ? "YES Condition Met" : `${pct}% towards trigger`}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Live Music Chart Duel Telemetry Bar */}
+      {m.music && (() => {
+        const curRank = m.music.currentRank ?? null;
+        const tgtRank = m.music.targetRank;
+        const isHit = curRank !== null && curRank <= tgtRank;
+
+        return (
+          <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
+            <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2">
+                <span className="flex size-5 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-600 font-bold text-xs">
+                  🎵
+                </span>
+                <span className="font-bold uppercase tracking-wider text-primary">
+                  {m.music.platform.toUpperCase()} · {m.music.chart}
+                </span>
+                <span className="text-[11px] text-muted-foreground font-medium">
+                  {m.music.artist}
+                </span>
+              </div>
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                {m.music.movement || "DAILY DROP"}
+              </span>
+            </div>
+
+            <div className="mt-2 flex items-baseline justify-between tabular">
+              <div>
+                <span className="text-2xl font-black text-foreground">
+                  {curRank ? `#${curRank}` : "Unranked"}
+                </span>
+                <span className="ml-1.5 text-xs text-muted-foreground">current position</span>
+              </div>
+              <div className="text-right">
+                <span className="mr-1.5 text-xs text-muted-foreground">settlement target</span>
+                <span className="text-base font-bold text-foreground">
+                  #{tgtRank} or better
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-2 flex items-center justify-between text-xs">
+              <span className="font-medium text-muted-foreground">
+                {isHit
+                  ? `Holding #${curRank} (qualifies for YES payout)`
+                  : curRank
+                  ? `${curRank - tgtRank} spot(s) away from target`
+                  : "Awaiting next chart update drop"}
+              </span>
+              <span className={`font-semibold ${isHit ? "text-emerald-500" : "text-primary"}`}>
+                {isHit ? "✓ Target Met" : `Target: Top ${tgtRank}`}
+              </span>
+            </div>
           </div>
         );
       })()}
@@ -662,6 +812,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
           {/* Interactive Live Data Feed / View Data Embed */}
 
       {m.embedUrl && (
+
         <div className="relative my-2.5">
           {!showEmbed ? (
             <button
