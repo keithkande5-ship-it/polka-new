@@ -317,25 +317,32 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
   // Real-time live Open-Meteo AWS feed (Nairobi, Mombasa, Kisumu, Nakuru, Eldoret)
   useEffect(() => {
     if (!m?.weather || m.state !== "open") return;
-    const cityCoords: Record<string, { lat: number; lon: number }> = {
+       const cityCoords: Record<string, { lat: number; lon: number }> = {
       nairobi: { lat: -1.286389, lon: 36.817223 },
       mombasa: { lat: -4.043477, lon: 39.668206 },
       kisumu: { lat: -0.102212, lon: 34.761713 },
       nakuru: { lat: -0.303099, lon: 36.080026 },
       eldoret: { lat: 0.514277, lon: 35.26978 },
+      nyeri: { lat: -0.42013, lon: 36.94759 },
     };
     const key = (m.weather.city || "nairobi").toLowerCase().trim();
     const coords = cityCoords[key] ?? cityCoords["nairobi"]!;
     fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,precipitation&timezone=Africa/Nairobi`
+      `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Africa/Nairobi`
     )
       .then((res) => res.json())
       .then((data) => {
-        const cur = m.weather?.metric === "temperature" ? data.current?.temperature_2m : data.current?.precipitation;
+        const cur =
+          m.weather?.metric === "temperature"
+            ? data.current?.temperature_2m
+            : m.weather?.metric === "wind"
+            ? data.current?.wind_speed_10m
+            : data.current?.precipitation;
         if (typeof cur === "number" && Number.isFinite(cur)) {
           setLiveWeatherVal(cur);
         }
       })
+
       .catch(() => {});
   }, [m?.id, m?.weather?.city, m?.weather?.metric, m?.state]);
 
@@ -614,7 +621,71 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             </div>
                 </div>
            )}
-      {m.eat && <EatTargetBar m={m} />}
+            {m.eat && <EatTargetBar m={m} />}
+
+      {/* Crypto Price & Target Progress Bar */}
+      {m.crypto && (() => {
+        const cur = Number(m.crypto.currentPrice ?? 0);
+        const tgt = Number(m.crypto.target || 1);
+        const unit = m.crypto.unit || "$";
+        const pct = Math.min(100, Math.round((cur / tgt) * 100));
+        const isReached = cur >= tgt;
+
+        return (
+          <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
+            <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2">
+                <span className="flex size-5 items-center justify-center rounded-md bg-amber-500/15 text-amber-500 font-bold text-xs">
+                  ₿
+                </span>
+                <span className="font-bold uppercase tracking-wider text-primary">
+                  {m.crypto.sym} · PRICE TARGET
+                </span>
+              </div>
+              <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 tabular flex items-center gap-1">
+                <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+                Live Index Benchmark
+              </span>
+            </div>
+
+            <div className="mt-2 flex items-baseline justify-between tabular">
+              <div>
+                <span className="text-2xl font-black text-foreground">
+                  {cur ? `${unit}${cur.toLocaleString()}` : "--"}
+                </span>
+                <span className="ml-1.5 text-xs text-muted-foreground">current price</span>
+              </div>
+              <div className="text-right">
+                <span className="mr-1.5 text-xs text-muted-foreground">target price</span>
+                <span className="text-base font-bold text-foreground">
+                  {unit}{tgt.toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            {/* Threshold fill gauge */}
+            <div className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className={`h-full rounded-full transition-all duration-700 ${isReached ? "bg-emerald-500" : "bg-amber-500"}`}
+                style={{ width: `${pct}%` }}
+              />
+              <div className="absolute inset-y-0 right-0 w-0.5 bg-foreground/60" />
+            </div>
+
+            <div className="mt-2 flex items-center justify-between text-xs">
+              <span className="font-medium text-muted-foreground">
+                {isReached
+                  ? `✓ Target hit! ${m.crypto.sym} traded at or above ${unit}${tgt.toLocaleString()}`
+                  : `${unit}${(tgt - cur).toLocaleString()} remaining to target`}
+              </span>
+              <span className={`font-semibold ${isReached ? "text-emerald-500" : "text-amber-500"}`}>
+                {isReached ? "Target Reached" : `${pct}% of target`}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
+
 
           {/* Social Media Tracker & Live Odds Engine */}
       {m.social && (() => {
