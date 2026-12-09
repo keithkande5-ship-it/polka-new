@@ -70,9 +70,25 @@ export type Market = {
     syncCount?: number;
     lastFetchedAt?: string;
     syncLockUntil?: string;
-    syncRetryAfter?: string;
+     syncRetryAfter?: string;
+  } | undefined;
+  weather?: {
+    city: string;
+    metric: "rain" | "temperature";
+    target: number;
+    current?: number;
+    unit: string;
+  } | undefined;
+  music?: {
+    platform: "spotify" | "youtube";
+    chart: string;
+    artist: string;
+    targetRank: number;
+    currentRank?: number;
+    movement?: string;
   } | undefined;
 };
+
 
 
 
@@ -522,7 +538,9 @@ export function mapDbMarket(r: Record<string, any>): Market {
     ...(r["embed_title"] ? { embedTitle: String(r["embed_title"]) } : {}),
     ...(r["embed_button_text"] ? { embedButtonText: String(r["embed_button_text"]) } : {}),
     ...(r["embed_icon"] ? { embedIcon: String(r["embed_icon"]) } : {}),
-    ...(r["social"] ? { social: r["social"] as NonNullable<Market["social"]> } : {}),
+       ...(r["social"] ? { social: r["social"] as NonNullable<Market["social"]> } : {}),
+    ...(r["weather"] ? { weather: r["weather"] as NonNullable<Market["weather"]> } : {}),
+    ...(r["music"] ? { music: r["music"] as NonNullable<Market["music"]> } : {}),
     flat: Number(r["traded"] ?? 0) === 0,
   };
 
