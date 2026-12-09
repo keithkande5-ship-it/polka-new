@@ -644,7 +644,7 @@ export function Onboarding() {
               <span>Quick Deposit Preset</span>
               <span className="text-primary">{presetAmount >= 100 ? "100% Free" : "KES 3 Fee"}</span>
             </div>
-                       <div className="grid grid-cols-4 gap-2">
+                                <div className="grid grid-cols-4 gap-2">
               {[100, 250, 500, 1000].map((v) => (
                 <Btn3D
                   key={v}
@@ -656,6 +656,7 @@ export function Onboarding() {
                 </Btn3D>
               ))}
             </div>
+
 
           </div>
 
