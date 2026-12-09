@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { assets, useLivePrice } from "@/lib/crypto";
-import type { Market } from "@/lib/markets";
+import { editMarket, markets, type Market } from "@/lib/markets";
 import { EAT_ASSETS, closeDueEatRounds, ensureEatRounds, repriceEatRounds, lastPrice, reportPrice, useEatRounds } from "@/lib/eat-markets";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,8 @@ function Feed({ sym }: { sym: string }) {
   const a = assets.find((x) => x.sym === sym)!;
   const { price, status } = useLivePrice(a);
   useEffect(() => {
+    // Only publish verified live ticks. useLivePrice's reconnect jitter is preview-only
+    // and must never be treated as market data.
     if (status === "live" && price) reportPrice(sym, price);
   }, [price, status, sym]);
   return null;
@@ -118,12 +120,12 @@ export function EatRounds({ sym }: { sym: string }) {
       {open && (
         <div className="mt-3 divide-y text-xs">
           {rounds.length === 0 && <p className="py-2 text-muted-foreground">No rounds have closed yet. Rounds close at 12:00, 18:00 and 23:59 EAT.</p>}
-                   {rounds.map((r) => (
+          {rounds.map((r) => (
             <Link
               key={r.close}
               to="/market/$id"
               params={{ id: `eat-${r.sym.toLowerCase()}-${r.close}` }}
-              className="flex items-center justify-between gap-3 py-2 hover:bg-muted/40 rounded px-1 transition-colors"
+              className="flex items-center justify-between gap-3 rounded px-1 py-2 transition-colors hover:bg-muted/40"
             >
               <span>
                 {new Date(r.close).toLocaleString("en-KE", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
@@ -133,7 +135,7 @@ export function EatRounds({ sym }: { sym: string }) {
               </span>
               <span
                 className={cn(
-                  "rounded px-2 py-0.5 font-bold text-[10px]",
+                  "rounded px-2 py-0.5 text-[10px] font-bold",
                   r.outcome === "Yes" ? "bg-up/15 text-up" : r.outcome === "No" ? "bg-down/15 text-down" : "bg-muted text-muted-foreground",
                 )}
               >
@@ -141,7 +143,6 @@ export function EatRounds({ sym }: { sym: string }) {
               </span>
             </Link>
           ))}
-
         </div>
       )}
     </section>
