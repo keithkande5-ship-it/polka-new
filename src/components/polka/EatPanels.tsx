@@ -1,23 +1,48 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { assets, useLivePrice } from "@/lib/crypto";
-import { editMarket, markets, type Market } from "@/lib/markets";
+import { assetForSymbol, useLivePrice } from "@/lib/crypto";
+import { editMarket, markets, useMarketsVersion, type Market } from "@/lib/markets";
 import { EAT_ASSETS, closeDueEatRounds, ensureEatRounds, repriceEatRounds, lastPrice, reportPrice, useEatRounds } from "@/lib/eat-markets";
 import { cn } from "@/lib/utils";
 
 function Feed({ sym }: { sym: string }) {
-  const a = assets.find((x) => x.sym === sym)!;
-  const { price, status } = useLivePrice(a);
+  const asset = assetForSymbol(sym);
+  if (!asset) return null;
+  return <PriceFeed asset={asset} sym={sym} />;
+}
+
+function PriceFeed({ asset, sym }: { asset: NonNullable<ReturnType<typeof assetForSymbol>>; sym: string }) {
+  const { price, status } = useLivePrice(asset);
+  const lastPublishedAt = useRef(0);
   useEffect(() => {
-    // Only publish verified live ticks. useLivePrice's reconnect jitter is preview-only
-    // and must never be treated as market data.
-    if (status === "live" && price) reportPrice(sym, price);
+    // Publish only verified exchange ticks; stale-feed preview data must never
+    // be presented as a real market price.
+    if (status !== "live" || !price) return;
+    reportPrice(sym, price);
+
+    // Persist the latest tick into the in-memory market store so regular crypto
+    // price-target markets update their cards and detail pages without a reload.
+    const now = Date.now();
+    if (now - lastPublishedAt.current < 1000) return;
+    lastPublishedAt.current = now;
+    const normalized = sym.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/USDT$/, "");
+    for (const market of markets) {
+      if (!market.crypto) continue;
+      const marketSymbol = market.crypto.sym.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/USDT$/, "");
+      if (marketSymbol === normalized) {
+        editMarket(market.id, { crypto: { ...market.crypto, currentPrice: price } });
+      }
+    }
   }, [price, status, sym]);
   return null;
 }
 
 /** Mounted once: feeds live prices and runs the daily round scheduler. */
 export function EatDriver() {
+  const marketVersion = useMarketsVersion();
+  const cryptoSymbols = markets.flatMap((market) => market.crypto ? [market.crypto.sym] : []);
+  const symbols = Array.from(new Set([...EAT_ASSETS.map((asset) => asset.sym), ...cryptoSymbols]));
+
   useEffect(() => {
     const tick = () => {
       closeDueEatRounds();
@@ -28,11 +53,12 @@ export function EatDriver() {
     tick();
     return () => clearInterval(t);
   }, []);
+
+  // marketVersion intentionally keeps this driver in sync with DB-loaded markets.
+  void marketVersion;
   return (
     <>
-      {EAT_ASSETS.map((a) => (
-        <Feed key={a.sym} sym={a.sym} />
-      ))}
+      {symbols.map((sym) => <Feed key={sym} sym={sym} />)}
     </>
   );
 }
