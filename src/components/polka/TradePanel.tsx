@@ -8,7 +8,7 @@ import { Btn3D, Thumb } from "./ui";
 import { Odometer } from "./Odometer";
 import { canBuy, DEFAULT_EVENT_POT_RAKE_BPS, zeroFeeRemainingMs } from "@/lib/trading-rules";
 import { cn } from "@/lib/utils";
-const chips = [50, 100, 500, 1000];
+const chips = [100, 250, 500, 1000];
 
 /** After the mobile keyboard closes, snap the page and the slide-up back down. */
 export function releaseKeyboard() {
@@ -38,7 +38,7 @@ export function TradePanel({
   const { balance, addPosition, openCashier, oddsMode, openSlip, positions, user, openAuth } =
     useStore();
   const [sel, setSel] = useState(outcomeId);
-  const [stake, setAmount] = useState(50);
+  const [stake, setAmount] = useState(100);
   useEffect(() => setSel(outcomeId), [outcomeId]);
   const nowTick = useNowTick();
   const zeroLeft = zeroFeeRemainingMs(user, nowTick);
