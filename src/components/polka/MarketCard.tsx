@@ -304,11 +304,37 @@ export function MarketCard({ m: base }: { m: Market }) {
                 <div className="text-[9px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
                   {m.music.movement || "CHART"}
                 </div>
-              </div>
+                          </div>
             )}
+
+            {/* Top-Right Clean Crypto Benchmark & Target Telemetry */}
+            {(m.crypto || (m.eat && !isEat)) && (() => {
+              const c = m.crypto || {
+                sym: m.eat?.sym || "BTC",
+                target: m.eat?.target ?? 0,
+                currentPrice: m.eat?.currentPrice,
+                unit: "$",
+              };
+              const cur = c.currentPrice;
+              const unit = c.unit || "$";
+              return (
+                <div className="shrink-0 text-right pl-2 leading-tight">
+                  <div className="text-xs font-bold text-foreground tabular">
+                    {cur !== undefined ? `${unit}${Number(cur).toLocaleString()}` : "--"}
+                  </div>
+                  <div className="text-[11px] font-bold text-amber-500 tabular">
+                    TGT {unit}{Number(c.target).toLocaleString()}
+                  </div>
+                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
+                    {c.sym} TARGET
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
         )}
+
 
         {/* Slim Progress Bar for Social Markets */}
         {m.social && (
