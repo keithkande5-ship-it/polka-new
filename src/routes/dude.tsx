@@ -414,9 +414,31 @@ function Studio() {
     }
   };
 
-  const addOutcome = () =>
+    const addOutcome = () =>
     n < MAX_OUTCOMES && setLabels((ls) => [...ls, `Outcome ${ls.length + 1}`]);
-  const removeOutcome = (i: number) => n > 2 && setLabels((ls) => ls.filter((_, j) => j !== i));
+  const removeOutcome = (i: number) => {
+    if (n <= 2) return;
+    setLabels((ls) => ls.filter((_, j) => j !== i));
+    setOutImgs((xs) => xs.filter((_, j) => j !== i));
+  };
+
+  const readOutcomePhoto = (i: number) => async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await makeCompressedImageDataUrl(file, { maxDimension: 400, maxBytes: 60 * 1024 });
+      setOutImgs((xs) => {
+        const next = [...xs];
+        next[i] = dataUrl;
+        return next;
+      });
+      toast.success(`Candidate picture ready for outcome ${i + 1}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Candidate picture could not be prepared.");
+    }
+  };
 
   const load = (id: string) => {
     setEditing(id);
@@ -522,8 +544,8 @@ function Studio() {
     if (rules.trim().length < 20) return toast.error("Write the resolution rules (at least 20 characters).");
     if (sportOn && (!league.trim() || !home.trim() || !away.trim()))
       return toast.error("Fill in the league and both team names.");
-    if (outImgs.some((u) => u && !/^https?:\/\//.test(u)))
-      return toast.error("Outcome photos must be HTTP image URLs.");
+      if (outImgs.some((u) => u && !/^(https?:\/\/|data:image\/)/.test(u)))
+      return toast.error("Outcome photos must be valid image URLs or uploaded files.");
        // Record seed deduction in central vault ledger without blocking operator creation
     void supabase.rpc("vault_topup", {
       p_amount: -seed,
@@ -840,30 +862,73 @@ function Studio() {
             {n} outcomes · equal 1/{n} opening probability
           </span>
         </div>
-        {labels.map((l, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <Input
-              value={l}
-              onChange={(e) => setLabels((ls) => ls.map((x, j) => (j === i ? e.target.value : x)))}
-              placeholder={`Outcome ${i + 1}`}
-            />
-            <Input
-              aria-label={`Photo URL for outcome ${i + 1}`}
-              value={outImgs[i] ?? ""}
-              onChange={(e) => setOutImgs((xs) => { const c = [...xs]; c[i] = e.target.value; return c; })}
-              placeholder="Photo URL (optional)"
-              className="max-w-[40%]"
-            />
-            <Btn3D
-              onClick={() => removeOutcome(i)}
-              disabled={n <= 2}
-              aria-label={`Remove outcome ${i + 1}`}
-              className="h-10 w-10 shrink-0 px-0"
-            >
-              ×
-            </Btn3D>
-          </div>
-        ))}
+               {labels.map((l, i) => {
+          const img = outImgs[i];
+          return (
+            <div key={i} className="flex flex-wrap items-center gap-2 p-2 rounded-lg border border-border/50 bg-muted/20 md:flex-nowrap">
+              {/* Candidate Squircle Thumbnail Preview */}
+              <div className="size-10 rounded-lg overflow-hidden border border-border shrink-0 bg-background flex items-center justify-center">
+                {img ? (
+                  <img src={img} alt={`Outcome ${i + 1}`} className="size-full object-cover" />
+                ) : (
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase">{i + 1}</span>
+                )}
+              </div>
+
+              {/* Outcome Label Input */}
+              <Input
+                value={l}
+                onChange={(e) => setLabels((ls) => ls.map((x, j) => (j === i ? e.target.value : x)))}
+                placeholder={`Outcome ${i + 1} (e.g. Bien)`}
+                className="flex-1 min-w-[120px]"
+              />
+
+              {/* Photo URL Input */}
+              <Input
+                aria-label={`Photo URL for outcome ${i + 1}`}
+                value={img?.startsWith("data:") ? "Image uploaded ✓" : (img ?? "")}
+                disabled={Boolean(img?.startsWith("data:"))}
+                onChange={(e) => setOutImgs((xs) => { const c = [...xs]; c[i] = e.target.value; return c; })}
+                placeholder="Photo URL or upload"
+                className="flex-1 min-w-[130px] text-xs font-mono"
+              />
+
+              {/* File Upload Button */}
+              <label className="cursor-pointer shrink-0 inline-flex items-center justify-center h-10 px-2.5 rounded-md border border-input bg-background hover:bg-muted text-xs font-medium transition-colors" title="Upload candidate picture">
+                <ImagePlus className="size-4" />
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/avif"
+                  aria-label={`Upload photo for outcome ${i + 1}`}
+                  onChange={readOutcomePhoto(i)}
+                  className="hidden"
+                />
+              </label>
+
+              {/* Clear Image Button */}
+              {img && (
+                <button
+                  type="button"
+                  onClick={() => setOutImgs((xs) => { const c = [...xs]; c[i] = ""; return c; })}
+                  className="text-xs text-muted-foreground hover:text-destructive shrink-0 px-1 font-medium"
+                >
+                  Clear
+                </button>
+              )}
+
+              {/* Remove Outcome Button */}
+              <Btn3D
+                onClick={() => removeOutcome(i)}
+                disabled={n <= 2}
+                aria-label={`Remove outcome ${i + 1}`}
+                className="h-10 w-10 shrink-0 px-0"
+              >
+                ×
+              </Btn3D>
+            </div>
+          );
+        })}
+
         <Btn3D
           variant={sportOn ? "primary" : "surface"}
           onClick={() => setSportOn(!sportOn)}
