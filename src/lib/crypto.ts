@@ -19,6 +19,21 @@ export const assets: Asset[] = [
   { sym: "SCOM", name: "Safaricom (NSE)", seed: 22.4, decimals: 3, local: true },
 ];
 
+/** Resolve common market symbols/names (BTC, BTC/USDT, Bitcoin) to a feed asset. */
+export function assetForSymbol(symbol: string): Asset | undefined {
+  const normalized = symbol.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/USDT$/, "");
+  const aliases: Record<string, string> = {
+    BITCOIN: "BTC",
+    ETHEREUM: "ETH",
+    ETHER: "ETH",
+    SOLANA: "SOL",
+    BINANCECOIN: "BNB",
+    RIPPLE: "XRP",
+  };
+  const assetSymbol = aliases[normalized] ?? normalized;
+  return assets.find((asset) => asset.sym.toUpperCase().replace(/[^A-Z0-9]/g, "") === assetSymbol);
+}
+
 /** live = fresh ticks, stale = reconnecting, offline = gave up until retry. */
 export type FeedStatus = "live" | "stale" | "offline";
 
