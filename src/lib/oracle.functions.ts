@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 export const evaluateMarketWithGemini = createServerFn({ method: "POST" })
   .validator((d: { marketId: string }) => d)
   .handler(async ({ data }) => {
-    const apiKey = process.env.GEMINI_API_KEY;
+      const apiKey = process.env["GEMINI_API_KEY"];
     if (!apiKey) throw new Error("GEMINI_API_KEY not configured in environment");
 
     const { data: m, error } = await supabaseAdmin
@@ -17,12 +17,12 @@ export const evaluateMarketWithGemini = createServerFn({ method: "POST" })
     if (m.resolved || m.state === "settled") return { status: "already_settled" };
 
     const prompt = `You are an impartial settlement oracle for Kenyan prediction market Polka.
-Market Question: "${m.question}"
+Market Question: "${m.title}"
 Category: "${m.category}"
 Rules: "${m.rules || 'Official public outcome applies'}"
-Valid Outcomes: ${JSON.stringify(m.outcomes?.map((o: any) => o.label))}
-Weather telemetry: ${JSON.stringify(m.weather || null)}
-Music telemetry: ${JSON.stringify(m.music || null)}
+Valid Outcomes: ${JSON.stringify(Array.isArray(m.outcomes) ? (m.outcomes as any[]).map((o: any) => o.label) : [])}
+Weather telemetry: ${JSON.stringify((m as any).weather || null)}
+Music telemetry: ${JSON.stringify((m as any).music || null)}
 Social telemetry: ${JSON.stringify(m.social || null)}
 
 Current Date/Time: ${new Date().toISOString()}
