@@ -91,9 +91,10 @@ export type Market = {
     chart: string;
     artist: string;
     targetRank: number;
-    currentRank?: number;
+      currentRank?: number;
     movement?: string;
   } | undefined;
+  views?: number | undefined;
 };
 
 
@@ -521,8 +522,50 @@ export function setBinaryProb(id: string, yes: number, at = Date.now()) {
 /** Replace the in-memory event list with public markets from the database. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function mapDbMarket(r: Record<string, any>): Market {
-  const outcomes = Array.isArray(r["outcomes"]) ? (r["outcomes"] as Outcome[]) : [];
+  const rawOutcomes = Array.isArray(r["outcomes"]) ? (r["outcomes"] as any[]) : [];
+  const outcomes: Outcome[] = rawOutcomes.map((o, idx) => ({
+    id: String(o.id || `o${idx}`),
+    label: String(o.label || `Outcome ${idx + 1}`),
+    prob: Number(o.prob ?? o.probability ?? 0.5),
+    ...(o.img ? { img: String(o.img) } : {}),
+  }));
   const thumb = (r["thumb"] as Market["thumb"] | null) ?? { text: String(r["category"] ?? "").slice(0, 3).toUpperCase(), tone: "primary" };
+
+  const rawMusic = r["music"];
+  const music = rawMusic
+    ? {
+        platform: (rawMusic.platform || "youtube") as "spotify" | "youtube",
+        chart: String(rawMusic.chart || (rawMusic.topN ? `Top ${rawMusic.topN} KE` : "Top Songs KE")),
+        artist: String(rawMusic.artist || ""),
+        targetRank: Number(rawMusic.targetRank ?? rawMusic.targetCount ?? rawMusic.target ?? 20),
+        ...(rawMusic.currentRank !== undefined || rawMusic.currentCount !== undefined || rawMusic.current !== undefined
+          ? { currentRank: Number(rawMusic.currentRank ?? rawMusic.currentCount ?? rawMusic.current) }
+          : {}),
+        ...(rawMusic.movement ? { movement: String(rawMusic.movement) } : {}),
+      }
+    : undefined;
+
+  const rawWeather = r["weather"];
+  const weather = rawWeather
+    ? {
+        city: String(rawWeather.city || "Nairobi"),
+        metric: (rawWeather.metric || "rain") as "rain" | "temperature" | "wind",
+        target: Number(rawWeather.target ?? 1),
+        current: rawWeather.current !== undefined ? Number(rawWeather.current) : undefined,
+        unit: String(rawWeather.unit || (rawWeather.metric === "temperature" ? "°C" : "mm")),
+      }
+    : undefined;
+
+  const rawCrypto = r["crypto"];
+  const crypto = rawCrypto
+    ? {
+        sym: String(rawCrypto.sym || "BTC"),
+        target: Number(rawCrypto.target ?? 0),
+        currentPrice: rawCrypto.currentPrice !== undefined ? Number(rawCrypto.currentPrice) : undefined,
+        unit: String(rawCrypto.unit || "$"),
+      }
+    : undefined;
+
   return {
     id: String(r["id"]),
     question: String(r["title"] ?? ""),
@@ -538,21 +581,21 @@ export function mapDbMarket(r: Record<string, any>): Market {
     ...(r["hot"] ? { hot: { change: 0 } } : {}),
     ...(r["closes_at"] ? { closesAt: Date.parse(String(r["closes_at"])) } : {}),
     featured: Boolean(r["featured"]),
-        state: (r["state"] as MarketState) ?? "open",
+    state: (r["state"] as MarketState) ?? "open",
     ...(r["winning_outcome"] ? { finalOutcome: String(r["winning_outcome"]) } : {}),
     ...(r["sport"] ? { sport: r["sport"] as NonNullable<Market["sport"]> } : {}),
-          ...(r["embed_url"] ? { embedUrl: String(r["embed_url"]) } : {}),
+    ...(r["embed_url"] ? { embedUrl: String(r["embed_url"]) } : {}),
     ...(r["embed_title"] ? { embedTitle: String(r["embed_title"]) } : {}),
     ...(r["embed_button_text"] ? { embedButtonText: String(r["embed_button_text"]) } : {}),
     ...(r["embed_icon"] ? { embedIcon: String(r["embed_icon"]) } : {}),
-       ...(r["social"] ? { social: r["social"] as NonNullable<Market["social"]> } : {}),
-        ...(r["weather"] ? { weather: r["weather"] as NonNullable<Market["weather"]> } : {}),
-    ...(r["music"] ? { music: r["music"] as NonNullable<Market["music"]> } : {}),
-    ...(r["crypto"] ? { crypto: r["crypto"] as NonNullable<Market["crypto"]> } : {}),
+    ...(r["social"] ? { social: r["social"] as NonNullable<Market["social"]> } : {}),
+    ...(weather ? { weather } : {}),
+    ...(music ? { music } : {}),
+    ...(crypto ? { crypto } : {}),
     flat: Number(r["traded"] ?? 0) === 0,
   };
-
 }
+
 
 export function upsertMarket(market: Market) {
   const idx = markets.findIndex((m) => m.id === market.id);
