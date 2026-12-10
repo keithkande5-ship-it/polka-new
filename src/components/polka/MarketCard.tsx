@@ -82,9 +82,10 @@ export function MarketCard({ m: base }: { m: Market }) {
     !isDisputed &&
     (m.state === "closed" || (Boolean(m.closesAt) && m.closesAt! <= Date.now()));
   const sport = m.sport;
-  const isBinary = !sport && m.outcomes.length === 2;
-   const isMulti = !sport && m.outcomes.length > 2;
   const hasCandidateThumbnails = !sport && !m.social && m.outcomes.some((o) => Boolean(o.img));
+  const isBinary = !sport && !hasCandidateThumbnails && m.outcomes.length === 2;
+  const isMulti = !sport && m.outcomes.length > 2;
+
   const isEat = Boolean(m.eat);
 
 
