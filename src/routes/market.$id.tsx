@@ -304,6 +304,11 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
   const [dispute, setDispute] = useState({ reason: "", proof: "" });
    const [draft, setDraft] = useState("");
   const [comments, setComments] = useState(m?.comments ?? []);
+  const [resolutionModalOpen, setResolutionModalOpen] = useState(false);
+  const [resOutcome, setResOutcome] = useState("");
+  const [resProof, setResProof] = useState("");
+  const [resNotes, setResNotes] = useState("");
+  const [resSubmitting, setResSubmitting] = useState(false);
   const [liveWeatherVal, setLiveWeatherVal] = useState<number | null>(null);
 
   useEffect(() => {
@@ -1079,7 +1084,28 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
           </div>
         )}
 
+              {state === "open" && (
+          <div className="mb-3 block lg:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                if (!user) return openAuth();
+                setResOutcome(m.outcomes[0]?.label ?? "");
+                setResolutionModalOpen(true);
+              }}
+              className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 hover:bg-blue-500/20 transition-all shadow-sm"
+            >
+              <span className="flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-blue-500 animate-pulse" />
+                Outcome already happened?
+              </span>
+              <span className="underline font-bold">Request resolution →</span>
+            </button>
+          </div>
+        )}
+
         <RulesNewsTabs
+
           rules={m.rules}
           oracle={m.oracle}
           news={[...adminNews, ...m.news]}
@@ -1262,13 +1288,112 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
       </ResponsiveModal>
       <aside className="hidden lg:block">
         <div className="sticky top-28 space-y-4">
-          <div className="rounded-xl border bg-card p-4">
+                   <div className="rounded-xl border bg-card p-4">
             {state === "open" ? <TradePanel marketId={m.id} outcomeId={selected} /> : <MarketClosed m={m} />}
           </div>
+          {state === "open" && (
+            <div className="flex justify-center -mt-1 mb-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!user) return openAuth();
+                  setResOutcome(m.outcomes[0]?.label ?? "");
+                  setResolutionModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-all"
+              >
+                <span>Outcome already happened? <strong>Request resolution</strong></span>
+              </button>
+            </div>
+          )}
           <RelatedMarkets m={m} />
+
         </div>
       </aside>
     </div>
+            <Dialog open={resolutionModalOpen} onOpenChange={setResolutionModalOpen}>
+        <DialogContent className="max-w-md bg-card">
+          <DialogTitle className="text-base font-bold flex items-center gap-2">
+            <span className="size-2.5 rounded-full bg-blue-500" />
+            Request Market Resolution
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Has the event concluded? Submit verified proof so the admin can review and settle payouts.
+          </DialogDescription>
+          <div className="space-y-3 pt-2 text-xs">
+            <div>
+              <label className="font-semibold block mb-1">Which outcome won?</label>
+              <div className="flex flex-wrap gap-1.5">
+                {m.outcomes.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => setResOutcome(o.label)}
+                    className={`px-3 py-1.5 rounded-lg border font-medium transition-all ${
+                      resOutcome === o.label
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border bg-muted/50 hover:bg-muted text-foreground"
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="font-semibold block mb-1">Proof / Source Link (URL)*</label>
+              <input
+                type="url"
+                value={resProof}
+                onChange={(e) => setResProof(e.target.value)}
+                placeholder="https://citizen.digital/... or https://x.com/..."
+                className="w-full rounded-lg border bg-muted px-3 py-2 text-xs outline-none focus:border-primary"
+              />
+            </div>
+            <div>
+              <label className="font-semibold block mb-1">Details / Notes (Optional)</label>
+              <textarea
+                rows={2}
+                value={resNotes}
+                onChange={(e) => setResNotes(e.target.value)}
+                placeholder="Match ended 2-1 at 94th minute, confirmed on official account."
+                className="w-full rounded-lg border bg-muted px-3 py-2 text-xs outline-none focus:border-primary resize-none"
+              />
+            </div>
+            <Btn3D
+              variant="primary"
+              className="w-full h-9 text-xs font-semibold mt-2"
+              disabled={resSubmitting || !resProof.trim() || !resOutcome}
+              onClick={async () => {
+                if (!user) return openAuth();
+                setResSubmitting(true);
+                try {
+                  const { error } = await supabase.from("market_resolution_requests").insert({
+                    market_id: m.id,
+                    user_id: user.id,
+                    user_handle: user.handle,
+                    outcome: resOutcome,
+                    proof_url: resProof.trim(),
+                    notes: resNotes.trim() || null,
+                  });
+                  if (error) throw error;
+                  toast.success("Resolution request submitted for admin review!");
+                  setResolutionModalOpen(false);
+                  setResProof("");
+                  setResNotes("");
+                } catch (err: any) {
+                  toast.error(err.message || "Failed to submit request");
+                } finally {
+                  setResSubmitting(false);
+                }
+              }}
+            >
+              {resSubmitting ? "Submitting..." : "Submit to Admin Desk"}
+            </Btn3D>
+          </div>
+        </DialogContent>
+      </Dialog>
+
     </>
   );
 }
