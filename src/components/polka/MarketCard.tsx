@@ -8,6 +8,7 @@ import {
   type Market,
   type Outcome,
 } from "@/lib/markets";
+import { lastPrice } from "@/lib/eat-markets";
 import { useStore } from "@/lib/store";
 import { Thumb } from "./ui";
 import { Odometer } from "./Odometer";
@@ -316,8 +317,10 @@ export function MarketCard({ m: base }: { m: Market }) {
                 currentPrice: m.eat?.currentPrice,
                 unit: "$",
               };
-              const cur = c.currentPrice;
+              const live = lastPrice(c.sym);
+              const cur = live !== null ? live : c.currentPrice;
               const unit = c.unit || "$";
+
               return (
                 <div className="shrink-0 text-right pl-2 leading-tight">
                   <div className="text-xs font-bold text-foreground tabular">
