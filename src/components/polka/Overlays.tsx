@@ -155,8 +155,9 @@ export function ProfileDrawer() {
   );
 }
 export function Cashier() {
-  const { cashier, closeCashier, balance, adjustBalance, pushNotif, user, cashierLog, recordCashierTx, positions } =
+   const { cashier, closeCashier, balance, adjustBalance, pushNotif, user, cashierLog, recordCashierTx, positions, updateProfile } =
     useStore();
+
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState(500);
   const [stage, setStage] = useState<"form" | "pending" | "done" | "failed">("form");
@@ -554,7 +555,7 @@ export function Cashier() {
 
 /** Quick number drawer and deposit slide-up with 24-hour scroll frequency cap */
 export function Onboarding() {
-  const { onboarding, setOnboarding, user, updateProfile, openCashier } = useStore();
+  const { onboarding, setOnboarding, user, updateProfile, openCashier, balance } = useStore();
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [presetAmount, setPresetAmount] = useState(100);
@@ -570,7 +571,7 @@ export function Onboarding() {
   useEffect(() => {
     if (typeof window === "undefined" || !user) return;
     const hasPhone = Boolean(user.phone || localStorage.getItem("polka_safaricom_phone"));
-    const isUnfunded = (user.balance ?? 0) < 50;
+      const isUnfunded = balance < 50;
 
     if (hasPhone && !isUnfunded) return;
 
@@ -585,7 +586,8 @@ export function Onboarding() {
     }, 2500);
 
     return () => clearTimeout(timer);
-  }, [user?.phone, user?.balance]);
+  }, [user?.phone, balance]);
+
 
 
   const handleDismiss = () => {
