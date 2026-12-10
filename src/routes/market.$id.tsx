@@ -830,10 +830,11 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
       })()}
 
       {/* Live Music Chart Duel Telemetry Bar */}
-      {m.music && (() => {
+        {m.music && (() => {
         const curRank = m.music.currentRank ?? null;
-        const tgtRank = m.music.targetRank;
+        const tgtRank = m.music.targetRank || 20;
         const isHit = curRank !== null && curRank <= tgtRank;
+
 
         return (
           <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
@@ -1368,7 +1369,8 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                 if (!user) return openAuth();
                 setResSubmitting(true);
                 try {
-                  const { error } = await supabase.from("market_resolution_requests").insert({
+                const { error } = await (supabase as any).from("market_resolution_requests").insert({
+
                     market_id: m.id,
                     user_id: user.id,
                     user_handle: user.handle,
