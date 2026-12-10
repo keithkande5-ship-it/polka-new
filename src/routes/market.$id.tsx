@@ -50,6 +50,7 @@ import { Btn3D, Crest, Thumb } from "@/components/polka/ui";
 import { Odometer } from "@/components/polka/Odometer";
 import { Avatar } from "@/components/polka/AccountUI";
 import { useConnectionStatus } from "@/lib/crypto";
+import { lastPrice } from "@/lib/eat-markets";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -629,10 +630,12 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             {m.eat && <EatTargetBar m={m} />}
 
       {/* Crypto Price & Target Progress Bar */}
-      {m.crypto && (() => {
-        const cur = Number(m.crypto.currentPrice ?? 0);
+        {m.crypto && (() => {
+        const live = lastPrice(m.crypto.sym);
+        const cur = live !== null ? live : Number(m.crypto.currentPrice ?? 0);
         const tgt = Number(m.crypto.target || 1);
         const unit = m.crypto.unit || "$";
+
         const pct = Math.min(100, Math.round((cur / tgt) * 100));
         const isReached = cur >= tgt;
 
