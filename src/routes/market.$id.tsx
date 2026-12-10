@@ -921,8 +921,9 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                     srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;padding:8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:transparent;overflow:auto;color:#141416;}</style></head><body>${m.embedUrl}</body></html>`}
                     title={`${m.question} live data feed`}
                     className="h-full w-full border-0"
-                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                    loading="lazy"
+                    sandbox="allow-scripts allow-popups allow-forms"
+
+                   loading="lazy"
                   />
                 ) : (
                   <iframe
