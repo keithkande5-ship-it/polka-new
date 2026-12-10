@@ -179,8 +179,13 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-    const operator = useRouterState({ select: s => s.location.pathname === "/dude" || s.location.pathname === "/admin" || s.location.pathname === "/ops" });
+    const { queryClient } = Route.useRouteContext();
+  const operator = useRouterState({
+    select: (s) =>
+      s.location.pathname.startsWith("/dude") ||
+      s.location.pathname.startsWith("/admin") ||
+      s.location.pathname.startsWith("/ops"),
+  });
 
 
   return (
