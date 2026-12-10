@@ -1015,7 +1015,7 @@ export function DerbyCarouselManager() {
       .upsert(
         {
           key: "derby_banners",
-          value: slides as unknown as import("@/integrations/supabase/types").Json,
+                  value: slides as any,
           is_public: true,
           updated_at: new Date().toISOString(),
         },
