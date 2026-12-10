@@ -676,7 +676,7 @@ function Studio() {
         onChange={(e) => load(e.target.value)}
       >
               <option value="">Create new market</option>
-              {markets
+                     {markets
           .filter((m) => m.state !== "resolved" && m.state !== "settled")
           .map((m) => (
 
