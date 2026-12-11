@@ -200,3 +200,50 @@ export function useConnectionStatus() {
     retry: () => setStatus(navigator.onLine ? "live" : "offline"),
   };
 }
+/** Multi-subscriber live WebSocket ticker for feed cards */
+const sharedPrices: Record<string, number> = {};
+const listeners = new Set<(sym: string, price: number) => void>();
+let binanceSocket: WebSocket | null = null;
+const subscribedStreams = new Set<string>();
+
+export function useLiveCryptoPrice(sym: string, initialPrice?: number): number | undefined {
+  const clean = sym.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/usdt$/, "");
+  const [current, setCurrent] = useState<number | undefined>(() => sharedPrices[clean] ?? initialPrice);
+
+  useEffect(() => {
+    if (!clean) return;
+    const stream = `${clean}usdt@trade`;
+
+    if (!binanceSocket || binanceSocket.readyState === WebSocket.CLOSED) {
+      binanceSocket = new WebSocket("wss://stream.binance.com:9443/ws");
+      binanceSocket.onopen = () => {
+        binanceSocket?.send(JSON.stringify({ method: "SUBSCRIBE", params: [stream], id: 1 }));
+      };
+      binanceSocket.onmessage = (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (d?.s && d?.p) {
+            const s = d.s.replace(/USDT$/, "").toLowerCase();
+            const p = parseFloat(d.p);
+            sharedPrices[s] = p;
+            listeners.forEach((fn) => fn(s, p));
+          }
+        } catch {}
+      };
+    } else if (binanceSocket.readyState === WebSocket.OPEN && !subscribedStreams.has(stream)) {
+      binanceSocket.send(JSON.stringify({ method: "SUBSCRIBE", params: [stream], id: Date.now() }));
+    }
+    subscribedStreams.add(stream);
+
+    const handler = (s: string, p: number) => {
+      if (s === clean) setCurrent(p);
+    };
+    listeners.add(handler);
+
+    return () => {
+      listeners.delete(handler);
+    };
+  }, [clean]);
+
+  return current ?? initialPrice;
+}
