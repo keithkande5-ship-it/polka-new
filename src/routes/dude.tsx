@@ -966,8 +966,9 @@ function Studio() {
                 className="h-10 w-10 shrink-0 px-0"
               >
                 ×
-              </Btn3D>
-         );
+             </Btn3D>
+            </div>
+          );
         })}
 
         <div className="rounded-xl border bg-card p-4 space-y-4 mb-6">
