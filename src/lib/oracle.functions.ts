@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 export const evaluateMarketWithGemini = createServerFn({ method: "POST" })
   .validator((d: { marketId: string }) => d)
   .handler(async ({ data }) => {
-      const apiKey = process.env["GEMINI_API_KEY"];
+    const apiKey = process.env["GEMINI_API_KEY"];
     if (!apiKey) throw new Error("GEMINI_API_KEY not configured in environment");
 
     const { data: m, error } = await supabaseAdmin
@@ -16,24 +16,34 @@ export const evaluateMarketWithGemini = createServerFn({ method: "POST" })
     if (error || !m) throw new Error("Market not found");
     if (m.resolved || m.state === "settled") return { status: "already_settled" };
 
-    const prompt = `You are an impartial settlement oracle for Kenyan prediction market Polka.
+    const outcomesList = Array.isArray(m.outcomes) ? (m.outcomes as any[]).map((o: any) => o.label) : ["Yes", "No"];
+
+    // 3-way debate prompt in 1 call to preserve tokens
+    const prompt = `You are the Supreme Resolution Oracle for Kenyan prediction market Polka.
 Market Question: "${m.title}"
 Category: "${m.category}"
-Rules: "${m.rules || 'Official public outcome applies'}"
-Valid Outcomes: ${JSON.stringify(Array.isArray(m.outcomes) ? (m.outcomes as any[]).map((o: any) => o.label) : [])}
-Weather telemetry: ${JSON.stringify((m as any).weather || null)}
-Music telemetry: ${JSON.stringify((m as any).music || null)}
-Social telemetry: ${JSON.stringify(m.social || null)}
+Official Resolution Rules: "${m.rules || 'Official verifiable outcome applies'}"
+Valid Outcomes: ${JSON.stringify(outcomesList)}
+Telemetry attached:
+- Weather: ${JSON.stringify(m.weather || null)}
+- Social: ${JSON.stringify(m.social || null)}
+- Crypto: ${JSON.stringify(m.crypto || null)}
 
 Current Date/Time: ${new Date().toISOString()}
 
-Determine if this event has concluded and what the winning outcome is.
-Respond ONLY with a JSON object in this format:
+Conduct an internal debate:
+1. Advocate: Present the strongest verified facts for the most likely outcome.
+2. Skeptic: Challenge whether the event has definitively concluded under the rules.
+3. Arbitrator: Weigh both sides and produce the final verdict.
+
+Respond ONLY with valid JSON:
 {
   "concluded": boolean,
-  "winning_outcome": string,
+  "winning_outcome": string, // must match one of Valid Outcomes exactly
   "confidence": number, // between 0.00 and 1.00
-  "evidence": string
+  "advocate_argument": string,
+  "skeptic_argument": string,
+  "verdict_reasoning": string
 }`;
 
     const res = await fetch(
@@ -43,7 +53,7 @@ Respond ONLY with a JSON object in this format:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json" },
+          generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
         }),
       }
     );
@@ -51,21 +61,39 @@ Respond ONLY with a JSON object in this format:
     const json = await res.json();
     const parsed = JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
 
-    // Decision Logic: >= 0.60 auto-settles, < 0.60 escalates to admin
-    if (parsed.concluded && parsed.confidence >= 0.60 && parsed.winning_outcome) {
+    const auditRecord = {
+      evaluated_at: new Date().toISOString(),
+      winning_outcome: parsed.winning_outcome,
+      confidence: parsed.confidence,
+      reasoning: parsed.verdict_reasoning,
+      advocate: parsed.advocate_argument,
+      skeptic: parsed.skeptic_argument,
+    };
+
+    // Auto-settle if concluded with >= 75% confidence
+    if (parsed.concluded && parsed.confidence >= 0.75 && parsed.winning_outcome) {
       await supabaseAdmin.rpc("settle_market", {
         p_market_id: m.id,
         p_winning_outcome: parsed.winning_outcome,
       });
-      return { status: "settled", outcome: parsed.winning_outcome, confidence: parsed.confidence, evidence: parsed.evidence };
+      await supabaseAdmin
+        .from("markets")
+        .update({
+          proposed: { ...auditRecord, status: "auto_settled" },
+        })
+        .eq("id", m.id);
+
+      return { status: "settled", ...auditRecord };
     } else {
+      // Escalate to Admin Settlement Desk
       await supabaseAdmin
         .from("markets")
         .update({
           state: "proposed",
-          proposed: { status: "escalated_to_admin", confidence: parsed.confidence, reasoning: parsed.evidence },
+          proposed: { ...auditRecord, status: "escalated_to_admin" },
         })
         .eq("id", m.id);
-      return { status: "escalated_to_admin", confidence: parsed.confidence, evidence: parsed.evidence };
+
+      return { status: "escalated_to_admin", ...auditRecord };
     }
   });
