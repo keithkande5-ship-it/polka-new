@@ -968,6 +968,64 @@ function Studio() {
                 ×
               </Btn3D>
             </div>
+            <div className="rounded-xl border bg-card p-4 space-y-4 mb-6">
+  <div className="flex items-center justify-between">
+    <div>
+      <h3 className="font-bold text-foreground flex items-center gap-2">
+        <span>🤖</span> Gemini Autonomous Oracle Desk
+      </h3>
+      <p className="text-xs text-muted-foreground">
+        Evaluates concluding markets, argues counter-arguments, and auto-settles or escalates.
+      </p>
+    </div>
+    <button
+      onClick={async () => {
+        toast.info("Triggering real-time feed sync & Gemini Oracle...");
+        try {
+          const res = await fetch("/api/public/cron-sync");
+          const d = await res.json();
+          if (d.success) {
+            toast.success(`Synced ${d.results.socialSynced} feeds. Evaluated: ${d.results.evaluated} (${d.results.autoSettled} settled, ${d.results.escalated} escalated).`);
+            refreshMarkets();
+          } else {
+            toast.error(d.error);
+          }
+        } catch (e: any) {
+          toast.error(e.message);
+        }
+      }}
+      className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold shadow hover:opacity-90"
+    >
+      ⚡ Trigger All Feeds & Oracle
+    </button>
+  </div>
+
+  {/* AI Resolution History */}
+  <div className="space-y-2">
+    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Recent AI Audit Trail</div>
+    <div className="divide-y divide-border/40 max-h-56 overflow-y-auto rounded-lg border bg-background/50 p-2">
+      {markets
+        .filter((m) => m.proposed && m.proposed["evaluated_at"])
+        .map((m) => {
+          const prop = m.proposed as any;
+          return (
+            <div key={m.id} className="py-2 text-xs space-y-1">
+              <div className="flex items-center justify-between font-semibold">
+                <span className="truncate max-w-[280px]">{m.question}</span>
+                <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold ${
+                  prop.status === "auto_settled" ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"
+                }`}>
+                  {prop.status} ({(prop.confidence * 100).toFixed(0)}%)
+                </span>
+              </div>
+              <p className="text-[11px] text-muted-foreground italic">&ldquo;{prop.reasoning}&rdquo;</p>
+            </div>
+          );
+        })}
+    </div>
+  </div>
+</div>
+
           );
         })}
 
