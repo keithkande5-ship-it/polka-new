@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLiveCryptoPrice } from "@/lib/crypto";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   fmtCompact,
@@ -317,8 +318,9 @@ export function MarketCard({ m: base }: { m: Market }) {
                 currentPrice: m.eat?.currentPrice,
                 unit: "$",
               };
-              const live = lastPrice(c.sym);
-              const cur = live !== null ? live : c.currentPrice;
+            const live = useLiveCryptoPrice(c.sym, c.currentPrice);
+            const cur = live ?? c.currentPrice;
+
               const unit = c.unit || "$";
 
               return (
