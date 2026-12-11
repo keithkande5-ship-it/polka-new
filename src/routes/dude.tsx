@@ -455,9 +455,11 @@ function Studio() {
       setEmbedTitle("");
       setEmbedButtonText("");
       setEmbedIcon("");
+      setSportOn(false);
+      setSocialOn(false);
       return;
     }
-      setQ(m.question);
+    setQ(m.question);
     setCat(m.category);
     setLabels(m.outcomes.map((o) => o.label));
     setOutImgs(m.outcomes.map((o) => o.img ?? ""));
@@ -476,7 +478,30 @@ function Studio() {
         ? new Date(m.closesAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
         : "",
     );
+    // Restore Sport telemetry
+    if (m.sport) {
+      setSportOn(true);
+      setLeague(m.sport.league || "");
+      setHome(m.sport.home || "");
+      setAway(m.sport.away || "");
+      setHomeCrest(m.sport.homeCrest ?? null);
+      setAwayCrest(m.sport.awayCrest ?? null);
+      setKickoff(m.sport.kickoff || "");
+    } else {
+      setSportOn(false);
+    }
+    // Restore Social telemetry
+    if (m.social) {
+      setSocialOn(true);
+      setSocialPlatform((m.social.platform as any) || "youtube");
+      setSocialMetric((m.social.metric as any) || "subscribers");
+      setSocialTarget(String(m.social.target || ""));
+      setSocialSourceUrl(m.social.sourceUrl || "");
+    } else {
+      setSocialOn(false);
+    }
   };
+
   const create = () => {
     const chosen = (isCustom ? customCat : cat).trim();
     if (q.trim().length < 10) return toast.error("Write the full event question.");
@@ -513,7 +538,7 @@ function Studio() {
           };
         });
 
-        void supabase.from("markets").update({
+              void supabase.from("markets").update({
           title: q.trim(),
           category: chosen,
           closes_at: closes ? new Date(closes).toISOString() : null,
@@ -532,7 +557,23 @@ function Studio() {
           thumb: image
             ? { ...existing.thumb, img: image }
             : { text: existing.thumb.text, tone: existing.thumb.tone },
+          // Preserve telemetry objects
+          sport: sportOn
+            ? { league, home, away, homeCrest, awayCrest, kickoff: kickoff.trim() || undefined }
+            : (existing.sport ?? null),
+          social: socialOn && socialTarget.trim()
+            ? {
+                platform: socialPlatform,
+                metric: socialMetric,
+                target: Number(socialTarget.trim()),
+                sourceUrl: socialSourceUrl.trim() || undefined,
+                current: existing.social?.current ?? 0,
+              }
+            : (existing.social ?? null),
+          crypto: existing.crypto ?? null,
+          weather: existing.weather ?? null,
         }).eq("id", editing).then(({ error }) => {
+
           if (error) toast.error("Database error updating market: " + error.message);
           else toast.success("Market updated live in database across all devices!");
         });
