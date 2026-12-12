@@ -90,10 +90,14 @@ export function TradePanel({
         <p className="line-clamp-2 text-sm font-medium">{m.question}</p>
       </div>
 
-      <div className={cn("grid gap-2", m.outcomes.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+           <div className={cn("grid gap-2", m.outcomes.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
         {m.outcomes.map((x, i) => {
           const active = x.id === o.id;
           const v = binary ? (i === 0 ? "up" : "down") : "primary";
+          const sp = m.sport;
+          const crest = sp ? (i === 0 ? sp.homeCrest : i === m.outcomes.length - 1 ? sp.awayCrest : undefined) : undefined;
+          const thumbSrc = x.img || crest;
+
           return (
             <Btn3D
               key={x.id}
@@ -102,14 +106,28 @@ export function TradePanel({
                 setSel(x.id);
                 openSlip(m.id, x.id);
               }}
-              className="h-11 flex-col gap-0 px-2 text-xs"
+              className="h-12 justify-between px-2.5 text-xs"
             >
-              <span className="truncate">{x.label}</span>
-              <span className="num text-sm font-bold">{fmtOutcome(x.prob, oddsMode)}</span>
+              <div className="flex min-w-0 flex-col items-start gap-0.5 text-left">
+                <span className="truncate max-w-[95px] font-medium leading-tight">{x.label}</span>
+                <span className="num text-sm font-bold">{fmtOutcome(x.prob, oddsMode)}</span>
+              </div>
+              {thumbSrc ? (
+                <img
+                  src={thumbSrc}
+                  alt={x.label}
+                  className="size-7 shrink-0 rounded-md border border-border/40 object-cover bg-background/60 shadow-xs"
+                />
+              ) : (
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border/40 bg-muted/60 text-[10px] font-bold text-muted-foreground">
+                  {x.label.slice(0, 2).toUpperCase()}
+                </span>
+              )}
             </Btn3D>
           );
         })}
       </div>
+
 
       {zeroLeft > 0 && (
         <div className="num flex items-center justify-between rounded-lg border border-up/40 bg-up/10 px-3 py-2 text-xs font-semibold text-up">
