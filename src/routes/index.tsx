@@ -68,26 +68,6 @@ function Home() {
   const showFlashCard =
     status === "active" &&
     (cat === "All" || cat === "Crypto") &&
-    matchesFeaturedSearch(["btc", "bitcoin", "crypto", "up", "down", "60s", "flash"]);
-  const showMusicCard =
-    status === "active" &&
-    (cat === "All" || cat === "Music") &&
-    matchesFeaturedSearch([
-      "music",
-      "youtube",
-      "charts",
-      "top 100",
-      "siku zote",
-      "wakadinali",
-      "satisfy",
-      "njerae",
-      "nyashinski",
-      "wahala",
-      "bien",
-      "rayvanny",
-      "kwame",
-      "khaligraph jones",
-    ]);
 
   const filteredMarkets = useMemo(() => {
     return markets.filter((m) => {
