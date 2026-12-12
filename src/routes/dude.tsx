@@ -520,27 +520,29 @@ function Studio() {
     if (!Number.isFinite(Date.parse(closes))) return toast.error("Choose a valid close date.");
     if (image && !/^(https?:\/\/|data:image\/)/.test(image))
       return toast.error("Choose an image file or an HTTP image URL.");
-       if (editing) {
-        const updatedOutcomes = labels.map((l, i) => {
-          const img = outImgs[i]?.trim();
-          const p = probs[i] ?? Math.round((1 / labels.length) * 1000) / 1000;
-          return {
-            id: existing.outcomes[i]?.id ?? `o${i}`,
-            label: l.trim() || `Outcome ${i + 1}`,
-            prob: p,
-            ...(img ? { img } : {}),
-          };
-        });
-
+         if (editing) {
       const existing = markets.find((m) => m.id === editing);
       if (!existing) return toast.error("Market no longer exists.");
       addCategory(chosen);
+
+      const updatedOutcomes = labels.map((l, i) => {
+        const img = outImgs[i]?.trim();
+        const p = probs[i] ?? Math.round((1 / labels.length) * 1000) / 1000;
+        return {
+          id: existing.outcomes[i]?.id ?? `o${i}`,
+          label: l.trim() || `Outcome ${i + 1}`,
+          prob: p,
+          ...(img ? { img } : {}),
+        };
+      });
+
       editMarket(editing, {
         question: q.trim(),
         category: chosen,
         closesAt: Date.parse(closes),
         endsLabel: new Date(closes).toLocaleDateString("en-KE"),
         featured,
+        outcomes: updatedOutcomes,
         embedUrl: embedOn && embedUrl.trim() ? embedUrl.trim() : undefined,
         embedTitle: embedOn && embedTitle.trim() ? embedTitle.trim() : undefined,
         embedButtonText: embedOn && embedButtonText.trim() ? embedButtonText.trim() : undefined,
@@ -549,15 +551,7 @@ function Studio() {
         ...(source.trim() ? { oracle: source.trim() } : {}),
         thumb: { ...existing.thumb, img: image ?? undefined },
       });
-                const updatedOutcomes = labels.map((l, i) => {
-          const img = outImgs[i]?.trim();
-          return {
-            id: existing.outcomes[i]?.id ?? `o${i}`,
-            label: l.trim() || `Outcome ${i + 1}`,
-            prob: existing.outcomes[i]?.prob ?? Math.round((1 / labels.length) * 1000) / 1000,
-            ...(img ? { img } : {}),
-          };
-        });
+
 
               void supabase.from("markets").update({
           title: q.trim(),
@@ -659,7 +653,7 @@ function Studio() {
         day: "numeric",
         year: "numeric",
       }),
-      outcomes: labels.map((l, i) => {
+          outcomes: labels.map((l, i) => {
         const img = outImgs[i]?.trim();
         const p = probs[i] ?? Math.round((1 / n) * 1000) / 1000;
         return {
@@ -670,15 +664,6 @@ function Studio() {
         };
       }),
 
-      outcomes: labels.map((l, i) => {
-        const img = outImgs[i]?.trim();
-        return {
-          id: `o${i}`,
-          label: l.trim() || `Outcome ${i + 1}`,
-          prob: Math.round((1 / n) * 1000) / 1000,
-          ...(img ? { img } : {}),
-        };
-      }),
       rules: rules.trim(),
       oracle: source.trim(),
            embed_url: embedOn && embedUrl.trim() ? embedUrl.trim() : null,
