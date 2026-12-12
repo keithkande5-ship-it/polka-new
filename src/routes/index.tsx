@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { FlashWidget } from "@/components/polka/FlashWidget";
-import { MusicParlayTable } from "@/components/polka/MusicParlayTable";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Flame, TrendingUp, Clock, HelpCircle, ShieldAlert, ChevronRight } from "lucide-react";
 import { markets, useCategories, useMarketsVersion, type Market } from "@/lib/markets";
@@ -293,7 +292,7 @@ function Home() {
               <ComboDerbyCard />
             )}
             {showFlashCard && <FlashWidget />}
-            {showMusicCard && <MusicParlayTable />}
+          
             {filteredMarkets.map((m) => (
               <MarketCard key={m.id} m={m} />
             ))}
