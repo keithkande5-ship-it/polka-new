@@ -289,11 +289,11 @@ function Home() {
           </div>
                ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-4 lg:gap-4">
-            {showFlashCard && <FlashWidget />}
-            {showMusicCard && <MusicParlayTable />}
             {status === "active" && !searchQuery && (
               <ComboDerbyCard />
             )}
+            {showFlashCard && <FlashWidget />}
+            {showMusicCard && <MusicParlayTable />}
             {filteredMarkets.map((m) => (
               <MarketCard key={m.id} m={m} />
             ))}
