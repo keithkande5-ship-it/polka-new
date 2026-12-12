@@ -117,7 +117,7 @@ export function MusicParlayTable() {
 
             <div className="flex items-center gap-2 shrink-0">
               <Btn3D
-                variant={selectedTrack === t.id ? "up" : "outline"}
+                variant={selectedTrack === t.id ? "up" : "surface"}
                 onClick={() => setSelectedTrack(t.id === selectedTrack ? null : t.id)}
                 className="h-8 px-3 text-xs font-bold"
               >

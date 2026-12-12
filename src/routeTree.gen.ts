@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CashierRouteImport } from './routes/cashier'
-import { Route as DerbyRouteImport } from './routes/derby'
 import { Route as DudeRouteImport } from './routes/dude'
 import { Route as FlashRouteImport } from './routes/flash'
 import { Route as KeRouteImport } from './routes/ke'
@@ -28,6 +27,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as MarketIdRouteImport } from './routes/market.$id'
 import { Route as RHandleRouteImport } from './routes/r.$handle'
+import { Route as ApiPublicCronSyncRouteImport } from './routes/api/public/cron-sync'
 import { Route as ApiPublicOgRouteImport } from './routes/api/public/og'
 import { Route as ApiPublicPalplussWebhookRouteImport } from './routes/api/public/palpluss-webhook'
 
@@ -44,11 +44,6 @@ const AdminRoute = AdminRouteImport.update({
 const CashierRoute = CashierRouteImport.update({
   id: '/cashier',
   path: '/cashier',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DerbyRoute = DerbyRouteImport.update({
-  id: '/derby',
-  path: '/derby',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DudeRoute = DudeRouteImport.update({
@@ -126,6 +121,11 @@ const RHandleRoute = RHandleRouteImport.update({
   path: '/r/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCronSyncRoute = ApiPublicCronSyncRouteImport.update({
+  id: '/api/public/cron-sync',
+  path: '/api/public/cron-sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOgRoute = ApiPublicOgRouteImport.update({
   id: '/api/public/og',
   path: '/api/public/og',
@@ -142,7 +142,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cashier': typeof CashierRoute
-  '/derby': typeof DerbyRoute
   '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
   '/ke': typeof KeRoute
@@ -158,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
+  '/api/public/cron-sync': typeof ApiPublicCronSyncRoute
   '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
 }
@@ -165,7 +165,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cashier': typeof CashierRoute
-  '/derby': typeof DerbyRoute
   '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
   '/ke': typeof KeRoute
@@ -181,6 +180,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
+  '/api/public/cron-sync': typeof ApiPublicCronSyncRoute
   '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
 }
@@ -189,7 +189,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cashier': typeof CashierRoute
-  '/derby': typeof DerbyRoute
   '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
   '/ke': typeof KeRoute
@@ -205,6 +204,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
+  '/api/public/cron-sync': typeof ApiPublicCronSyncRoute
   '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
 }
@@ -214,7 +214,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/cashier'
-    | '/derby'
     | '/dude'
     | '/flash'
     | '/ke'
@@ -230,6 +229,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/market/$id'
     | '/r/$handle'
+    | '/api/public/cron-sync'
     | '/api/public/og'
     | '/api/public/palpluss-webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -237,7 +237,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/cashier'
-    | '/derby'
     | '/dude'
     | '/flash'
     | '/ke'
@@ -253,6 +252,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/market/$id'
     | '/r/$handle'
+    | '/api/public/cron-sync'
     | '/api/public/og'
     | '/api/public/palpluss-webhook'
   id:
@@ -260,7 +260,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/cashier'
-    | '/derby'
     | '/dude'
     | '/flash'
     | '/ke'
@@ -276,6 +275,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/market/$id'
     | '/r/$handle'
+    | '/api/public/cron-sync'
     | '/api/public/og'
     | '/api/public/palpluss-webhook'
   fileRoutesById: FileRoutesById
@@ -284,7 +284,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   CashierRoute: typeof CashierRoute
-  DerbyRoute: typeof DerbyRoute
   DudeRoute: typeof DudeRoute
   FlashRoute: typeof FlashRoute
   KeRoute: typeof KeRoute
@@ -300,6 +299,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   MarketIdRoute: typeof MarketIdRoute
   RHandleRoute: typeof RHandleRoute
+  ApiPublicCronSyncRoute: typeof ApiPublicCronSyncRoute
   ApiPublicOgRoute: typeof ApiPublicOgRoute
   ApiPublicPalplussWebhookRoute: typeof ApiPublicPalplussWebhookRoute
 }
@@ -325,13 +325,6 @@ declare module '@tanstack/react-router' {
       path: '/cashier'
       fullPath: '/cashier'
       preLoaderRoute: typeof CashierRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/derby': {
-      id: '/derby'
-      path: '/derby'
-      fullPath: '/derby'
-      preLoaderRoute: typeof DerbyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dude': {
@@ -439,6 +432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron-sync': {
+      id: '/api/public/cron-sync'
+      path: '/api/public/cron-sync'
+      fullPath: '/api/public/cron-sync'
+      preLoaderRoute: typeof ApiPublicCronSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/og': {
       id: '/api/public/og'
       path: '/api/public/og'
@@ -460,7 +460,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   CashierRoute: CashierRoute,
-  DerbyRoute: DerbyRoute,
   DudeRoute: DudeRoute,
   FlashRoute: FlashRoute,
   KeRoute: KeRoute,
@@ -476,6 +475,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   MarketIdRoute: MarketIdRoute,
   RHandleRoute: RHandleRoute,
+  ApiPublicCronSyncRoute: ApiPublicCronSyncRoute,
   ApiPublicOgRoute: ApiPublicOgRoute,
   ApiPublicPalplussWebhookRoute: ApiPublicPalplussWebhookRoute,
 }
