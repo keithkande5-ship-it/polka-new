@@ -63,14 +63,16 @@ function CardCountdown({ closesAt, label }: { closesAt: number; label?: string }
     );
   }
 
-  // Under 1 hour: calm minutes:seconds
+    // Under 1 hour: calm minutes:seconds
   return (
     <span className="font-semibold text-no tabular">
       {totalMin}m {String(totalSec % 60).padStart(2, "0")}s
     </span>
   );
+}
 
 export function MarketCard({ m: base }: { m: Market }) {
+
   const m = useMarket(base.id) ?? base;
   const navigate = useNavigate();
   const { oddsMode, openSlip, user, addPosition, balance, openCashier } = useStore();
