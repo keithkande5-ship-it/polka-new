@@ -1,4 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
+import { FlashWidget } from "@/components/polka/FlashWidget";
+import { MusicParlayTable } from "@/components/polka/MusicParlayTable";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Flame, TrendingUp, Clock, HelpCircle, ShieldAlert } from "lucide-react";
 import { markets, useCategories, useMarketsVersion, type Market } from "@/lib/markets";
@@ -116,11 +118,15 @@ function Home() {
 
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* 1. Category Navigation Ribbon (ABOVE Search) */}
-      <div className="sticky top-14 z-20 border-b border-border bg-background/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 py-2.5">
-          <div className="no-scrollbar flex gap-2 overflow-x-auto">
+    <div className="min-h-screen bg-background pb-12">
+      {/* 1. Polymarket-style Borderless Category Ribbon with Side Vignettes */}
+      <div className="sticky top-14 z-20 bg-background/95 backdrop-blur-md">
+        <div className="relative max-w-7xl mx-auto px-2 sm:px-4 py-2">
+          {/* Left Vignette Fade */}
+          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10 bg-gradient-to-r from-background via-background/80 to-transparent" />
+
+          {/* Horizontal Scrolling Ribbon */}
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-0.5 scroll-smooth">
             {allCategories.map((c) => (
               <button
                 key={c}
@@ -128,40 +134,87 @@ function Home() {
                 className={cn(
                   "shrink-0 rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
                   cat === c
-                    ? "bg-primary text-primary-foreground font-bold shadow-sm"
-                    : "border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                    ? "bg-foreground text-background font-bold shadow-xs scale-[1.02]"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                 )}
               >
                 {c}
               </button>
             ))}
           </div>
+
+          {/* Right Vignette Fade */}
+          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 bg-gradient-to-l from-background via-background/80 to-transparent" />
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-5 space-y-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 space-y-4">
+        {/* Derby Slideshow Banner */}
         <PromoBanner />
-        {/* 2. Search & Discovery Bar (BELOW Categories) */}
-        <div className="space-y-2">
-          <div className="relative flex items-center rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-sm focus-within:border-primary">
-            <Search className="h-4 w-4 text-muted-foreground mr-2.5 shrink-0" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search markets, politics, sports, crypto…"
-              className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
-            />
-            {searchQuery && (
+
+        {/* 2. Borderless Minimalist Search Bar */}
+        <div className="relative flex items-center rounded-xl bg-muted/40 hover:bg-muted/60 px-3.5 py-2 transition-colors focus-within:bg-card focus-within:ring-1 focus-within:ring-primary/40 shadow-xs">
+          <Search className="h-4 w-4 text-muted-foreground mr-2.5 shrink-0" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search markets, politics, sports, crypto…"
+            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery("")}
+              className="text-xs text-muted-foreground hover:text-foreground px-1 font-semibold"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        {/* 3. 60s Flash Market Card (Top Feed Position) */}
+        <div className="overflow-hidden rounded-2xl border border-border/40 bg-card/60 p-4 shadow-xs backdrop-blur-sm">
+          <FlashWidget />
+        </div>
+
+        {/* 4. Music Parlay Table (Trending Kenya Track Battles) */}
+        <MusicParlayTable />
+
+        {/* 5. Markets Controller (Status & Sort) */}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between border-b border-border/30 pb-2.5 pt-1">
+          <div className="flex gap-1 bg-muted/50 p-1 rounded-xl text-xs font-semibold self-start">
+            {(["active", "closed", "disputed", "resolved"] as StatusTab[]).map((tab) => (
               <button
-                onClick={() => setSearchQuery("")}
-                className="text-xs text-muted-foreground hover:text-foreground px-1"
+                key={tab}
+                onClick={() => setStatus(tab)}
+                className={cn(
+                  "capitalize rounded-lg px-3 py-1 transition-all",
+                  status === tab
+                    ? "bg-card text-foreground shadow-xs font-bold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
               >
-                Clear
+                {tab}
               </button>
-            )}
+            ))}
           </div>
 
-        
+          <div className="flex items-center gap-1.5 text-xs self-end sm:self-center">
+            <span className="text-muted-foreground">Sort:</span>
+            {(["closing", "trending", "new"] as SortOption[]).map((s) => (
+              <button
+                key={s}
+                onClick={() => setSort(s)}
+                className={cn(
+                  "capitalize rounded-md px-2 py-0.5 transition-colors",
+                  sort === s
+                    ? "bg-primary/10 text-primary font-bold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* 3. Markets Controller (Status Tabs + Sort Controls) */}
