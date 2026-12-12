@@ -58,10 +58,7 @@ function Home() {
     setCat(category ?? "All");
   }, [category]);
 
-    const allCategories = useMemo(
-    () => ["All", "🔴 Live", ...cats.filter((c) => c !== "All" && c !== "Music"), "Music"],
-    [cats],
-  );
+  const allCategories = useMemo(() => ["All", "🔴 Live", ...cats.filter((c) => c !== "All")], [cats]);
   const search = searchQuery.trim().toLowerCase().replace(/^#/, "");
   const matchesFeaturedSearch = (terms: string[]) =>
     !search || terms.some((term) => term.includes(search) || search.includes(term));
