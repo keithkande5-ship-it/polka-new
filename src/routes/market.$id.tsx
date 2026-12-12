@@ -1009,16 +1009,18 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         </section>
         {m.eat && <EatRounds sym={m.eat.sym} />}
 
-        <section className="overflow-hidden rounded-xl border bg-card">
-          {m.outcomes.map((x, i) => (
-            <div
-              key={x.id}
-              className={cn(
-                "flex items-center gap-3 border-b px-4 py-3 last:border-0",
-                settled && x.label === winner ? cn("settled-winner", `outcome-${outcomeTone(m, i, true)}`) : x.id === selected && "bg-primary/5",
-              )}
-            >
-              <span className="flex min-w-0 flex-1 items-center gap-2 font-medium">{settled && x.label === winner && <Gavel className="h-4 w-4 shrink-0" />}<span className="truncate">{x.label}</span></span>
+                    <span className="flex min-w-0 flex-1 items-center gap-2.5 font-medium">
+                {settled && x.label === winner && <Gavel className="h-4 w-4 shrink-0" />}
+                {x.img ? (
+                  <img
+                    src={x.img}
+                    alt={x.label}
+                    className="size-8 shrink-0 rounded-lg border border-border/40 object-cover bg-muted shadow-xs"
+                  />
+                ) : null}
+                <span className="truncate">{x.label}</span>
+              </span>
+
               <span className="num w-14 text-right text-lg font-bold">
                 {settled ? (x.label === winner ? 100 : 0) : Math.round(x.prob * 100)}%
               </span>
