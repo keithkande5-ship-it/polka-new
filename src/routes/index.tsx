@@ -65,7 +65,7 @@ function Home() {
   const showFlashCard =
     status === "active" &&
     (cat === "All" || cat === "Crypto") &&
-
+    matchesFeaturedSearch(["btc", "bitcoin", "crypto", "up", "down", "60s", "flash"]);
   const filteredMarkets = useMemo(() => {
     return markets.filter((m) => {
       // 1. Category Filter
