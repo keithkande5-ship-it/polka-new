@@ -109,7 +109,7 @@ export function Header() {
   );
   const openPnl = openValue - openPositions.reduce((a, p) => a + p.stake, 0);
   return (
-    <header className="sticky top-0 z-40 h-14 border-b bg-background/90 backdrop-blur">
+       <header className="sticky top-0 z-40 h-14 border-b border-border/60 bg-gradient-to-b from-background via-background/95 to-background/90 backdrop-blur-xl shadow-sm shadow-black/5 dark:shadow-black/20">
       <div className="mx-auto grid h-14 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 md:flex md:gap-3 md:px-6">
         <Link to="/" className="min-w-0 shrink-0" aria-label="Polka home">
           <Logo size={26} className="max-w-[85px] md:max-w-[105px]" />
