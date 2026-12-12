@@ -1,4 +1,5 @@
 import whatsappAsset from "@/assets/whatsapp.jpeg.asset.json";
+import { lastPrice, useLiveCryptoPrice } from "@/lib/crypto";
 import xAsset from "@/assets/x.png.asset.json";
 import telegramAsset from "@/assets/telegram.png.asset.json";
 import tiktokAsset from "@/assets/tiktok.jpeg.asset.json";
@@ -629,115 +630,115 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
            )}
             {m.eat && <EatTargetBar m={m} />}
 
-      {/* Crypto Price & Target Progress Bar */}
-        {m.crypto && (() => {
-        const live = lastPrice(m.crypto.sym);
+        {/* Borderless Cardless Crypto Benchmark Tracker */}
+      {m.crypto && (() => {
+        const live = useLiveCryptoPrice(m.crypto.sym, m.crypto.currentPrice);
         const cur = live !== null ? live : Number(m.crypto.currentPrice ?? 0);
         const tgt = Number(m.crypto.target || 1);
         const unit = m.crypto.unit || "$";
-
         const pct = Math.min(100, Math.round((cur / tgt) * 100));
         const isReached = cur >= tgt;
 
         return (
-          <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
+          <div className="my-4 space-y-2 py-1">
             <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span className="flex size-5 items-center justify-center rounded-md bg-amber-500/15 text-amber-500 font-bold text-xs">
-                  ₿
-                </span>
-                <span className="font-bold uppercase tracking-wider text-primary">
-                  {m.crypto.sym} · PRICE TARGET
-                </span>
-              </div>
-              <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 tabular flex items-center gap-1">
-                <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
-                Live Index Benchmark
+              <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="size-2 rounded-full bg-amber-500 animate-pulse" />
+                {m.crypto.sym} Benchmark Index
+              </span>
+              <span className="font-semibold text-xs tabular">
+                {isReached ? (
+                  <span className="text-emerald-500">✓ Target Reached</span>
+                ) : (
+                  <span className="text-muted-foreground">{pct}% to threshold</span>
+                )}
               </span>
             </div>
 
-            <div className="mt-2 flex items-baseline justify-between tabular">
-              <div>
-                <span className="text-2xl font-black text-foreground">
-                  {cur ? `${unit}${cur.toLocaleString()}` : "--"}
+            <div className="flex items-baseline justify-between tabular">
+              <div className="flex items-baseline gap-2">
+                <span className="num text-3xl font-black tracking-tight text-foreground">
+                  <Odometer value={cur} format={(v) => `${unit}${Math.round(v).toLocaleString()}`} />
                 </span>
-                <span className="ml-1.5 text-xs text-muted-foreground">current price</span>
+                <span className="text-xs text-muted-foreground">current</span>
               </div>
               <div className="text-right">
-                <span className="mr-1.5 text-xs text-muted-foreground">target price</span>
-                <span className="text-base font-bold text-foreground">
+                <span className="text-xs text-muted-foreground mr-1.5">target</span>
+                <span className="num text-lg font-bold text-foreground">
                   {unit}{tgt.toLocaleString()}
                 </span>
               </div>
             </div>
 
-            {/* Threshold fill gauge */}
-            <div className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-secondary">
+            {/* 3px minimalist progress track */}
+            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
               <div
-                className={`h-full rounded-full transition-all duration-700 ${isReached ? "bg-emerald-500" : "bg-amber-500"}`}
+                className={`h-full rounded-full transition-all duration-700 ${isReached ? "bg-emerald-500" : "bg-primary"}`}
                 style={{ width: `${pct}%` }}
               />
-              <div className="absolute inset-y-0 right-0 w-0.5 bg-foreground/60" />
-            </div>
-
-            <div className="mt-2 flex items-center justify-between text-xs">
-              <span className="font-medium text-muted-foreground">
-                {isReached
-                  ? `✓ Target hit! ${m.crypto.sym} traded at or above ${unit}${tgt.toLocaleString()}`
-                  : `${unit}${(tgt - cur).toLocaleString()} remaining to target`}
-              </span>
-              <span className={`font-semibold ${isReached ? "text-emerald-500" : "text-amber-500"}`}>
-                {isReached ? "Target Reached" : `${pct}% of target`}
-              </span>
             </div>
           </div>
         );
       })()}
 
-
-          {/* Social Media Tracker & Live Odds Engine */}
+      {/* Borderless Cardless Social Metric Tracker */}
       {m.social && (() => {
-        const pct = Math.min(100, Math.round(((m.social.current ?? 0) / (m.social.target || 1)) * 100));
-        const isReached = (m.social.current ?? 0) >= m.social.target;
+        const cur = Number(m.social.current ?? 0);
+        const tgt = Number(m.social.target || 1);
+        const pct = Math.min(100, Math.round((cur / tgt) * 100));
+        const isReached = cur >= tgt;
 
         return (
-          <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
+          <div className="my-4 space-y-2 py-1">
             <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                {m.embedIcon && <img src={m.embedIcon} alt="" className="size-5 shrink-0 object-contain" />}
-                <span className="font-bold uppercase tracking-wider text-primary">
-                  {m.social.platform} · {m.social.metric}
-                </span>
+              <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>{m.social.platform} · {m.social.metric}</span>
                 {m.social.sourceUrl && (
                   <a
                     href={m.social.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+                    className="inline-flex items-center gap-0.5 text-[11px] text-primary hover:underline ml-1"
                   >
-                    View Source <ExternalLink className="size-3" />
+                    View Source <ExternalLink className="size-2.5" />
                   </a>
                 )}
               </div>
-              <span className="text-[11px] text-muted-foreground tabular">
-                {m.social.lastFetchedAt ? `Updated ${new Date(m.social.lastFetchedAt).toLocaleTimeString()}` : "Awaiting first sync"}
+              <span className="font-semibold text-xs tabular">
+                {isReached ? (
+                  <span className="text-emerald-500">✓ Target Hit</span>
+                ) : (
+                  <span className="text-muted-foreground">{pct}% of goal</span>
+                )}
               </span>
             </div>
 
-            <div className="mt-2 flex items-baseline justify-between tabular">
-              <div>
-                <span className="text-2xl font-black text-foreground">
-                  {Number(m.social.current ?? 0).toLocaleString()}
+            <div className="flex items-baseline justify-between tabular">
+              <div className="flex items-baseline gap-2">
+                <span className="num text-3xl font-black tracking-tight text-foreground">
+                  <Odometer value={cur} format={(v) => fmtCompact(Math.round(v))} />
                 </span>
-                <span className="ml-1.5 text-xs text-muted-foreground">current {m.social.metric}</span>
+                <span className="text-xs text-muted-foreground">current {m.social.metric}</span>
               </div>
               <div className="text-right">
-                <span className="mr-1.5 text-xs text-muted-foreground">target</span>
-                <span className="text-base font-bold text-foreground">
-                  {Number(m.social.target).toLocaleString()}
+                <span className="text-xs text-muted-foreground mr-1.5">target</span>
+                <span className="num text-lg font-bold text-foreground">
+                  {fmtCompact(tgt)}
                 </span>
               </div>
             </div>
+
+            {/* 3px minimalist progress track */}
+            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
+              <div
+                className={`h-full rounded-full transition-all duration-700 ${isReached ? "bg-emerald-500" : "bg-primary"}`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+        );
+      })()}
 
             {/* 5-segment progress bar */}
             <div className="mt-2.5 grid grid-cols-5 gap-1.5">
