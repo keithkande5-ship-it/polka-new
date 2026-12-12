@@ -58,7 +58,36 @@ function Home() {
     setCat(category ?? "All");
   }, [category]);
 
-  const allCategories = useMemo(() => ["All", "🔴 Live", ...cats.filter((c) => c !== "All")], [cats]);
+    const allCategories = useMemo(
+    () => ["All", "🔴 Live", ...cats.filter((c) => c !== "All" && c !== "Music"), "Music"],
+    [cats],
+  );
+  const search = searchQuery.trim().toLowerCase().replace(/^#/, "");
+  const matchesFeaturedSearch = (terms: string[]) =>
+    !search || terms.some((term) => term.includes(search) || search.includes(term));
+  const showFlashCard =
+    status === "active" &&
+    (cat === "All" || cat === "Crypto") &&
+    matchesFeaturedSearch(["btc", "bitcoin", "crypto", "up", "down", "60s", "flash"]);
+  const showMusicCard =
+    status === "active" &&
+    (cat === "All" || cat === "Music") &&
+    matchesFeaturedSearch([
+      "music",
+      "youtube",
+      "charts",
+      "top 100",
+      "siku zote",
+      "wakadinali",
+      "satisfy",
+      "njerae",
+      "nyashinski",
+      "wahala",
+      "bien",
+      "rayvanny",
+      "kwame",
+      "khaligraph jones",
+    ]);
 
   const filteredMarkets = useMemo(() => {
     return markets.filter((m) => {
@@ -171,13 +200,7 @@ function Home() {
           )}
         </div>
 
-        {/* 3. 60s Flash Market Card (Top Feed Position) */}
-        <div className="overflow-hidden rounded-2xl border border-border/40 bg-card/60 p-4 shadow-xs backdrop-blur-sm">
-          <FlashWidget />
-        </div>
-
-        {/* 4. Music Parlay Table (Trending Kenya Track Battles) */}
-        <MusicParlayTable />
+      
 
         {/* 5. Markets Controller (Status & Sort) */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between border-b border-border/30 pb-2.5 pt-1">
@@ -259,7 +282,7 @@ function Home() {
         </div>
 
               {/* 4. Responsive Market Cards Grid */}
-        {initialLoading && markets.length === 0 ? (
+          {initialLoading && markets.length === 0 && !showFlashCard && !showMusicCard ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-4 lg:gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <div
@@ -283,7 +306,7 @@ function Home() {
               </div>
             ))}
           </div>
-        ) : filteredMarkets.length === 0 ? (
+             ) : filteredMarkets.length === 0 && !showFlashCard && !showMusicCard ? (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center space-y-2">
             <ShieldAlert className="h-8 w-8 text-muted-foreground mx-auto" />
             <p className="text-sm font-semibold text-foreground">No {status} markets found</p>
@@ -293,6 +316,8 @@ function Home() {
           </div>
                ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-4 lg:gap-4">
+            {showFlashCard && <FlashWidget />}
+            {showMusicCard && <MusicParlayTable />}
             {status === "active" && !searchQuery && (
               <ComboDerbyCard />
             )}
