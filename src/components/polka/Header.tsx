@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bell, Home, Search, Zap, LineChart, Trophy, Smartphone, Plus } from "lucide-react";
+import { Bell, Home, Search, Zap, LineChart, Trophy, Smartphone, Plus, Gift } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useStore } from "@/lib/store";
 import { fmtKES, getMarket, useMarketsVersion } from "@/lib/markets";
@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { Avatar } from "./AccountUI";
 import { Odometer } from "./Odometer";
 import { Btn3D, Logo } from "./ui";
-import { Home, Search, LineChart, Gift } from "lucide-react";
 function OddsToggle() {
   const { oddsMode, setOddsMode } = useStore();
   return (
