@@ -84,8 +84,9 @@ export function ComboDerbyCard({
   if (!active) return null;
 
 
-  const handleClick = () => {
-    navigate({ to: "/derby" });
+    const handleClick = () => {
+    // Keeps banner static on page; reloads view on tap
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
