@@ -1,8 +1,8 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { FlashWidget } from "@/components/polka/FlashWidget";
 import { MusicParlayTable } from "@/components/polka/MusicParlayTable";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search, Flame, TrendingUp, Clock, HelpCircle, ShieldAlert } from "lucide-react";
+import { Search, Flame, TrendingUp, Clock, HelpCircle, ShieldAlert, ChevronRight } from "lucide-react";
 import { markets, useCategories, useMarketsVersion, type Market } from "@/lib/markets";
 import { MarketCard } from "@/components/polka/MarketCard";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,7 @@ type SortOption = "trending" | "new" | "closing";
 
 function Home() {
   const cats = useCategories();
+  const categoryRibbonRef = useRef<HTMLDivElement>(null);
   const { category } = Route.useSearch();
    const [cat, setCat] = useState<string>(category ?? "All");
   const [status, setStatus] = useState<StatusTab>("active");
@@ -155,7 +156,7 @@ function Home() {
           <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10 bg-gradient-to-r from-background via-background/80 to-transparent" />
 
           {/* Horizontal Scrolling Ribbon */}
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-0.5 scroll-smooth">
+             <div ref={categoryRibbonRef} className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-0.5 scroll-smooth">
             {allCategories.map((c) => (
               <button
                 key={c}
@@ -171,7 +172,15 @@ function Home() {
               </button>
             ))}
           </div>
-
+          <button
+            type="button"
+            aria-label="Show more categories"
+            title="Show more categories"
+            onClick={() => categoryRibbonRef.current?.scrollBy({ left: 220, behavior: "smooth" })}
+            className="absolute right-1 top-1/2 z-20 grid size-6 -translate-y-1/2 place-items-center rounded-full border border-border bg-background/90 text-muted-foreground shadow-sm hover:text-foreground"
+          >
+            <ChevronRight className="size-3.5" />
+          </button>
           {/* Right Vignette Fade */}
           <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 bg-gradient-to-l from-background via-background/80 to-transparent" />
         </div>
