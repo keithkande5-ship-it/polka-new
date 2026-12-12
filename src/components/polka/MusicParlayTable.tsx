@@ -60,70 +60,53 @@ export function MusicParlayTable() {
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/40 bg-card/60 p-4 shadow-xs backdrop-blur-sm space-y-3">
-      <div className="flex items-center justify-between border-b border-border/30 pb-2.5">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-500/10 text-red-500">
-            <Music2 className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold flex items-center gap-1.5">
-              Top 100 Kenya Charts Parlay <Flame className="h-3.5 w-3.5 text-amber-500" />
-            </h3>
-            <p className="text-[11px] text-muted-foreground">
-              Who will finish #1 on YouTube Kenya Music Charts this Sunday?
-            </p>
-          </div>
+    <div className="group relative flex min-h-[155px] flex-col justify-between rounded-2xl border border-border bg-card p-3.5 transition-all hover:border-primary/50">
+      <div className="flex items-start gap-2.5">
+        <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-red-500/10 text-red-500">
+          <Music2 className="h-5 w-5" />
         </div>
-        <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-          <Trophy className="h-3 w-3" /> Live Feed
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
+            Top 100 Kenya Charts Parlay
+          </h3>
+          <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+            <Flame className="h-3 w-3 shrink-0 text-amber-500" />
+            YouTube Kenya · #1 this Sunday
+          </p>
+        </div>
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+          <Trophy className="h-3 w-3" /> Live
         </span>
       </div>
 
-      <div className="divide-y divide-border/20">
+      <div className="mt-2 grid grid-cols-2 gap-1.5">
         {TRENDING_KENYA_TRACKS.map((t) => (
-          <div
-            key={t.id}
-            className="flex items-center justify-between py-2.5 hover:bg-muted/20 px-1.5 rounded-lg transition-colors"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="num flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-bold text-muted-foreground">
+          <div key={t.id} className="relative min-w-0">
+            <Btn3D
+              variant={selectedTrack === t.id ? "up" : "surface"}
+              onClick={() => setSelectedTrack(t.id === selectedTrack ? null : t.id)}
+              className="h-10 w-full justify-start gap-1.5 px-2 pr-7 text-left"
+            >
+              <span className="num grid size-5 shrink-0 place-items-center rounded bg-background/70 text-[10px]">
                 {t.rank}
               </span>
-              <img
-                src={t.thumbnail}
-                alt={t.title}
-                className="h-9 w-9 shrink-0 rounded-lg object-cover"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold leading-tight text-foreground">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[11px] font-semibold leading-tight">
                   {t.title}
-                </p>
-                <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                  <span className="truncate">{t.artist}</span>
-                  <span>·</span>
-                  <span className="num font-medium text-primary/80">{t.viewsWeekly}</span>
-                  <a
-                    href={t.youtubeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-foreground"
-                  >
-                    <ExternalLink className="h-2.5 w-2.5" />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <Btn3D
-                variant={selectedTrack === t.id ? "up" : "surface"}
-                onClick={() => setSelectedTrack(t.id === selectedTrack ? null : t.id)}
-                className="h-8 px-3 text-xs font-bold"
-              >
-                Bet {t.multiplier.toFixed(2)}x
-              </Btn3D>
-            </div>
+                </span>
+                <span className="block truncate text-[9px] opacity-70">{t.artist}</span>
+              </span>
+              <span className="num shrink-0 text-[10px]">{t.multiplier.toFixed(2)}x</span>
+            </Btn3D>
+            <a
+              href={t.youtubeUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open ${t.artist} on YouTube`}
+              className="absolute right-1 top-1.5 rounded p-0.5 text-muted-foreground hover:text-foreground"
+            >
+              <ExternalLink className="size-3" />
+            </a>
           </div>
         ))}
       </div>
