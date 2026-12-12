@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Avatar } from "./AccountUI";
 import { Odometer } from "./Odometer";
 import { Btn3D, Logo } from "./ui";
-
+import { Home, Search, LineChart, Gift } from "lucide-react";
 function OddsToggle() {
   const { oddsMode, setOddsMode } = useStore();
   return (
@@ -92,7 +92,7 @@ function Bellbox() {
 const nav = [
   { to: "/", label: "Markets", icon: Home },
   { to: "/search", label: "Search", icon: Search },
-  { to: "/flash", label: "60s Flash", icon: Zap },
+  { to: "/rewards", label: "Rewards", icon: Gift },
   { to: "/portfolio", label: "Portfolio", icon: LineChart },
 ] as const;
 
@@ -121,20 +121,24 @@ export function Header() {
               key={n.to}
               to={n.to}
               activeOptions={{ exact: n.to === "/" }}
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-              activeProps={{ className: "text-primary! bg-primary/10" }}
+              className={cn(
+                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                n.to === "/rewards"
+                  ? "text-rewards hover:bg-rewards/10"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+              activeProps={{
+                className: n.to === "/rewards" ? "bg-rewards/15 text-rewards font-semibold" : "text-primary! bg-primary/10",
+              }}
             >
+              {n.to === "/rewards" && (
+                <Gift className="h-4 w-4 animate-[bounce_2.5s_infinite] text-rewards" />
+              )}
               {n.label}
             </Link>
           ))}
-          <Link
-            to="/rewards"
-            className="rounded-md px-3 py-1.5 text-sm font-semibold text-rewards hover:bg-rewards/10"
-            activeProps={{ className: "bg-rewards/15 text-rewards" }}
-          >
-            Rewards
-          </Link>
         </nav>
+
         <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
           <MobileOddsToggle />
           <div className="hidden sm:block">
@@ -211,10 +215,13 @@ export function BottomNav() {
               active ? "text-primary" : "text-muted-foreground",
             )}
           >
-            {n.to === "/flash" ? (
-              <span aria-hidden className="flex h-5 w-5 items-center text-sm">
-                <span className="text-up">▲</span>
-                <span className="text-down">▼</span>
+                      {n.to === "/rewards" ? (
+              <span className="relative flex h-5 w-5 items-center justify-center">
+                <Gift className="h-5 w-5 text-rewards animate-[bounce_2s_infinite]" />
+                <span className="absolute -top-1 -right-1 flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rewards opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-rewards" />
+                </span>
               </span>
             ) : n.to === "/portfolio" && openStake > 0 ? (
               <span className="num grid h-5 place-items-center rounded-full bg-primary/15 px-2 text-[10px] font-bold text-primary">
