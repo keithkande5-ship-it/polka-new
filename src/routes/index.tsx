@@ -202,43 +202,7 @@ function Home() {
 
       
 
-        {/* 5. Markets Controller (Status & Sort) */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between border-b border-border/30 pb-2.5 pt-1">
-          <div className="flex gap-1 bg-muted/50 p-1 rounded-xl text-xs font-semibold self-start">
-            {(["active", "closed", "disputed", "resolved"] as StatusTab[]).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setStatus(tab)}
-                className={cn(
-                  "capitalize rounded-lg px-3 py-1 transition-all",
-                  status === tab
-                    ? "bg-card text-foreground shadow-xs font-bold"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5 text-xs self-end sm:self-center">
-            <span className="text-muted-foreground">Sort:</span>
-            {(["closing", "trending", "new"] as SortOption[]).map((s) => (
-              <button
-                key={s}
-                onClick={() => setSort(s)}
-                className={cn(
-                  "capitalize rounded-md px-2 py-0.5 transition-colors",
-                  sort === s
-                    ? "bg-primary/10 text-primary font-bold"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
+      
 
         {/* 3. Markets Controller (Status Tabs + Sort Controls) */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
