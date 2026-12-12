@@ -1022,14 +1022,14 @@ function Studio() {
               </p>
             </div>
             <button
-              onClick={async () => {
+                          onClick={async () => {
                 toast.info("Triggering real-time feed sync & Gemini Oracle...");
                 try {
                   const res = await fetch("/api/public/cron-sync");
                   const d = await res.json();
                   if (d.success) {
                     toast.success(`Synced ${d.results.socialSynced} feeds. Evaluated: ${d.results.evaluated} (${d.results.autoSettled} settled, ${d.results.escalated} escalated).`);
-                    refreshMarkets();
+                    setTimeout(() => window.location.reload(), 800);
                   } else {
                     toast.error(d.error);
                   }
@@ -1050,7 +1050,8 @@ function Studio() {
             </div>
             <div className="divide-y divide-border/40 max-h-56 overflow-y-auto rounded-lg border bg-background/50 p-2">
               {markets
-                .filter((m) => m.proposed && m.proposed["evaluated_at"])
+                .filter((m) => m.proposed && (m.proposed as any).evaluated_at)
+
                 .map((m) => {
                   const prop = m.proposed as any;
                   return (
