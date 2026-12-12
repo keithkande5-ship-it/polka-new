@@ -255,7 +255,7 @@ function Home() {
               </div>
             ))}
           </div>
-             ) : filteredMarkets.length === 0 && !showFlashCard && !showMusicCard ? (
+          ) : filteredMarkets.length === 0 && !showFlashCard ? (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center space-y-2">
             <ShieldAlert className="h-8 w-8 text-muted-foreground mx-auto" />
             <p className="text-sm font-semibold text-foreground">No {status} markets found</p>
