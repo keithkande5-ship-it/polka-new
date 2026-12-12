@@ -338,6 +338,7 @@ function Studio() {
   const [customCat, setCustomCat] = useState("");
   const [labels, setLabels] = useState(["Yes", "No"]);
   const [outImgs, setOutImgs] = useState<string[]>([]);
+  const [probs, setProbs] = useState<number[]>([0.5, 0.5]);
   const [sportOn, setSportOn] = useState(false);
   const [league, setLeague] = useState("");
   const [home, setHome] = useState("");
@@ -414,13 +415,21 @@ function Studio() {
     }
   };
 
-    const addOutcome = () =>
-    n < MAX_OUTCOMES && setLabels((ls) => [...ls, `Outcome ${ls.length + 1}`]);
-  const removeOutcome = (i: number) => {
-    if (n <= 2) return;
-    setLabels((ls) => ls.filter((_, j) => j !== i));
-    setOutImgs((xs) => xs.filter((_, j) => j !== i));
+     const addOutcome = () => {
+    if (labels.length >= MAX_OUTCOMES) return;
+    const nextLen = labels.length + 1;
+    setLabels((ls) => [...ls, `Outcome ${nextLen}`]);
+    setOutImgs((xs) => [...xs, ""]);
+    setProbs((ps) => [...ps, Math.round((1 / nextLen) * 100) / 100]);
   };
+
+  const removeOutcome = (idx: number) => {
+    if (labels.length <= 2) return;
+    setLabels((ls) => ls.filter((_, i) => i !== idx));
+    setOutImgs((xs) => xs.filter((_, i) => i !== idx));
+    setProbs((ps) => ps.filter((_, i) => i !== idx));
+  };
+
 
   const readOutcomePhoto = (i: number) => async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -463,6 +472,7 @@ function Studio() {
     setCat(m.category);
     setLabels(m.outcomes.map((o) => o.label));
     setOutImgs(m.outcomes.map((o) => o.img ?? ""));
+    setProbs(m.outcomes.map((o) => o.prob));
     setSeed(m.volume || DEFAULT_MARKET_SEED);
     setSource(m.oracle);
     setRules(m.rules);
@@ -511,6 +521,17 @@ function Studio() {
     if (image && !/^(https?:\/\/|data:image\/)/.test(image))
       return toast.error("Choose an image file or an HTTP image URL.");
        if (editing) {
+        const updatedOutcomes = labels.map((l, i) => {
+          const img = outImgs[i]?.trim();
+          const p = probs[i] ?? Math.round((1 / labels.length) * 1000) / 1000;
+          return {
+            id: existing.outcomes[i]?.id ?? `o${i}`,
+            label: l.trim() || `Outcome ${i + 1}`,
+            prob: p,
+            ...(img ? { img } : {}),
+          };
+        });
+
       const existing = markets.find((m) => m.id === editing);
       if (!existing) return toast.error("Market no longer exists.");
       addCategory(chosen);
@@ -638,6 +659,17 @@ function Studio() {
         day: "numeric",
         year: "numeric",
       }),
+      outcomes: labels.map((l, i) => {
+        const img = outImgs[i]?.trim();
+        const p = probs[i] ?? Math.round((1 / n) * 1000) / 1000;
+        return {
+          id: `o${i}`,
+          label: l.trim() || `Outcome ${i + 1}`,
+          prob: p,
+          ...(img ? { img } : {}),
+        };
+      }),
+
       outcomes: labels.map((l, i) => {
         const img = outImgs[i]?.trim();
         return {
@@ -934,6 +966,29 @@ function Studio() {
                 placeholder="Photo URL or upload"
                 className="flex-1 min-w-[130px] text-xs font-mono"
               />
+                            {/* Custom Starting Implied Probability (%) */}
+              <div className="flex items-center gap-1 shrink-0 bg-background px-2 py-1 rounded-md border border-input text-xs">
+                <span className="text-muted-foreground font-semibold">Prob %</span>
+                <input
+                  type="number"
+                  min="1"
+                  max="99"
+                  value={Math.round((probs[i] ?? (1 / labels.length)) * 100)}
+                  onChange={(e) => {
+                    const val = Math.max(1, Math.min(99, Number(e.target.value) || 1));
+                    setProbs((ps) => {
+                      const next = [...ps];
+                      next[i] = val / 100;
+                      return next;
+                    });
+                  }}
+                  className="w-12 bg-transparent text-right font-bold tabular outline-hidden"
+                />
+                <span className="text-[10px] text-muted-foreground font-mono">
+                  ({(1 / (probs[i] ?? (1 / labels.length))).toFixed(2)}x)
+                </span>
+              </div>
+
 
               {/* File Upload Button */}
               <label className="cursor-pointer shrink-0 inline-flex items-center justify-center h-10 px-2.5 rounded-md border border-input bg-background hover:bg-muted text-xs font-medium transition-colors" title="Upload candidate picture">
