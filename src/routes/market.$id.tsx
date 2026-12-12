@@ -1007,9 +1007,18 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             Share
           </Btn3D>
         </section>
-        {m.eat && <EatRounds sym={m.eat.sym} />}
+                {m.eat && <EatRounds sym={m.eat.sym} />}
 
-          <span className="flex min-w-0 flex-1 items-center gap-2.5 font-medium">
+        <section className="overflow-hidden rounded-xl border bg-card">
+          {m.outcomes.map((x, i) => (
+            <div
+              key={x.id}
+              className={cn(
+                "flex items-center gap-3 border-b px-4 py-3 last:border-0",
+                settled && x.label === winner ? cn("settled-winner", `outcome-${outcomeTone(m, i, true)}`) : x.id === selected && "bg-primary/5",
+              )}
+            >
+              <span className="flex min-w-0 flex-1 items-center gap-2.5 font-medium">
                 {settled && x.label === winner && <Gavel className="h-4 w-4 shrink-0" />}
                 {x.img ? (
                   <img
@@ -1029,24 +1038,31 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ background: binary ? (i === 0 ? "var(--up)" : "var(--down)") : colors[i % colors.length] }}
               />
-              {state === "open" ? <Btn3D
-                variant={binary ? (i === 0 ? "up" : "down") : "surface"}
-                onClick={() => pick(x.id)}
-                className={cn("num h-10 w-28 text-sm", !binary && "text-foreground")}
-                style={
-                  binary
-                    ? undefined
-                    : {
-                        background: `color-mix(in oklab, ${colors[i % colors.length]} ${x.id === selected ? 85 : 22}%, transparent)`,
-                        ["--bevel" as string]: `color-mix(in oklab, ${colors[i % colors.length]} 60%, black)`,
-                      }
-                }
-              >
-                Buy {fmtOutcome(x.prob, "odds")}
-              </Btn3D> : <span className="w-16 shrink-0 text-right text-xs font-semibold">{settled ? x.label === winner ? "Winner" : "Settled" : "Closed"}</span>}
+              {state === "open" ? (
+                <Btn3D
+                  variant={binary ? (i === 0 ? "up" : "down") : "surface"}
+                  onClick={() => pick(x.id)}
+                  className={cn("num h-10 w-28 text-sm", !binary && "text-foreground")}
+                  style={
+                    binary
+                      ? undefined
+                      : {
+                          background: `color-mix(in oklab, ${colors[i % colors.length]} ${x.id === selected ? 85 : 22}%, transparent)`,
+                          ["--bevel" as string]: `color-mix(in oklab, ${colors[i % colors.length]} 60%, black)`,
+                        }
+                  }
+                >
+                  Buy {fmtOutcome(x.prob, "odds")}
+                </Btn3D>
+              ) : (
+                <span className="w-16 shrink-0 text-right text-xs font-semibold">
+                  {settled ? (x.label === winner ? "Winner" : "Settled") : "Closed"}
+                </span>
+              )}
             </div>
           ))}
         </section>
+
 
                 {myStake.length > 0 && (
           <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm space-y-3">
