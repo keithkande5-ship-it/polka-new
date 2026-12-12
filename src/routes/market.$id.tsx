@@ -1,5 +1,5 @@
 import whatsappAsset from "@/assets/whatsapp.jpeg.asset.json";
-import { lastPrice, useLiveCryptoPrice } from "@/lib/crypto";
+import { useLiveCryptoPrice } from "@/lib/crypto";
 import xAsset from "@/assets/x.png.asset.json";
 import telegramAsset from "@/assets/telegram.png.asset.json";
 import tiktokAsset from "@/assets/tiktok.jpeg.asset.json";
@@ -633,11 +633,12 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         {/* Borderless Cardless Crypto Benchmark Tracker */}
       {m.crypto && (() => {
         const live = useLiveCryptoPrice(m.crypto.sym, m.crypto.currentPrice);
-        const cur = live !== null ? live : Number(m.crypto.currentPrice ?? 0);
+        const cur: number = (live !== null && live !== undefined ? live : Number(m.crypto.currentPrice ?? 0)) || 0;
         const tgt = Number(m.crypto.target || 1);
         const unit = m.crypto.unit || "$";
         const pct = Math.min(100, Math.round((cur / tgt) * 100));
         const isReached = cur >= tgt;
+
 
         return (
           <div className="my-4 space-y-2 py-1">
@@ -740,11 +741,12 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         );
       })()}
 
-                 {/* Borderless Cardless Weather Telemetry Tracker */}
+                   {/* Borderless Cardless Weather Telemetry Tracker */}
       {m.weather && (() => {
-        const isRain = m.weather.metric === "rain";
-        const cur = liveWeatherVal !== null ? liveWeatherVal : Number(m.weather.current ?? 0);
-        const tgt = Number(m.weather.target || 1);
+        const w = m.weather;
+        const isRain = w.metric === "rain";
+        const cur: number = (liveWeatherVal !== null && liveWeatherVal !== undefined ? liveWeatherVal : Number(w.current ?? 0)) || 0;
+        const tgt = Number(w.target || 1);
         const pct = Math.min(100, Math.round((cur / tgt) * 100));
         const isReached = cur >= tgt;
 
@@ -753,7 +755,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             <div className="flex items-center justify-between text-xs">
               <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
                 <span className="size-2 rounded-full bg-chart-4 animate-pulse" />
-                {m.weather.city} · {m.weather.metric.toUpperCase()} PULSE (Open-Meteo AWS)
+                {w.city} · {w.metric.toUpperCase()} PULSE (Open-Meteo AWS)
               </span>
               <span className="font-semibold text-xs tabular">
                 {isReached ? (
@@ -767,17 +769,18 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             <div className="flex items-baseline justify-between tabular">
               <div className="flex items-baseline gap-2">
                 <span className="num text-3xl font-black tracking-tight text-foreground">
-                  <Odometer value={cur} format={(v) => `${v.toFixed(1)}${m.weather.unit}`} />
+                  <Odometer value={cur} format={(v) => `${v.toFixed(1)}${w.unit}`} />
                 </span>
-                <span className="text-xs text-muted-foreground">recorded {m.weather.metric}</span>
+                <span className="text-xs text-muted-foreground">recorded {w.metric}</span>
               </div>
               <div className="text-right">
                 <span className="text-xs text-muted-foreground mr-1.5">target to YES</span>
                 <span className="num text-lg font-bold text-foreground">
-                  {tgt.toFixed(1)}{m.weather.unit}
+                  {tgt.toFixed(1)}{w.unit}
                 </span>
               </div>
             </div>
+
 
             {/* 3px minimalist progress track */}
             <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
