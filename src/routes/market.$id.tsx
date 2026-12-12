@@ -1009,7 +1009,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         </section>
         {m.eat && <EatRounds sym={m.eat.sym} />}
 
-                    <span className="flex min-w-0 flex-1 items-center gap-2.5 font-medium">
+          <span className="flex min-w-0 flex-1 items-center gap-2.5 font-medium">
                 {settled && x.label === winner && <Gavel className="h-4 w-4 shrink-0" />}
                 {x.img ? (
                   <img
