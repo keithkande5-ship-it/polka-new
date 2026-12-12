@@ -45,32 +45,30 @@ function CardCountdown({ closesAt, label }: { closesAt: number; label?: string }
     const months = Math.floor(totalDays / 30);
     return <span>{months} {months === 1 ? "month" : "months"}</span>;
   }
-  if (totalDays > 0) {
-    return <span>{totalDays} {totalDays === 1 ? "day" : "days"}</span>;
+   if (totalDays > 0) {
+    const remHrs = totalHrs % 24;
+    return <span className="tabular">{totalDays}d {remHrs}h</span>;
   }
   if (totalHrs > 0) {
-    return <span>{totalHrs} {totalHrs === 1 ? "hr" : "hrs"}</span>;
+    const remMins = totalMin % 60;
+    return <span className="tabular">{totalHrs}h {remMins}m</span>;
   }
 
-  // Under 60 seconds: red urgent countdown with Odometer
-  if (totalSec < 60) {
+  // Under 2 minutes: urgent pulse with Odometer
+  if (totalSec < 120) {
     return (
-      <span className="flex items-center gap-1 font-bold text-no animate-pulse">
-        <Odometer value={totalSec} format={(v) => `${Math.round(v)}`} />
-        <span>sec remaining</span>
+      <span className="flex items-center gap-1 font-bold text-no animate-pulse tabular">
+        <Odometer value={totalSec} format={(v) => `${Math.floor(v / 60)}m ${String(Math.floor(v % 60)).padStart(2, "0")}s`} />
       </span>
     );
   }
 
-  // Under 1 hour: urgent red "Xm Ys"
-  const m = totalMin;
-  const s = totalSec % 60;
+  // Under 1 hour: calm minutes:seconds
   return (
     <span className="font-semibold text-no tabular">
-      {m}m {s}s
+      {totalMin}m {String(totalSec % 60).padStart(2, "0")}s
     </span>
   );
-}
 
 export function MarketCard({ m: base }: { m: Market }) {
   const m = useMarket(base.id) ?? base;
@@ -251,17 +249,34 @@ export function MarketCard({ m: base }: { m: Market }) {
               <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
                 {m.question}
               </span>
-             <p className="mt-0.5 text-[11px] text-muted-foreground tabular">
-                {isEat
-                  ? `Round ${m.eat?.round ?? 1} · 60s Cycle`
-                  : m.social
-                  ? `${m.social.platform.toUpperCase()} · ${m.social.metric}`
-                  : m.weather
-                  ? `${m.weather.city} · ${m.weather.metric.toUpperCase()}`
-                  : m.music
-                  ? `${m.music.platform.toUpperCase()} · ${m.music.chart}`
-                  : `${m.category} · Ends ${m.endsLabel || "Soon"}`}
-              </p>
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground tabular">
+                {m.social ? (
+                  <span className="inline-flex items-center gap-1 font-medium text-foreground/90">
+                    {m.social.platform.toLowerCase() === "youtube" && (
+                      <svg className="size-3.5 fill-red-600" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    )}
+                    {m.social.platform.toLowerCase() === "tiktok" && (
+                      <svg className="size-3.5 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.5 6.3 6.3 0 0 0 1.86-4.49V8.9a8.18 8.18 0 0 0 4.91 1.63V7.08a4.85 4.85 0 0 1-1-.39z"/></svg>
+                    )}
+                    {(m.social.platform.toLowerCase() === "twitter" || m.social.platform.toLowerCase() === "x") && (
+                      <svg className="size-3 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    )}
+                    {m.social.platform.toLowerCase() === "instagram" && (
+                      <svg className="size-3.5 fill-pink-500" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+                    )}
+                    <span>{m.social.metric}</span>
+                  </span>
+                ) : isEat ? (
+                  <span>Round {m.eat?.round ?? 1} · 60s Cycle</span>
+                ) : m.weather ? (
+                  <span>{m.weather.city} · {m.weather.metric.toUpperCase()}</span>
+                ) : m.music ? (
+                  <span>{m.music.platform.toUpperCase()} · {m.music.chart}</span>
+                ) : (
+                  <span>{m.category} · Ends {m.endsLabel || "Soon"}</span>
+                )}
+              </div>
+
 
             </div>
 
