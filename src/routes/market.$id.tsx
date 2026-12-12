@@ -740,34 +740,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         );
       })()}
 
-            {/* 5-segment progress bar */}
-            <div className="mt-2.5 grid grid-cols-5 gap-1.5">
-              {[0, 20, 40, 60, 80].map((step, idx) => {
-                const fillRatio = Math.max(0, Math.min(1, (pct - step) / 20));
-                return (
-                  <div key={idx} className="h-2 w-full overflow-hidden rounded-full bg-secondary">
-                    <div
-                      className={`h-full rounded-full transition-all duration-700 ${isReached ? "bg-emerald-400" : "bg-primary"}`}
-                      style={{ width: `${Math.round(fillRatio * 100)}%` }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-2 flex items-center justify-between text-xs">
-              <span className="font-medium text-muted-foreground">
-                Progress: <strong className="text-foreground">{pct}%</strong> towards target
-              </span>
-              <span className={`font-semibold ${isReached ? "text-emerald-500" : "text-primary"}`}>
-                {isReached ? "✓ Target Hit (98% Implied Odds)" : `YES Implied Odds: ${Math.round((m.outcomes[0]?.prob ?? 0.5) * 100)}%`}
-              </span>
-            </div>
-                  </div>
-        );
-      })()}
-
-      {/* Live Weather Pulse Telemetry Bar */}
+                 {/* Borderless Cardless Weather Telemetry Tracker */}
       {m.weather && (() => {
         const isRain = m.weather.metric === "rain";
         const cur = liveWeatherVal !== null ? liveWeatherVal : Number(m.weather.current ?? 0);
@@ -776,62 +749,47 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         const isReached = cur >= tgt;
 
         return (
-          <div className="my-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
+          <div className="my-4 space-y-2 py-1">
             <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span className="flex size-5 items-center justify-center rounded-md bg-chart-4/15 text-chart-4 font-bold text-xs">
-                  {isRain ? "🌧️" : "☀️"}
-                </span>
-                <span className="font-bold uppercase tracking-wider text-primary">
-                  {m.weather.city} · {m.weather.metric.toUpperCase()} PULSE
-                </span>
-                <span className="text-[11px] text-muted-foreground font-medium">
-                  Open-Meteo AWS
-                </span>
-              </div>
-              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 tabular flex items-center gap-1">
-                <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Meteorological Feed
+              <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="size-2 rounded-full bg-chart-4 animate-pulse" />
+                {m.weather.city} · {m.weather.metric.toUpperCase()} PULSE (Open-Meteo AWS)
+              </span>
+              <span className="font-semibold text-xs tabular">
+                {isReached ? (
+                  <span className="text-emerald-500">✓ Target Hit · Resolves YES</span>
+                ) : (
+                  <span className="text-muted-foreground">{pct}% to threshold</span>
+                )}
               </span>
             </div>
 
-            <div className="mt-2 flex items-baseline justify-between tabular">
-              <div>
-                <span className="text-2xl font-black text-foreground">
-                  {cur.toFixed(1)}{m.weather.unit}
+            <div className="flex items-baseline justify-between tabular">
+              <div className="flex items-baseline gap-2">
+                <span className="num text-3xl font-black tracking-tight text-foreground">
+                  <Odometer value={cur} format={(v) => `${v.toFixed(1)}${m.weather.unit}`} />
                 </span>
-                <span className="ml-1.5 text-xs text-muted-foreground">recorded {m.weather.metric}</span>
+                <span className="text-xs text-muted-foreground">recorded {m.weather.metric}</span>
               </div>
               <div className="text-right">
-                <span className="mr-1.5 text-xs text-muted-foreground">target to YES</span>
-                <span className="text-base font-bold text-foreground">
+                <span className="text-xs text-muted-foreground mr-1.5">target to YES</span>
+                <span className="num text-lg font-bold text-foreground">
                   {tgt.toFixed(1)}{m.weather.unit}
                 </span>
               </div>
             </div>
 
-            {/* Threshold progress gauge */}
-            <div className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-secondary">
+            {/* 3px minimalist progress track */}
+            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
               <div
                 className={`h-full rounded-full transition-all duration-700 ${isReached ? "bg-emerald-500" : "bg-chart-4"}`}
                 style={{ width: `${pct}%` }}
               />
-              <div className="absolute inset-y-0 right-0 w-0.5 bg-foreground/60" />
-            </div>
-
-            <div className="mt-2 flex items-center justify-between text-xs">
-              <span className="font-medium text-muted-foreground">
-                {isReached
-                  ? "✓ Threshold reached! Event resolves YES."
-                  : `${Math.max(0, tgt - cur).toFixed(1)}${m.weather.unit} needed before settlement cutoff`}
-              </span>
-              <span className={`font-semibold ${isReached ? "text-emerald-500" : "text-chart-4"}`}>
-                {isReached ? "YES Condition Met" : `${pct}% towards trigger`}
-              </span>
             </div>
           </div>
         );
       })()}
+
 
       {/* Live Music Chart Duel Telemetry Bar */}
         {m.music && (() => {
