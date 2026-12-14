@@ -23,6 +23,8 @@ import { Footer } from "../components/polka/Footer";
 import { NotFoundView } from "../components/polka/NotFound";
 import { Toaster } from "../components/ui/sonner";
 import { track } from "../lib/analytics";
+import { initPwa } from "../lib/pwa";
+
 
 function NotFoundComponent() {
   return <NotFoundView />;
@@ -92,6 +94,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Polka is Kenya's premier prediction market. Put your knowledge to work on elections, politics, football, and current events. Win and cash out instantly to M-Pesa.",
       },
       { name: "theme-color", content: "#0B0E14" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Polka" },
+
       { name: "geo.region", content: "KE" },
       { name: "geo.placename", content: "Nairobi" },
          { name: "content-language", content: "en-KE" },
@@ -112,9 +118,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://polka.co.ke/logo-dark.png" },
     ],
 
-    scripts: [
+       scripts: [
+      {
+        children:
+          "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});",
+      },
       {
         type: "application/ld+json",
+
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
@@ -128,6 +139,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
     links: [
       {
+      { rel: "manifest", href: "/manifest.webmanifest" },
         rel: "stylesheet",
         href: appCss,
       },
@@ -180,6 +192,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
     const { queryClient } = Route.useRouteContext();
+    useEffect(() => {
+    initPwa();
+  }, []);
   const operator = useRouterState({
     select: (s) =>
       s.location.pathname.startsWith("/dude") ||
