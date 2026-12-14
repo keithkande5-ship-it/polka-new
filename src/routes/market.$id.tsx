@@ -311,20 +311,46 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
   const [resProof, setResProof] = useState("");
   const [resNotes, setResNotes] = useState("");
   const [resSubmitting, setResSubmitting] = useState(false);
-  const [liveWeatherVal, setLiveWeatherVal] = useState<number | null>(null);
+   const [liveWeatherVal, setLiveWeatherVal] = useState<number | null>(null);
+  const [weatherUnavailable, setWeatherUnavailable] = useState(false);
+  const [liveSocialMetric, setLiveSocialMetric] = useState<number | null>(null);
+  const [socialSyncNote, setSocialSyncNote] = useState<string | null>(null);
 
+  // Sync social metrics with feedback and outcome updating
   useEffect(() => {
-    if (m?.social && m.state === "open") {
-      import("@/lib/social.functions").then(({ syncSocialMarket }) => {
-        syncSocialMarket({ data: { marketId: m.id } }).catch(() => {});
-      });
-    }
+    if (!m?.social || m.state !== "open") return;
+    let mounted = true;
+
+    import("@/lib/social.functions").then(({ syncSocialMarket }) => {
+      syncSocialMarket({ data: { marketId: m.id } })
+        .then((res: any) => {
+          if (!mounted) return;
+          if (res?.status === "updated" && res?.social?.current != null) {
+            setLiveSocialMetric(Number(res.social.current));
+            setSocialSyncNote("Synced live");
+          } else if (res?.status === "cooldown") {
+            setSocialSyncNote("Cooldown active");
+          } else if (res?.status === "provider_error" || res?.status === "fetch_failed") {
+            setSocialSyncNote("Sync retrying shortly");
+          }
+        })
+        .catch(() => {
+          if (mounted) setSocialSyncNote("Sync temporarily unavailable");
+        });
+    });
+
+    return () => {
+      mounted = false;
+    };
   }, [m?.id, m?.state, Boolean(m?.social)]);
 
-  // Real-time live Open-Meteo AWS feed (Nairobi, Mombasa, Kisumu, Nakuru, Eldoret)
+  // Live Open-Meteo AWS feed with periodic 60s polling and error state
   useEffect(() => {
     if (!m?.weather || m.state !== "open") return;
-       const cityCoords: Record<string, { lat: number; lon: number }> = {
+    let timer: NodeJS.Timeout;
+    let mounted = true;
+
+    const cityCoords: Record<string, { lat: number; lon: number }> = {
       nairobi: { lat: -1.286389, lon: 36.817223 },
       mombasa: { lat: -4.043477, lon: 39.668206 },
       kisumu: { lat: -0.102212, lon: 34.761713 },
@@ -332,25 +358,39 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
       eldoret: { lat: 0.514277, lon: 35.26978 },
       nyeri: { lat: -0.42013, lon: 36.94759 },
     };
-    const key = (m.weather.city || "nairobi").toLowerCase().trim();
-    const coords = cityCoords[key] ?? cityCoords["nairobi"]!;
-    fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Africa/Nairobi`
-    )
-      .then((res) => res.json())
-      .then((data) => {
+
+    const fetchWeather = async () => {
+      try {
+        const key = (m.weather?.city || "nairobi").toLowerCase().trim();
+        const coords = cityCoords[key] ?? cityCoords["nairobi"]!;
+        const res = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Africa/Nairobi`
+        );
+        if (!res.ok) throw new Error("Open-Meteo response not ok");
+        const data = await res.json();
         const cur =
           m.weather?.metric === "temperature"
             ? data.current?.temperature_2m
             : m.weather?.metric === "wind"
             ? data.current?.wind_speed_10m
             : data.current?.precipitation;
-        if (typeof cur === "number" && Number.isFinite(cur)) {
-          setLiveWeatherVal(cur);
-        }
-      })
 
-      .catch(() => {});
+        if (mounted && typeof cur === "number" && Number.isFinite(cur)) {
+          setLiveWeatherVal(cur);
+          setWeatherUnavailable(false);
+        }
+      } catch {
+        if (mounted) setWeatherUnavailable(true);
+      }
+    };
+
+    fetchWeather();
+    timer = setInterval(fetchWeather, 60000);
+
+    return () => {
+      mounted = false;
+      clearInterval(timer);
+    };
   }, [m?.id, m?.weather?.city, m?.weather?.metric, m?.state]);
 
 
@@ -684,7 +724,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
 
       {/* Borderless Cardless Social Metric Tracker */}
       {m.social && (() => {
-        const cur = Number(m.social.current ?? 0);
+        const cur = liveSocialMetric !== null ? liveSocialMetric : Number(m.social.current ?? 0);
         const tgt = Number(m.social.target || 1);
         const pct = Math.min(100, Math.round((cur / tgt) * 100));
         const isReached = cur >= tgt;
@@ -692,11 +732,12 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         return (
           <div className="my-4 space-y-2 py-1">
             <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
+                           <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
                 <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>{m.social.platform} · {m.social.metric}</span>
-                {m.social.sourceUrl && (
-                  <a
+                {socialSyncNote && (
+                  <span className="text-[10px] lowercase text-muted-foreground font-normal">({socialSyncNote})</span>
+                )}
                     href={m.social.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -753,10 +794,11 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         return (
           <div className="my-4 space-y-2 py-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
-                <span className="size-2 rounded-full bg-chart-4 animate-pulse" />
-                {w.city} · {w.metric.toUpperCase()} PULSE (Open-Meteo AWS)
+                <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
+                <span className={`size-2 rounded-full ${weatherUnavailable ? "bg-amber-500" : "bg-chart-4 animate-pulse"}`} />
+                {w.city} · {w.metric.toUpperCase()} {weatherUnavailable ? "(Feed Offline)" : "PULSE"}
               </span>
+
               <span className="font-semibold text-xs tabular">
                 {isReached ? (
                   <span className="text-emerald-500">✓ Target Hit · Resolves YES</span>
