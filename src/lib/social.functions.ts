@@ -154,4 +154,6 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
       return { status: "error", error: completeErr.message };
     }
 
-    return (complete as unknown as Json) ?? { status: "updated", metric: fetchedMetric, probYes };
+        return (complete as unknown as Json) ?? { status: "updated", metric: fetchedMetric, probYes };
+  });
+
