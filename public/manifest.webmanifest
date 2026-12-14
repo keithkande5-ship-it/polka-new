@@ -1,0 +1,14 @@
+{
+  "name": "Polka — Kenya's Prediction Market",
+  "short_name": "Polka",
+  "description": "Trade on politics, football and current events. Cash out to M-Pesa.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0B0E14",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
