@@ -7,6 +7,7 @@ import { avatarPresets } from "@/lib/profiles";
 import { validHandle, normalizePhone } from "@/lib/trading-rules";
 import { Avatar } from "@/components/polka/AccountUI";
 import { Btn3D } from "@/components/polka/ui";
+import { PushSettings } from "@/components/polka/PushSettings";
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
@@ -214,6 +215,7 @@ function Settings() {
         )}
         {tab === "Notifications" && (
           <>
+          <PushSettings />
             {toggle("STK status", "stkAlerts")}
             {toggle("Market resolution alerts", "resolutionAlerts")}
             {toggle("Comment reply alerts", "replyAlerts")}
