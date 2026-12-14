@@ -735,9 +735,11 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                            <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
                 <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>{m.social.platform} · {m.social.metric}</span>
-                {socialSyncNote && (
+               {socialSyncNote && (
                   <span className="text-[10px] lowercase text-muted-foreground font-normal">({socialSyncNote})</span>
                 )}
+                {m.social.sourceUrl && (
+                  <a
                     href={m.social.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -746,6 +748,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                     View Source <ExternalLink className="size-2.5" />
                   </a>
                 )}
+
               </div>
               <span className="font-semibold text-xs tabular">
                 {isReached ? (
