@@ -33,17 +33,30 @@ export const syncSocialMarket = createServerFn({ method: "POST" })
       return { status: "error", error: claimErr?.message ?? "Claim failed" };
     }
 
-    const claim = claimRaw as unknown as ClaimResult;
+      const isGranted =
+      claimRaw === "granted" ||
+      (typeof claimRaw === "object" && (claimRaw as any)?.status === "claimed");
 
-    if (claim.status !== "claimed") {
-      return claim; // Status: 'cooldown' | 'busy' | 'closed' | 'not_social'
+    if (!isGranted) {
+      const status = typeof claimRaw === "string" ? claimRaw : (claimRaw as any)?.status || "busy";
+      return { status };
     }
 
-    const social = claim.social;
+    let social = typeof claimRaw === "object" ? (claimRaw as any)?.social : null;
+    if (!social) {
+      const { data: mData } = await supabaseAdmin
+        .from("markets")
+        .select("social")
+        .eq("id", data.marketId)
+        .single();
+      social = (mData as any)?.social;
+    }
+
     const platform = String(social?.platform ?? "").toLowerCase();
     const metric = String(social?.metric ?? "").toLowerCase();
     const sourceUrl = String(social?.sourceUrl ?? "");
     const target = Number(social?.target ?? 0);
+
 
     let fetchedMetric: number | null = null;
 
