@@ -31,7 +31,7 @@ import {
   solvencyCoverage,
 } from "@/lib/trading-rules";
 import { Tutorial } from "./Tutorial";
-import { buildMarketPromoDefaults, type PromoBannerItem } from "./PromoBanner";
+import { buildMarketPromoDefaults, marketToPromo, type PromoBannerItem } from "./PromoBanner";
 
 export function exportLedger(name: string, rows: (string | number)[][]) {
   const csv = rows
@@ -758,6 +758,31 @@ export function PromoManager() {
       },
     ]);
   };
+  const quickAddMarket = (marketId: string) => {
+    const market = markets.find((m) => m.id === marketId);
+    if (!market) return;
+    setBanners((items) =>
+      items.length >= 4 || items.some((item) => item.marketId === market.id)
+        ? items
+        : [
+            ...items,
+            marketToPromo(
+              {
+                id: market.id,
+                question: market.question,
+                category: market.category,
+                image: market.thumb.img,
+                mark: market.thumb.text,
+              },
+              items.length,
+            ),
+          ],
+    );
+  };
+  const pickable = markets.filter(
+    (m) => m.state === "open" && !banners.some((b) => b.marketId === m.id),
+  );
+
 
   const canSave = banners.length <= 4 && banners.every((banner) => {
     const validHref = (banner.href.startsWith("/") && !banner.href.startsWith("//")) || banner.href.startsWith("https://");
@@ -779,7 +804,22 @@ export function PromoManager() {
           <h2 className="text-lg font-semibold">Promo banners</h2>
           <p className="text-xs text-muted-foreground">Choose the featured cards shown above market search.</p>
         </div>
-        <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+          <select
+            aria-label="Quick add a market"
+            value=""
+            disabled={loading || banners.length >= 4 || pickable.length === 0}
+            onChange={(event) => quickAddMarket(event.target.value)}
+            className="h-9 max-w-[220px] rounded-md border border-input bg-background px-3 text-sm text-foreground"
+          >
+            <option value="">Quick add market…</option>
+            {pickable.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.question}
+              </option>
+            ))}
+          </select>
+
           <Button type="button" variant="outline" disabled={loading || banners.length >= 4} onClick={addBanner}>
             Add card
           </Button>
