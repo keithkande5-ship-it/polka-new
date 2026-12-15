@@ -15,7 +15,7 @@ type Sub = { id: string; endpoint: string; p256dh: string; auth: string };
 const db = supabaseAdmin as any; // new tables aren't in the generated types yet
 
 export async function sendToSubscriptions(subs: Sub[], payload: PushPayload) {
-  const raw = process.env["VAPID_PRIVATE_KEY"];
+  const raw = process.env["VAPID_PRIVATE_KEY"] ?? process.env["VAPID_SECRET_KEY"];
   if (!raw) throw new Error("VAPID_PRIVATE_KEY secret is missing");
   const privateJWK = JSON.parse(raw);
   const dead: string[] = [];
