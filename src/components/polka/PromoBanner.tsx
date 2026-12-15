@@ -42,6 +42,48 @@ export function buildMarketPromoDefaults(source: Market[]): PromoBannerItem[] {
       marketId: market.id,
     }));
 }
+export type PromoMarketInput = {
+  id: string;
+  question: string;
+  category: string;
+  image?: string | null;
+  mark: string;
+};
+
+export function marketToPromo(market: PromoMarketInput, index = 0): PromoBannerItem {
+  return {
+    id: `market-${market.id}`,
+    title: market.question.slice(0, 100),
+    subtitle: market.category,
+    cta: "View market",
+    href: `/market/${encodeURIComponent(market.id)}`,
+    image: market.image?.startsWith("https://") ? market.image : "",
+    mark: market.mark,
+    gradient: gradients[index % gradients.length] ?? "ruby",
+    textTone: "light",
+    active: true,
+    vignette: true,
+    shadow: true,
+    marketId: market.id,
+  };
+}
+
+/** Puts a market first in the saved promo banners (max 4) and publishes them. */
+export async function addMarketToPromoBanners(market: PromoMarketInput) {
+  const { data } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "promo_banners")
+    .maybeSingle();
+  const current = Array.isArray(data?.value)
+    ? (data.value as unknown as PromoBannerItem[])
+    : buildMarketPromoDefaults(markets);
+  if (current.some((card) => card.marketId === market.id)) return { added: false };
+  const next = [marketToPromo(market, current.length), ...current].slice(0, 4);
+  const { error } = await supabase.rpc("save_promo_banners", { p_value: next });
+  if (error) throw new Error(error.message);
+  return { added: true };
+}
 
 function safeHref(href: string) {
   if (href.startsWith("https://")) return href;
