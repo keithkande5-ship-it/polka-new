@@ -1,6 +1,7 @@
 
 import { vaultPost, getVault } from "@/lib/trading-rules";
 import { makeCompressedImageDataUrl } from "@/lib/image-data-url";
+import { addMarketToPromoBanners } from "@/components/polka/PromoBanner";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -559,6 +560,19 @@ function Studio() {
         thumb: { ...existing.thumb, img: image ?? undefined },
       });
 
+      if (featured) {
+        void addMarketToPromoBanners({
+          id: existing.id,
+          question: q.trim(),
+          category: chosen,
+          image,
+          mark: existing.thumb.text,
+        })
+          .then((r) => {
+            if (r.added) toast.success("Added to promo banners.");
+          })
+          .catch((e: Error) => toast.error("Promo banner not updated: " + e.message));
+      }
 
               void supabase.from("markets").update({
           title: q.trim(),
@@ -709,6 +723,20 @@ function Studio() {
           news: [],
           comments: [],
         });
+                if (featured) {
+          void addMarketToPromoBanners({
+            id,
+            question: marketPayload.title,
+            category: chosen,
+            image,
+            mark: marketPayload.thumb.text,
+          })
+            .then((r) => {
+              if (r.added) toast.success("Added to promo banners.");
+            })
+            .catch((e: Error) => toast.error("Promo banner not updated: " + e.message));
+        }
+
         toast.success("Market listed live on database across all devices!");
       });
 
