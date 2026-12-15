@@ -181,15 +181,21 @@ function Admin() {
           </Button>
         ))}
       </nav>
-      <div className="mt-8 space-y-3 border-t pt-5">
+            <div className="mt-8 space-y-3 border-t pt-5">
         <Button variant="ghost" asChild className="w-full justify-start text-xs">
-         <Button variant="ghost" asChild className="w-full justify-start text-xs">
           <Link to="/ops-notifications">
             <Radio />
             Push notifications
           </Link>
         </Button>
+        <Button variant="ghost" asChild className="w-full justify-start text-xs">
+          <Link to="/">
+            <ArrowLeft />
+            Public markets
+          </Link>
+        </Button>
       </div>
+
     </>
   );
   return (
