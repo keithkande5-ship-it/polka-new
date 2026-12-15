@@ -24,6 +24,7 @@ import { NotFoundView } from "../components/polka/NotFound";
 import { Toaster } from "../components/ui/sonner";
 import { track } from "../lib/analytics";
 import { initPwa } from "../lib/pwa";
+import { AlertsPrompt } from "../components/polka/AlertsPrompt";
 
 
 function NotFoundComponent() {
@@ -226,6 +227,7 @@ function RootComponent() {
         <OpsShortcut />
         {!operator && <WhatsAppSlideup />}
         <PageViewTracker />
+        {!operator && <AlertsPrompt />}
         <Toaster position="top-center" />
       </StoreProvider>
     </QueryClientProvider>
