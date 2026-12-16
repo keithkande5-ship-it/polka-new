@@ -1,23 +1,41 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { markets } from "@/lib/markets";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const BASE = "https://polka.co.ke";
 const STATIC = ["/", "/flash", "/rules", "/terms", "/privacy", "/rewards"];
 
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: () => {
-        const cats = [...new Set(markets.map((m) => m.category))];
-        const urls = [
-          ...STATIC,
-          ...cats.map((c) => `/?category=${encodeURIComponent(c)}`),
-          ...markets.filter((m) => (m.state ?? "open") !== "settled").map((m) => `/market/${m.id}`),
+      GET: async () => {
+        const { data } = await supabaseAdmin
+          .from("markets")
+          .select("id, updated_at")
+          .eq("is_public", true)
+          .in("state", ["open", "closed", "resolved"])
+          .order("updated_at", { ascending: false })
+          .limit(5000);
+
+        const rows = [
+          ...STATIC.map((u) => `  <url><loc>${BASE}${u}</loc><changefreq>daily</changefreq></url>`),
+          ...(data ?? []).map(
+            (m) =>
+              `  <url><loc>${BASE}/market/${esc(encodeURIComponent(m.id))}</loc>${
+                m.updated_at ? `<lastmod>${new Date(m.updated_at).toISOString()}</lastmod>` : ""
+              }<changefreq>hourly</changefreq></url>`,
+          ),
         ];
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-          .map((u) => `  <url><loc>${BASE}${u.replace(/&/g, "&amp;")}</loc></url>`)
-          .join("\n")}\n</urlset>\n`;
-        return new Response(xml, { headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600" } });
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`;
+        return new Response(xml, {
+          headers: {
+            "Content-Type": "application/xml",
+            "Cache-Control": "public, max-age=3600",
+          },
+        });
       },
     },
   },
