@@ -283,12 +283,18 @@ function Home() {
             <HelpCircle className="h-4 w-4 text-primary shrink-0" />
             <span>New to prediction markets? Learn how trading, resolution, and instant M-Pesa payouts work.</span>
           </div>
-          <button
-            onClick={() => setShowTutorial(true)}
-            className="shrink-0 font-semibold text-primary hover:underline cursor-pointer"
-          >
-            How Polka Works →
-          </button>
+                   <div className="flex shrink-0 items-center gap-4">
+            <button
+              onClick={() => setShowTutorial(true)}
+              className="font-semibold text-primary hover:underline cursor-pointer"
+            >
+              Quick tour
+            </button>
+            <Link to="/how-it-works" className="font-semibold text-primary hover:underline">
+              How Polka Works →
+            </Link>
+          </div>
+
         </div>
       </div>
       {showTutorial && <Tutorial variant="home" forceOpen />}
