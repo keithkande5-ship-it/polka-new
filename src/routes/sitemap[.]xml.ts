@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const BASE = "https://polka.co.ke";
-const STATIC = ["/", "/flash", "/rules", "/terms", "/privacy", "/rewards"];
+const STATIC = ["/", "/how-it-works", "/flash", "/rules", "/terms", "/privacy", "/rewards"];
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
