@@ -1,10 +1,12 @@
 import { useMemo } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { fmtAxisKES, niceDomain, fmtKES, fmtDateTime, fmtResolveEta, positionResolveAt, useNowTick } from "@/lib/markets";
 import { useStore } from "@/lib/store";
 import { StepChart } from "@/components/polka/StepChart";
 import { Btn3D } from "@/components/polka/ui";
 import { cn } from "@/lib/utils";
+import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -78,90 +80,153 @@ function Portfolio() {
     ["Realised P&L", `${pnl >= 0 ? "+" : "−"}${fmtKES(Math.abs(pnl))}`, pnl >= 0 ? "text-up" : "text-down"],
     ["Win rate", settled.length ? `${Math.round((settled.filter((p) => p.status === "won").length / settled.length) * 100)}%` : "—", ""],
   ];
-  const Table = ({ rows }: { rows: typeof positions }) => (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="text-left text-xs text-muted-foreground">
-          <tr className="border-b">
-            <th className="px-4 py-2 font-medium">Market</th>
-            <th className="px-2 py-2 font-medium">Pick</th>
-            <th className="px-2 py-2 text-right font-medium">Amount</th>
-            <th className="px-2 py-2 text-right font-medium">Mult</th>
-            <th className="px-2 py-2 text-right font-medium">Payout</th>
-            <th className="px-2 py-2 text-right font-medium">Profit</th>
-            <th className="px-4 py-2 text-right font-medium">Resolves / Settled</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((p) => (
-            <tr key={p.id} className="border-b last:border-0">
-              <td className="max-w-64 truncate px-4 py-3">{p.title}</td>
-              <td className="px-2 py-3 font-medium">{p.outcome}</td>
-              <td className="num px-2 py-3 text-right">{fmtKES(p.stake)}</td>
-              <td className="num px-2 py-3 text-right">{p.mult.toFixed(2)}x</td>
-              <td
-                className={cn(
-                  "num px-2 py-3 text-right font-bold",
-                  p.status === "lost" ? "text-down" : "text-up",
-                )}
-              >
-                {p.status === "lost"
-                  ? `Loss -${fmtKES(p.stake)}`
-                  : p.status === "won"
-                    ? `Profit +${fmtKES(p.stake * p.mult - p.stake)}`
-                    : "—"}
-              </td>
-              <td className="num px-2 py-3 text-right">
-                {(() => {
-                  const won = p.status === "won";
-                  const lost = p.status === "lost";
-                  const profit = lost ? -p.stake : p.stake * p.mult - p.stake;
-                  if (p.status === "voided") return <span className="text-muted-foreground">KES 0</span>;
-                  const roi = Math.round((profit / Math.max(1, p.stake)) * 100);
-                  return (
-                    <span className={cn("font-bold", lost ? "text-down" : won ? "text-up" : "text-muted-foreground")}>
-                      {profit >= 0 ? "+" : "−"}{fmtKES(Math.abs(profit))}
-                      <span className="ml-1 text-[10px] font-semibold opacity-80">{roi >= 0 ? "+" : ""}{roi}%{p.status === "open" ? " potential" : ""}</span>
-                    </span>
-                  );
-                })()}
-              </td>              <td className="px-4 py-3 text-right text-xs">
-                {p.status === "open" ? (
-                  <span className="num text-muted-foreground">
-                    in {fmtResolveEta(positionResolveAt(p) - now)}
-                  </span>
-                ) : p.status === "won" ? (
-                  <span className="inline-flex items-center rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
-                    Won
-                  </span>
-                ) : p.status === "lost" ? (
-                  <span className="inline-flex items-center rounded-md bg-orange-500/15 border border-orange-500/30 px-2 py-0.5 text-[11px] font-bold text-orange-400">
-                    Lost
-                  </span>
-                ) : p.status === "voided" ? (
-                  <span className="inline-flex items-center rounded-md bg-secondary border border-border px-2 py-0.5 text-[11px] font-bold text-muted-foreground">
-                    Voided
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-destructive font-medium">
-                    <span>Error</span>
-                    <span>·</span>
-                    <a
-                      href={`mailto:support@polka.co.ke?subject=Position%20Report%20${p.id}`}
-                      className="text-primary underline hover:opacity-80"
-                    >
-                      Report
-                    </a>
-                  </span>
-                )}
-              </td>
+   const PositionList = ({ rows }: { rows: typeof positions }) => {
+    const [expanded, setExpanded] = useState(false);
+    const visibleRows = expanded ? rows : rows.slice(0, 4);
 
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+    return (
+      <div>
+        {/* Mobile View: High-contrast compact cards with zero horizontal overflow */}
+        <div className="divide-y divide-border/60 md:hidden">
+          {visibleRows.map((p) => {
+            const won = p.status === "won";
+            const lost = p.status === "lost";
+            const profit = lost ? -p.stake : p.stake * p.mult - p.stake;
+
+            return (
+              <div key={p.id} className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <Link
+                    to="/market/$id"
+                    params={{ id: p.marketId }}
+                    className="text-xs font-bold text-foreground hover:text-primary transition-colors line-clamp-2 leading-snug"
+                  >
+                    {p.title}
+                  </Link>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase",
+                      p.status === "open"
+                        ? "bg-primary/10 text-primary"
+                        : won
+                        ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+                        : lost
+                        ? "bg-rose-500/15 text-rose-500 border border-rose-500/30"
+                        : "bg-muted text-muted-foreground"
+                    )}
+                  >
+                    {p.status}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/40 p-2 text-center text-xs">
+                  <div>
+                    <span className="block text-[10px] text-muted-foreground">Pick</span>
+                    <span className="font-bold text-foreground truncate block">{p.outcome}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-muted-foreground">Stake</span>
+                    <span className="font-mono font-bold text-foreground">{fmtKES(p.stake)}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-muted-foreground">
+                      {p.status === "open" ? "Est. Payout" : "Net Profit"}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-mono font-bold",
+                        p.status === "open" ? "text-primary" : won ? "text-up" : lost ? "text-down" : "text-muted-foreground"
+                      )}
+                    >
+                      {p.status === "open"
+                        ? fmtKES(p.stake * p.mult)
+                        : `${profit >= 0 ? "+" : "−"}${fmtKES(Math.abs(profit))}`}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-0.5">
+                  <span>Multiplier: <strong className="text-foreground">{p.mult.toFixed(2)}x</strong></span>
+                  <span>
+                    {p.status === "open"
+                      ? `Resolves in ${fmtResolveEta(positionResolveAt(p) - now)}`
+                      : fmtDateTime(p.settledAt ?? p.placedAt ?? 0)}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop View: Clean Table */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr className="border-b">
+                <th className="px-4 py-2 font-medium">Market</th>
+                <th className="px-2 py-2 font-medium">Pick</th>
+                <th className="px-2 py-2 text-right font-medium">Amount</th>
+                <th className="px-2 py-2 text-right font-medium">Mult</th>
+                <th className="px-2 py-2 text-right font-medium">Payout</th>
+                <th className="px-2 py-2 text-right font-medium">Profit</th>
+                <th className="px-4 py-2 text-right font-medium">Resolves / Settled</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleRows.map((p) => {
+                const won = p.status === "won";
+                const lost = p.status === "lost";
+                const profit = lost ? -p.stake : p.stake * p.mult - p.stake;
+
+                return (
+                  <tr key={p.id} className="border-b last:border-0">
+                    <td className="max-w-64 truncate px-4 py-3">
+                      <Link to="/market/$id" params={{ id: p.marketId }} className="hover:text-primary hover:underline">
+                        {p.title}
+                      </Link>
+                    </td>
+                    <td className="px-2 py-3 font-medium">{p.outcome}</td>
+                    <td className="num px-2 py-3 text-right">{fmtKES(p.stake)}</td>
+                    <td className="num px-2 py-3 text-right">{p.mult.toFixed(2)}x</td>
+                    <td className={cn("num px-2 py-3 text-right font-bold", lost ? "text-down" : "text-up")}>
+                      {lost ? `Loss -${fmtKES(p.stake)}` : won ? `Profit +${fmtKES(p.stake * p.mult - p.stake)}` : fmtKES(p.stake * p.mult)}
+                    </td>
+                    <td className="num px-2 py-3 text-right">
+                      <span className={cn("font-bold", lost ? "text-down" : won ? "text-up" : "text-muted-foreground")}>
+                        {profit >= 0 ? "+" : "−"}{fmtKES(Math.abs(profit))}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs">
+                      {p.status === "open" ? (
+                        <span className="num text-muted-foreground">in {fmtResolveEta(positionResolveAt(p) - now)}</span>
+                      ) : (
+                        <span className={cn("inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold", won ? "bg-emerald-500/15 text-emerald-400" : "bg-orange-500/15 text-orange-400")}>
+                          {won ? "Won" : "Lost"}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Minimizer Toggle for large lists */}
+        {rows.length > 4 && (
+          <div className="border-t border-border/60 p-2 text-center">
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
+            >
+              <span>{expanded ? "Show less" : `Show all ${rows.length} positions`}</span>
+              {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+
   return (
     <div className="mx-auto max-w-5xl space-y-5 px-3 pt-4 md:px-6 md:pt-6">
       <h1 className="text-2xl font-bold">Portfolio</h1>
@@ -185,14 +250,14 @@ function Portfolio() {
       <section className="rounded-xl border bg-card">
         <p className="border-b px-4 py-3 text-sm font-semibold">Active positions</p>
         {open.length ? (
-          <Table rows={open} />
+          <PositionList rows={open} /> 
         ) : (
           <p className="p-5 text-sm text-muted-foreground">No open positions.</p>
         )}
       </section>
       <section className="rounded-xl border bg-card">
         <p className="border-b px-4 py-3 text-sm font-semibold">Settled</p>
-        <Table rows={settled} />
+        <PositionList rows={settled} />
       </section>
     </div>
   );
