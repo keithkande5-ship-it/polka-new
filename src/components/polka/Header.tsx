@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bell, Home, Search, Zap, LineChart, Trophy, Smartphone, Plus, Gift } from "lucide-react";
+import { Bell, Home, Search, Zap, LineChart, Trophy, Smartphone, Plus, Gift, Menu } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useStore } from "@/lib/store";
 import { fmtKES, getMarket, useMarketsVersion } from "@/lib/markets";
