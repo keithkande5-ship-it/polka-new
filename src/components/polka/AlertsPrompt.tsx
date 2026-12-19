@@ -7,9 +7,7 @@ import { pushSupported, isStandalone, isIOS, getSubscription, enablePush } from 
 import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
 
 // Asks signed-in traders to turn on alerts (and install the app when the phone allows it).
-// If they close it, it waits 3 days before asking again.
 const KEY = "polka-alerts-prompt-dismissed";
-const WAIT_DAYS = 3;
 
 export function AlertsPrompt() {
   const { user } = useStore();
@@ -25,8 +23,8 @@ export function AlertsPrompt() {
       return;
     }
     if (window.self !== window.top) return; // hidden inside the Lovable editor preview
-    const last = Number(localStorage.getItem(KEY) || 0);
-    if (Date.now() - last < WAIT_DAYS * 86400000) return;
+       // Persist prompt until user grants notification permissions or installs the app
+    if (Notification.permission === "granted") return;
     const ios = isIOS() && !isStandalone();
     setIosNeedsInstall(ios);
     setInstallable(canInstall());
