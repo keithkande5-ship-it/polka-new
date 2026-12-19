@@ -158,21 +158,28 @@ export function Header() {
                   )}
                 />
               </Link>
-             <Link
+                         <Link
                 to="/wallet"
-                className="flex items-baseline gap-1 px-1 py-0.5 text-xs sm:text-sm md:text-base font-black font-mono text-emerald-500 hover:underline transition-all"
+                className={cn(
+                  "flex items-baseline gap-1 px-1 py-0.5 text-xs sm:text-sm md:text-base font-black font-mono hover:underline transition-all",
+                  balance < 10 ? "text-rose-500 dark:text-rose-400" : "text-emerald-500"
+                )}
                 title="View Wallet & Cashier"
               >
-                <span className="text-[11px] font-bold text-emerald-600/80 dark:text-emerald-400/80">Bal</span>
+                <span className={cn("text-[11px] font-bold", balance < 10 ? "text-rose-600/80 dark:text-rose-400/80" : "text-emerald-600/80 dark:text-emerald-400/80")}>Bal</span>
                 <Odometer value={balance} format={(v) => fmtKES(v, 2)} />
               </Link>
               <button
                 onClick={() => openCashier("deposit")}
-                className="flex h-8 sm:h-9 items-center justify-center rounded-lg bg-emerald-500 hover:bg-emerald-600 active:translate-y-0.5 text-white font-black px-3.5 text-xs sm:text-sm shadow-[0_3px_0_0_#059669] active:shadow-[0_1px_0_0_#059669] transition-all cursor-pointer"
+                className={cn(
+                  "flex h-8 sm:h-9 items-center justify-center rounded-lg bg-emerald-500 hover:bg-emerald-600 active:translate-y-0.5 text-white font-black px-3.5 text-xs sm:text-sm shadow-[0_3px_0_0_#059669] active:shadow-[0_1px_0_0_#059669] transition-all cursor-pointer",
+                  balance < 10 && "animate-[bounce_2s_infinite] ring-2 ring-emerald-400/50"
+                )}
                 title="Quick M-Pesa Deposit"
               >
                 Deposit
               </button>
+
               <Bellbox />
 
             </>
