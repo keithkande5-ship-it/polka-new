@@ -417,3 +417,14 @@
     animation: shimmer-wave 1.4s infinite;
   }
 }
+/* Fluid mobile screen scaling: prevents text clipping and horizontal stretch */
+@media (max-width: 640px) {
+  html {
+    font-size: clamp(14px, 3.8vw, 16px);
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  body {
+    overflow-x: hidden;
+  }
+}
