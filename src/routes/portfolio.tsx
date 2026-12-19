@@ -223,11 +223,13 @@ function Portfolio() {
               {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
             </button>
           </div>
-        )}
+              )}
       </div>
     );
+  };
 
   return (
+
     <div className="mx-auto max-w-5xl space-y-5 px-3 pt-4 md:px-6 md:pt-6">
       <h1 className="text-2xl font-bold">Portfolio</h1>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
