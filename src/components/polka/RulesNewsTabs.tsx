@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BadgeCheck, ExternalLink, ShieldCheck, CheckCircle2, Clock, Landmark, Coins } from "lucide-react";
+import { BadgeCheck, ExternalLink, ShieldCheck, CheckCircle2, Clock, Landmark, Coins, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type News = { title: string; url: string; source: string; ago: string };
@@ -24,7 +24,6 @@ export function RulesNewsTabs({
     { id: "status" as const, label: "Market Status" },
   ];
 
-  // 4-stage lifecycle tracker
   const steps = [
     { id: "open", label: "Open for Trading", icon: Clock },
     { id: "close", label: "Trading Concluded", icon: Landmark },
@@ -36,7 +35,7 @@ export function RulesNewsTabs({
     status === "resolved" ? 3 : status === "disputed" || status === "closed" ? 1 : 0;
 
   return (
-    <section className="rounded-xl border bg-card p-4">
+    <section className="rounded-xl border bg-card p-4 transition-all">
       <div role="tablist" className="flex gap-6 border-b">
         {tabs.map((t) => (
           <button
@@ -45,10 +44,9 @@ export function RulesNewsTabs({
             aria-selected={tab === t.id}
             onClick={() => {
               setTab(t.id);
-              setOpen(false);
             }}
             className={cn(
-              "-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors",
+              "-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors cursor-pointer",
               tab === t.id
                 ? "border-primary text-foreground font-bold"
                 : "border-transparent text-muted-foreground hover:text-foreground"
@@ -59,10 +57,15 @@ export function RulesNewsTabs({
         ))}
       </div>
 
-      <div className={cn("relative mt-3 overflow-hidden transition-[max-height] duration-300", open ? "max-h-[2000px]" : "max-h-56")}>
+      <div
+        className={cn(
+          "relative mt-3 overflow-hidden transition-[max-height] duration-300 ease-in-out",
+          open ? "max-h-[1200px]" : "max-h-36"
+        )}
+      >
         {tab === "rules" ? (
           <div>
-            <p className="flex items-start gap-2 text-sm text-muted-foreground">
+            <p className="flex items-start gap-2 text-sm text-muted-foreground leading-relaxed">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-up" />
               <span className="whitespace-pre-line">{rules}</span>
             </p>
@@ -73,9 +76,9 @@ export function RulesNewsTabs({
           </div>
         ) : tab === "news" ? (
           news.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No verified news yet.</p>
+            <p className="text-sm text-muted-foreground py-2">No verified news yet.</p>
           ) : (
-            <div className="divide-y">
+            <div className="divide-y divide-border/60">
               {news.map((n) => (
                 <a key={n.title} href={n.url} target="_blank" rel="noreferrer" className="group block py-2.5">
                   <div className="flex items-center gap-2 text-xs">
@@ -84,13 +87,12 @@ export function RulesNewsTabs({
                     <span className="text-muted-foreground">{n.ago}</span>
                     <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100" />
                   </div>
-                  <p className="mt-0.5 text-sm group-hover:underline">{n.title}</p>
+                  <p className="mt-0.5 text-sm group-hover:underline text-foreground">{n.title}</p>
                 </a>
               ))}
             </div>
           )
         ) : (
-          /* Market Status Lifecycle Stepper */
           <div className="py-2 space-y-4">
             <div className="relative flex items-center justify-between">
               <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-0.5 bg-border -z-0" />
@@ -129,13 +131,21 @@ export function RulesNewsTabs({
             </p>
           </div>
         )}
+
+        {/* Gradient fade mask when collapsed */}
+        {!open && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-card via-card/80 to-transparent" />
+        )}
       </div>
 
-      {tab !== "status" && (
-        <button onClick={() => setOpen((o) => !o)} className="mt-2 text-xs font-semibold text-primary hover:underline">
-          {open ? "Show less" : "View more"}
-        </button>
-      )}
+      {/* Working Expander & Shrinker Toggle Button */}
+      <button
+        onClick={() => setOpen((prev) => !prev)}
+        className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
+      >
+        <span>{open ? "Show less" : "View full details"}</span>
+        {open ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+      </button>
     </section>
   );
 }
