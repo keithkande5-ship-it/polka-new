@@ -298,41 +298,7 @@ export function Cashier() {
           <p className="num text-sm">Balance {fmtKES(balance, 2)}</p>
         </SheetHeader>
       
-      <div className="flex rounded-xl bg-secondary p-1 text-xs font-bold">
-        <button
-          onClick={() => setView("deposit")}
-          className={cn(
-            "flex-1 rounded-lg py-2 transition-all",
-            view === "deposit"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Deposit (M-Pesa)
-        </button>
-        <button
-          onClick={() => setView("withdraw")}
-          className={cn(
-            "flex-1 rounded-lg py-2 transition-all",
-            view === "withdraw"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Withdraw
-        </button>
-        <button
-          onClick={() => setView("history")}
-          className={cn(
-            "px-3 rounded-lg py-2 transition-all",
-            view === "history"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          History
-        </button>
-      </div>
+  
 
         <div className="space-y-4 p-5">
           <div className="grid grid-cols-3 gap-2">
