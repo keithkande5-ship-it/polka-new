@@ -114,24 +114,26 @@ export function Header() {
         <Link to="/" className="min-w-0 shrink-0" aria-label="Polka home">
           <Logo size={26} className="max-w-[85px] md:max-w-[105px]" />
         </Link>
-        <nav className="ml-4 hidden items-center gap-1 md:flex">
+               <nav className="ml-6 hidden items-center gap-1.5 md:flex">
           {nav.map((n) => (
             <Link
               key={n.to}
               to={n.to}
               activeOptions={{ exact: n.to === "/" }}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                "flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all",
                 n.to === "/rewards"
                   ? "text-rewards hover:bg-rewards/10"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
               )}
               activeProps={{
-                className: n.to === "/rewards" ? "bg-rewards/15 text-rewards font-semibold" : "text-primary! bg-primary/10",
+                className: n.to === "/rewards" ? "bg-rewards/15 text-rewards font-bold" : "bg-primary/10 text-primary font-bold",
               }}
             >
-              {n.to === "/rewards" && (
-                <Gift className="h-4 w-4 animate-[bounce_2.5s_infinite] text-rewards" />
+              {n.to === "/rewards" ? (
+                <Gift className="h-3.5 w-3.5 animate-[bounce_2.5s_infinite] text-rewards" />
+              ) : (
+                <n.icon className="h-3.5 w-3.5 opacity-70" />
               )}
               {n.label}
             </Link>
@@ -156,23 +158,23 @@ export function Header() {
                   )}
                 />
               </Link>
-              <button
-                onClick={() => openCashier()}
-                className="btn-3d flex h-9 items-center gap-1.5 rounded-lg bg-secondary pl-2.5 pr-1 text-sm font-semibold"
+             <Link
+                to="/wallet"
+                className="flex items-baseline gap-1 px-1 py-0.5 text-xs sm:text-sm md:text-base font-black font-mono text-emerald-500 hover:underline transition-all"
+                title="View Wallet & Cashier"
               >
-                <Odometer value={balance} format={(v) => fmtKES(v)} />
-                <span className="grid h-7 w-7 place-items-center rounded-md bg-primary text-primary-foreground">
-                  <Plus className="h-4 w-4" />
-                </span>
+                <span className="text-[11px] font-bold text-emerald-600/80 dark:text-emerald-400/80">Bal</span>
+                <Odometer value={balance} format={(v) => fmtKES(v, 2)} />
+              </Link>
+              <button
+                onClick={() => openCashier("deposit")}
+                className="flex h-8 sm:h-9 items-center justify-center rounded-lg bg-emerald-500 hover:bg-emerald-600 active:translate-y-0.5 text-white font-black px-3.5 text-xs sm:text-sm shadow-[0_3px_0_0_#059669] active:shadow-[0_1px_0_0_#059669] transition-all cursor-pointer"
+                title="Quick M-Pesa Deposit"
+              >
+                Deposit
               </button>
               <Bellbox />
-              <button
-                aria-label="Account"
-                onClick={() => setProfileOpen(true)}
-                className="grid h-9 w-9 place-items-center rounded-full bg-primary/20 text-sm font-bold text-primary"
-              >
-                <Avatar handle={user.handle} preset={user.avatar} size="h-9 w-9" />
-              </button>
+
             </>
           ) : (
             <>
@@ -196,12 +198,13 @@ export function Header() {
 
 export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const { positions } = useStore();
+  const { positions, setProfileOpen } = useStore();
   const openStake = positions
     .filter((p) => p.status === "open")
     .reduce((a, p) => a + p.stake, 0);
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+
       {nav.map((n) => {
         const active =
           n.to === "/" ? path === "/" || path.startsWith("/market") : path.startsWith(n.to);
@@ -231,8 +234,16 @@ export function BottomNav() {
             )}
             {n.label}
           </Link>
-        );
+               );
       })}
+      <button
+        onClick={() => setProfileOpen(true)}
+        className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+      >
+        <Menu className="h-5 w-5" />
+        Menu
+      </button>
     </nav>
+
   );
 }
