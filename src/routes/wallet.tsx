@@ -11,14 +11,18 @@ import {
   Coins,
   Pencil,
   Zap,
+  ChevronDown,
+  ChevronUp,
+  X,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { fmtKES } from "@/lib/markets";
 import { Odometer } from "@/components/polka/Odometer";
 import { normalizePhone, cashierQuote } from "@/lib/trading-rules";
-import { startDeposit, startWithdrawal } from "@/lib/cashier.functions";
+import { startDeposit, startWithdrawal, checkCashier } from "@/lib/cashier.functions";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/wallet")({
   validateSearch: (search: Record<string, unknown>): { tab?: "deposit" | "withdraw" | "history" } => ({
