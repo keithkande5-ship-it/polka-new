@@ -10,8 +10,9 @@ export type Asset = {
 };
 
 export const assets: Asset[] = [
-  { sym: "BTC", name: "Bitcoin", binance: "btcusdt", seed: 108_000, decimals: 2 },
-  { sym: "ETH", name: "Ethereum", binance: "ethusdt", seed: 3_900, decimals: 2 },
+  export const assets: Asset[] = [
+  { sym: "BTC", name: "Bitcoin", binance: "btcusdt", seed: 88_500, decimals: 2 },
+  { sym: "ETH", name: "Ethereum", binance: "ethusdt", seed: 3_200, decimals: 2 },
   { sym: "SOL", name: "Solana", binance: "solusdt", seed: 185, decimals: 3 },
   { sym: "BNB", name: "BNB", binance: "bnbusdt", seed: 1_100, decimals: 2 },
   { sym: "XRP", name: "XRP", binance: "xrpusdt", seed: 2.4, decimals: 4 },
