@@ -166,69 +166,9 @@ function Home() {
         {/* Derby Slideshow Banner */}
         <PromoBanner />
 
-        {/* 2. Borderless Minimalist Search Bar */}
-        <div className="relative flex items-center rounded-xl bg-muted/40 hover:bg-muted/60 px-3.5 py-2 transition-colors focus-within:bg-card focus-within:ring-1 focus-within:ring-primary/40 shadow-xs">
-          <Search className="h-4 w-4 text-muted-foreground mr-2.5 shrink-0" />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search markets, politics, sports, crypto…"
-            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="text-xs text-muted-foreground hover:text-foreground px-1 font-semibold"
-            >
-              Clear
-            </button>
-          )}
-        </div>
+               {/* Clean separation for Market Feed */}
+        <div className="h-1" />
 
-      
-
-      
-
-        {/* 3. Markets Controller (Status Tabs + Sort Controls) */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
-          {/* Status Tabs */}
-          <div className="flex gap-1 bg-secondary p-1 rounded-xl text-xs font-semibold self-start">
-            {(["active", "closed", "disputed", "resolved"] as StatusTab[]).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setStatus(tab)}
-                className={cn(
-                  "capitalize rounded-lg px-3 py-1.5 transition-all",
-                  status === tab
-                    ? "bg-card text-foreground shadow-sm font-bold"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          {/* Sort Controls */}
-          <div className="flex items-center gap-1 text-xs self-end sm:self-center">
-            <span className="text-muted-foreground mr-1">Sort by:</span>
-            {(["closing", "trending", "new"] as SortOption[]).map((s) => (
-
-              <button
-                key={s}
-                onClick={() => setSort(s)}
-                className={cn(
-                  "capitalize rounded-md px-2 py-1 transition-colors",
-                  sort === s
-                    ? "bg-primary/15 text-primary font-bold"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
 
               {/* 4. Responsive Market Cards Grid */}
                   {initialLoading && markets.length === 0 && !showFlashCard ? (
