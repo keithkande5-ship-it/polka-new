@@ -1,5 +1,7 @@
 import { EatDriver } from "@/components/polka/EatPanels";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DesktopSidebar } from "@/components/polka/DesktopSidebar";
+
 import {
   Outlet,
   createRootRouteWithContext,
