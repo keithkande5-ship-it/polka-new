@@ -51,8 +51,9 @@ export function TradePanel({
   const blocked = !canBuy(positions, m.id, o.label);
   const idx = m.outcomes.indexOf(o);
   const binary = m.outcomes.length === 2;
-  const quote = safeQuote(stake, o.prob, m.volume, getRake());
-  const mult = stake > 0 ? quote.mult : toMultiplier(o.prob);
+  const rake = getRake();
+  const quote = safeQuote(stake, o.prob, m.volume, rake);
+  const mult = stake > 0 ? quote.mult : toMultiplier(o.prob, rake);
   const win = stake > 0 ? quote.payout : payout(stake, mult);
   const short = !!user && stake > balance;
 
