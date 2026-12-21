@@ -100,11 +100,13 @@ export type Market = {
 
 
 
-/** Decimal multiplier from implied probability. */
-export function toMultiplier(prob: number): number {
-  if (prob <= 0) return 0;
-  return Math.round((1 / prob) * 100) / 100;
+/** Decimal multiplier from implied probability incorporating net pool rake (8%). */
+export function toMultiplier(prob: number, rakePct = 0.08): number {
+  if (prob <= 0) return 1.01;
+  const net = (1 - rakePct) / prob;
+  return Math.max(1.02, Math.round(net * 100) / 100);
 }
+
 
 export function payout(stake: number, multiplier: number): number {
   return Math.round(stake * multiplier * 100) / 100;
