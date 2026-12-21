@@ -211,13 +211,14 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <StoreProvider>
-        <StatusBanner />
-        {!operator && <Header />}
-        <main className={operator ? "" : "pb-20 md:pb-10"}>
-          <Outlet />
-          <EatDriver />
-          {!operator && <Footer />}
-        </main>
+  <StatusBanner />
+  {!operator && <DesktopSidebar />}
+  {!operator && <Header />}
+  <main className={operator ? "" : "pb-20 md:pb-10 md:pl-56 transition-all duration-300"}>
+    <Outlet />
+    <EatDriver />
+    {!operator && <Footer />}
+  </main>
         {!operator && <BottomNav />}
         <TradeSheet />
         <ProfileDrawer />
