@@ -114,7 +114,7 @@ export function Header() {
         <Link to="/" className="min-w-0 shrink-0" aria-label="Polka home">
           <Logo size={26} className="max-w-[85px] md:max-w-[105px]" />
         </Link>
-               <nav className="ml-6 hidden items-center gap-1.5 md:flex">
+                <nav className="ml-6 hidden">
           {nav.map((n) => (
             <Link
               key={n.to}
