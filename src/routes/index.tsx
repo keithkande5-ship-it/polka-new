@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, useMemo } from "react";
-import { FlashWidget } from "@/components/polka/FlashWidget";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Flame, TrendingUp, Clock, HelpCircle, ShieldAlert, ChevronRight } from "lucide-react";
 import { markets, useCategories, useMarketsVersion, type Market } from "@/lib/markets";
@@ -208,7 +207,7 @@ function Home() {
             {status === "active" && !searchQuery && (
               <ComboDerbyCard />
             )}
-            {showFlashCard && <FlashWidget />}
+          
           
             {filteredMarkets.map((m) => (
               <MarketCard key={m.id} m={m} />
