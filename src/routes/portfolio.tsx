@@ -6,7 +6,10 @@ import { useStore } from "@/lib/store";
 import { StepChart } from "@/components/polka/StepChart";
 import { Btn3D } from "@/components/polka/ui";
 import { cn } from "@/lib/utils";
-import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, Trophy, Share2 } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { fireConfetti } from "@/lib/confetti";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -32,6 +35,25 @@ function Portfolio() {
     (s, p) => s + (p.status === "won" ? p.stake * p.mult - p.stake : -p.stake),
     0,
   );
+    const confettiFired = useRef(false);
+  useEffect(() => {
+    if (!confettiFired.current && settled.some((p) => p.status === "won")) {
+      confettiFired.current = true;
+      fireConfetti(120);
+    }
+  }, [settled]);
+
+  const handleShareWin = (p: (typeof positions)[0]) => {
+    const profit = p.stake * p.mult - p.stake;
+    const text = `🎉 I just won ${fmtKES(p.stake * p.mult)} (+${fmtKES(profit)} profit) on Polka predicting "${p.title}"! 🚀 Check it out: https://polka.co.ke/market/${p.marketId}`;
+    if (navigator.share) {
+      navigator.share({ title: "I won on Polka!", text }).catch(() => {});
+    } else {
+      void navigator.clipboard.writeText(text);
+      toast.success("Win share link copied to clipboard!");
+    }
+  };
+
   const pnlData = useMemo(() => {
     let running = 0;
     const nowMs = Date.now();
@@ -108,16 +130,34 @@ function Portfolio() {
                       "shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase",
                       p.status === "open"
                         ? "bg-primary/10 text-primary"
-                        : won
-                        ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+                                              : won
+                        ? "bg-emerald-500/20 text-emerald-500 border border-emerald-500/40"
                         : lost
                         ? "bg-rose-500/15 text-rose-500 border border-rose-500/30"
                         : "bg-muted text-muted-foreground"
                     )}
                   >
-                    {p.status}
+                    {won ? "You Won! 🎉" : p.status}
                   </span>
                 </div>
+
+                {won && (
+                  <div className="flex items-center justify-between rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-1.5 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-emerald-500">
+                      <Trophy className="size-3.5" />
+                      <span>Payout: {fmtKES(p.stake * p.mult)}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleShareWin(p)}
+                      className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-[11px] font-bold text-white shadow hover:bg-emerald-500 transition-colors"
+                    >
+                      <Share2 className="size-3" />
+                      <span>Share Win</span>
+                    </button>
+                  </div>
+                )}
+
 
                 <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/40 p-2 text-center text-xs">
                   <div>
@@ -200,9 +240,22 @@ function Portfolio() {
                       {p.status === "open" ? (
                         <span className="num text-muted-foreground">in {fmtResolveEta(positionResolveAt(p) - now)}</span>
                       ) : (
-                        <span className={cn("inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold", won ? "bg-emerald-500/15 text-emerald-400" : "bg-orange-500/15 text-orange-400")}>
-                          {won ? "Won" : "Lost"}
-                        </span>
+                           <div className="inline-flex items-center gap-2 justify-end">
+                          <span className={cn("inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold", won ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-orange-500/15 text-orange-400")}>
+                            {won ? "You Won! 🎉" : "Lost"}
+                          </span>
+                          {won && (
+                            <button
+                              type="button"
+                              onClick={() => handleShareWin(p)}
+                              className="inline-flex items-center gap-1 rounded bg-emerald-600/80 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-emerald-600"
+                            >
+                              <Share2 className="size-2.5" />
+                              <span>Share</span>
+                            </button>
+                          )}
+                        </div>
+
                       )}
                     </td>
                   </tr>
