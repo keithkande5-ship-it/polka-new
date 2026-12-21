@@ -655,14 +655,28 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                 )}
                 <span>{m.category}</span>
 
-                <span className="flex items-center gap-1.5">
-                  Ends <Countdown closesAt={m.closesAt} label={m.endsLabel} />
-                  {m.closesAt && (
-                    <span className="text-foreground/70 font-semibold">
-                      ({new Date(m.closesAt).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", hour12: false })} EAT)
-                    </span>
-                  )}
-                </span>
+                                {m.resolved || m.state === "settled" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                    Resolved · {m.winningOutcome ?? "Settled"} ⚖
+                  </span>
+                ) : m.state === "proposed" || m.state === "disputed" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                    Disputed ⚖
+                  </span>
+                ) : m.state === "closed" || (Boolean(m.closesAt) && m.closesAt! <= Date.now()) ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                    Closed
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1.5">
+                    Ends <Countdown closesAt={m.closesAt} label={m.endsLabel} />
+                    {m.closesAt && (
+                      <span className="text-foreground/70 font-semibold">
+                        ({new Date(m.closesAt).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", hour12: false })} EAT)
+                      </span>
+                    )}
+                  </span>
+                )}
               </div>
 
             </div>
