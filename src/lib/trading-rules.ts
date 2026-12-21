@@ -284,10 +284,10 @@ export function opsTapSequence(taps: number[], now: number) {
  * Returns the effective multiplier and payout for the order ticket.
  */
 export function safeQuote(stake: number, prob: number, pool: number, rakePct = DEFAULT_RAKE) {
-  const spot = prob > 0 ? 1 / prob : 0;
-  if (stake <= 0 || spot <= 0) return { mult: Math.round(spot * 100) / 100, payout: 0, capped: false };
+  const netSpot = prob > 0 ? Math.max(1.02, Math.round(((1 - rakePct) / prob) * 100) / 100) : 1.01;
+  if (stake <= 0) return { mult: netSpot, payout: 0, capped: false };
   const cap = (Math.max(0, pool) + stake) * (1 - rakePct);
-  const raw = stake * spot;
+  const raw = stake * netSpot;
   const pay = Math.max(stake, Math.min(raw, cap));
   const mult = Math.round((pay / stake) * 100) / 100;
   return { mult, payout: Math.round(stake * mult * 100) / 100, capped: raw > cap };
