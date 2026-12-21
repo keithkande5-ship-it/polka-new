@@ -1,4 +1,6 @@
 import whatsappAsset from "@/assets/whatsapp.jpeg.asset.json";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Image as ImageIcon } from "lucide-react";
 import { useLiveCryptoPrice } from "@/lib/crypto";
 import xAsset from "@/assets/x.png.asset.json";
 import telegramAsset from "@/assets/telegram.png.asset.json";
@@ -133,8 +135,24 @@ function CommentItem({ c, depth = 0, marketId, onReply }: { c: Comment; depth?: 
   const { setPublicTrader, user, openAuth } = useStore();
   const [reply, setReply] = useState("");
   const [replying, setReplying] = useState(false);
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem(`polka_like_${c.id}`) === "true";
+  });
+  const [likeCount, setLikeCount] = useState(c.likes);
+
+  const toggleLike = () => {
+    if (!user) return openAuth();
+    const next = !liked;
+    setLiked(next);
+    setLikeCount((prev) => prev + (next ? 1 : -1));
+    localStorage.setItem(`polka_like_${c.id}`, String(next));
+  };
+
   const yes = c.stake && ["Yes", "Kenya", "Ruto", "Gor", "Arsenal"].includes(c.stake.side);
+  const gifMatch = c.text.match(/\[gif:(https?:\/\/[^\]]+)\]/);
+  const cleanText = c.text.replace(/\[gif:https?:\/\/[^\]]+\]/, "").trim();
+
   return (
     <div className={cn(depth > 0 && "ml-4 border-l pl-4")}>
       <div className="py-3">
@@ -163,17 +181,19 @@ function CommentItem({ c, depth = 0, marketId, onReply }: { c: Comment; depth?: 
           )}
           <span className="text-xs text-muted-foreground">{c.ago}</span>
         </div>
-        <p className="mt-1.5 pl-8 text-sm text-foreground/90">{c.text}</p>
+        {cleanText && <p className="mt-1.5 pl-8 text-sm text-foreground/90">{cleanText}</p>}
+        {gifMatch?.[1] && (
+          <div className="mt-2 pl-8 max-w-xs overflow-hidden rounded-xl border border-border/50">
+            <img src={gifMatch[1]} alt="GIF" className="w-full h-auto object-cover max-h-48" loading="lazy" />
+          </div>
+        )}
         <div className="mt-1.5 flex gap-4 pl-8 text-xs text-muted-foreground">
           <button
-            onClick={() => {
-              if (!user) return openAuth();
-              setLiked((v) => !v);
-            }}
-            className="flex items-center gap-1 hover:text-foreground"
+            onClick={toggleLike}
+            className={cn("flex items-center gap-1 transition-colors", liked ? "text-primary font-bold" : "hover:text-foreground")}
           >
-            <ThumbsUp className="h-3.5 w-3.5" />{" "}
-            <span className="num">{c.likes + (liked ? 1 : 0)}</span>
+            <ThumbsUp className={cn("h-3.5 w-3.5", liked && "fill-primary")} />{" "}
+            <span className="num">{likeCount}</span>
           </button>
           <button
             onClick={() => {
