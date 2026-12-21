@@ -221,9 +221,10 @@ export function Cashier() {
             kind: "withdraw",
             amount: quoted.amount,
             at: Date.now(),
-            receipt: autoDispatched ? "DISPATCHED" : "PENDING_REVIEW",
-            status: autoDispatched ? "processing" : "pending",
+            receipt: autoDispatched ? "B2C Paid" : "PENDING_REVIEW",
+            status: autoDispatched ? "completed" : "pending",
           });
+
           pushNotif({
             kind: "mpesa",
             title: autoDispatched ? "Withdrawal sent" : "Withdrawal requested",
