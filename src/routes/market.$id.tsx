@@ -610,11 +610,18 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         {m.sport ? (
           <div>
              <div className="num flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-              {m.sport.liveMin !== undefined && state === "open" ? (
+            {m.resolved || m.state === "settled" ? (
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">Resolved · {m.winningOutcome ?? "FT"} ⚖</span>
+              ) : m.state === "proposed" || m.state === "disputed" ? (
+                <span className="font-bold text-amber-500">Disputed ⚖</span>
+              ) : m.state === "closed" || (Boolean(m.closesAt) && m.closesAt! <= Date.now()) ? (
+                <span className="font-bold text-rose-500">Match Ended · Closed</span>
+              ) : m.sport.liveMin !== undefined && state === "open" ? (
                 <span className="font-bold text-up">● LIVE {m.sport.liveMin}&apos;</span>
               ) : (
                 <Countdown closesAt={m.closesAt} label={m.endsLabel} />
               )}
+
               {m.volume >= 1000 && (
                 <>
                   <span>·</span>
