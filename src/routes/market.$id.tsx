@@ -324,8 +324,11 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
   const [shareOpen, setShareOpen] = useState(false);
   const [disputeOpen, setDisputeOpen] = useState(false);
   const [dispute, setDispute] = useState({ reason: "", proof: "" });
-   const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState("");
+  const [gifOpen, setGifOpen] = useState(false);
+  const [gifSearch, setGifSearch] = useState("");
   const [comments, setComments] = useState(m?.comments ?? []);
+
   const [resolutionModalOpen, setResolutionModalOpen] = useState(false);
   const [resOutcome, setResOutcome] = useState("");
   const [resProof, setResProof] = useState("");
