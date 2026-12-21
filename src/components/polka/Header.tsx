@@ -109,79 +109,39 @@ export function Header() {
   );
   const openPnl = openValue - openPositions.reduce((a, p) => a + p.stake, 0);
   return (
-       <header className="sticky top-0 z-40 h-14 border-b border-border/60 bg-gradient-to-b from-background via-background/95 to-background/90 backdrop-blur-xl shadow-sm shadow-black/5 dark:shadow-black/20">
-      <div className="mx-auto grid h-14 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 md:flex md:gap-3 md:px-6">
+         <header className="sticky top-0 z-40 h-14 border-b border-border/60 bg-gradient-to-b from-background via-background/95 to-background/90 backdrop-blur-xl shadow-sm shadow-black/5 dark:shadow-black/20">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 md:px-6">
+        {/* Top Left: Polka Logo */}
         <Link to="/" className="min-w-0 shrink-0" aria-label="Polka home">
           <Logo size={26} className="max-w-[85px] md:max-w-[105px]" />
         </Link>
-                <nav className="ml-6 hidden">
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              activeOptions={{ exact: n.to === "/" }}
-              className={cn(
-                "flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all",
-                n.to === "/rewards"
-                  ? "text-rewards hover:bg-rewards/10"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              )}
-              activeProps={{
-                className: n.to === "/rewards" ? "bg-rewards/15 text-rewards font-bold" : "bg-primary/10 text-primary font-bold",
-              }}
-            >
-              {n.to === "/rewards" ? (
-                <Gift className="h-3.5 w-3.5 animate-[bounce_2.5s_infinite] text-rewards" />
-              ) : (
-                <n.icon className="h-3.5 w-3.5 opacity-70" />
-              )}
-              {n.label}
-            </Link>
-          ))}
-        </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
-          <MobileOddsToggle />
-          <div className="hidden sm:block">
-            <OddsToggle />
-          </div>
+        {/* Top Right: Only Open Positions, Notifications & Hamburger Menu (Logged out keeps Log in / Sign up) */}
+        <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
           {user ? (
             <>
-              <Link to="/portfolio" className="hidden text-right text-xs lg:block">
-                <span className="text-muted-foreground">Open Positions</span>
+              <Link to="/portfolio" className="text-right text-xs">
+                <span className="text-muted-foreground block text-[10px] leading-tight">Open Positions</span>
                 <Odometer
                   value={openValue}
                   format={(v) => fmtKES(v, 2)}
                   className={cn(
-                    "block",
+                    "block font-mono font-bold text-xs sm:text-sm",
                     openPnl > 0.01 ? "text-up" : openPnl < -0.01 ? "text-down" : "text-foreground",
                   )}
                 />
               </Link>
-                         <Link
-                to="/wallet"
-                className={cn(
-                  "flex items-baseline gap-1 px-1 py-0.5 text-xs sm:text-sm md:text-base font-black font-mono hover:underline transition-all",
-                  balance < 10 ? "text-rose-500 dark:text-rose-400" : "text-emerald-500"
-                )}
-                title="View Wallet & Cashier"
-              >
-                <span className={cn("text-[11px] font-bold", balance < 10 ? "text-rose-600/80 dark:text-rose-400/80" : "text-emerald-600/80 dark:text-emerald-400/80")}>Bal</span>
-                <Odometer value={balance} format={(v) => fmtKES(v, 2)} />
-              </Link>
-              <button
-                onClick={() => openCashier("deposit")}
-                className={cn(
-                  "flex h-8 sm:h-9 items-center justify-center rounded-lg bg-emerald-500 hover:bg-emerald-600 active:translate-y-0.5 text-white font-black px-3.5 text-xs sm:text-sm shadow-[0_3px_0_0_#059669] active:shadow-[0_1px_0_0_#059669] transition-all cursor-pointer",
-                  balance < 10 && "animate-[bounce_2s_infinite] ring-2 ring-emerald-400/50"
-                )}
-                title="Quick M-Pesa Deposit"
-              >
-                Deposit
-              </button>
 
               <Bellbox />
 
+              <button
+                onClick={() => setProfileOpen(true)}
+                aria-label="Open menu"
+                className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
+                title="Menu"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
             </>
           ) : (
             <>
@@ -200,6 +160,7 @@ export function Header() {
         </div>
       </div>
     </header>
+
   );
 }
 
