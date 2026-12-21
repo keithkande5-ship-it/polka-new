@@ -271,20 +271,21 @@ export function MarketOperations() {
       },
     }));
     record({ market: mid, rake: preview.rake, payout: preview.payout });
-    setGuard(false);
+      setGuard(false);
     void supabase
-      .from("markets")
-      .update({
-        state: "settled",
-        winning_outcome: outcome === "VOID" ? "VOID" : outcome,
-        resolved: true,
+      .rpc("settle_market", {
+        p_market_id: mid,
+        p_winning_outcome: outcome,
       })
-      .eq("id", mid)
-      .then(({ error }) => {
-        if (error) toast.error("Database settlement error: " + error.message);
-        else toast.success("Market settled live in database across all devices!");
+      .then(({ data, error }) => {
+        if (error) {
+          toast.error("Database settlement error: " + error.message);
+        } else {
+          toast.success("Market settled & winning balances credited to wallets!");
+        }
       });
   };
+
 
   return (
     <div className="space-y-8">
