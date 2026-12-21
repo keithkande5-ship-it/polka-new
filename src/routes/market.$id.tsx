@@ -1185,13 +1185,13 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
           status={m.state === "settled" ? "resolved" : m.state === "proposed" ? "disputed" : (m.state ?? "open")}
         />
 
-        <section className="relative rounded-xl border bg-card p-4 pb-7">
+               <section className="relative rounded-xl border bg-card p-4 pb-7">
           <ChartWatermark />
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <MessageSquare className="h-4 w-4" /> Discussion{" "}
+            <MessageSquare className="h-4 w-4" /> Comments{" "}
             <span className="num text-muted-foreground">{comments.length}</span>
           </h3>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex items-center gap-2">
             <input
               aria-label="Comment"
               value={draft}
@@ -1199,10 +1199,67 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
               placeholder="Share your take…"
               className="flex-1 rounded-lg border bg-muted px-3 py-2 text-sm outline-none focus:border-primary"
             />
-                       <Btn3D
+
+            {/* GIF Picker Button & Search Popover */}
+            <Popover open={gifOpen} onOpenChange={setGifOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Add GIF"
+                  className="flex h-10 items-center gap-1 rounded-lg border border-border/80 bg-muted/60 px-2.5 text-xs font-bold hover:bg-secondary hover:text-primary transition-colors"
+                >
+                  <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                  <span>GIF</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 p-3 shadow-xl">
+                <div className="flex flex-col gap-2">
+                  <input
+                    value={gifSearch}
+                    onChange={(e) => setGifSearch(e.target.value)}
+                    placeholder="Search GIFs (e.g. win, laugh, pepe, goat)..."
+                    className="w-full rounded-md border bg-muted px-2.5 py-1.5 text-xs outline-none focus:border-primary"
+                    autoFocus
+                  />
+                  <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
+                    {[
+                      { title: "Pepe Cheer", url: "https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif" },
+                      { title: "Mind Blown", url: "https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif" },
+                      { title: "Drake Yes", url: "https://media.giphy.com/media/10Jpr9KSaXLchW/giphy.gif" },
+                      { title: "Money Rain", url: "https://media.giphy.com/media/67ThD16oZBrkI/giphy.gif" },
+                      { title: "Laughing", url: "https://media.giphy.com/media/I4Jmrcjnr8Zfq/giphy.gif" },
+                      { title: "Popcorn", url: "https://media.giphy.com/media/gl0mkIZOW6Nwc/giphy.gif" },
+                      { title: "Let's Go", url: "https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif" },
+                      { title: "Kenyan Vibe", url: "https://media.giphy.com/media/l41lI4bYmcsPJX9Go/giphy.gif" },
+                    ]
+                      .filter((g) => !gifSearch.trim() || g.title.toLowerCase().includes(gifSearch.toLowerCase()))
+                      .map((g) => (
+                        <button
+                          key={g.url}
+                          type="button"
+                          onClick={() => {
+                            setDraft((d) => (d ? `${d} [gif:${g.url}]` : `[gif:${g.url}]`));
+                            setGifOpen(false);
+                            setGifSearch("");
+                          }}
+                          className="group relative aspect-video overflow-hidden rounded-md border border-border/50 hover:border-primary transition-all cursor-pointer"
+                        >
+                          <img src={g.url} alt={g.title} className="h-full w-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                          <span className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-0.5 text-[10px] text-white truncate text-center">
+                            {g.title}
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
+
+            <Btn3D
               variant="primary"
               className="h-10 px-4 text-sm"
               disabled={!draft.trim()}
+
               onClick={async () => {
                 if (!user) return openAuth();
                 const s = myStake[0];
