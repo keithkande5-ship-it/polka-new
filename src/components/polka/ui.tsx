@@ -52,22 +52,36 @@ function coinImg(m: Market): string | undefined {
 }
 
 export function Thumb({ m, size = 38 }: { m: Market; size?: number }) {
+  const isCoin = Boolean(coinImg(m));
   const img = m.thumb.img || coinImg(m);
   return (
     <div
       style={{ width: size, height: size }}
       className={cn(
         "grid shrink-0 place-items-center overflow-hidden text-[10px] font-bold leading-none tracking-tight",
-        img ? "rounded-md bg-transparent" : cn("rounded-md", tones[m.thumb.tone]),
+        img
+          ? isCoin
+            ? "rounded-md bg-transparent"
+            : "rounded-md bg-muted/30 border border-border/40"
+          : cn("rounded-md", tones[m.thumb.tone]),
       )}
     >
       {img ? (
-        <img src={img} alt="" className="h-full w-full object-contain drop-shadow-none" />
+        <img
+          src={img}
+          alt=""
+          className={cn(
+            "h-full w-full drop-shadow-none",
+            isCoin ? "object-contain" : "object-cover rounded-md"
+          )}
+        />
       ) : (
         <span className={m.thumb.text.length <= 2 ? "text-base" : ""}>{m.thumb.text}</span>
       )}
     </div>
   );
+}
+
 }
 
 
