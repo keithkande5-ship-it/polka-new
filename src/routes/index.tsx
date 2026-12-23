@@ -146,6 +146,14 @@ function Home() {
       ro.disconnect();
     };
   }, [allCategories.length]);
+  const filteredMarkets = useMemo(() => {
+    return markets.filter((m) => {
+      // 1. Category Filter
+      if (cat === "🔴 Live") {
+        if (!m.social && !m.crypto && !m.weather && !m.music) return false;
+      } else if (cat !== "All" && m.category !== cat) {
+        return false;
+      }
 
 
       // 2. Status Filter
@@ -198,42 +206,75 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-background pb-12">
-      {/* 1. Polymarket-style Borderless Category Ribbon with Side Vignettes */}
-      <div className="sticky top-14 z-20 bg-background/95 backdrop-blur-md">
-        <div className="relative max-w-7xl mx-auto px-2 sm:px-4 py-2">
-          {/* Left Vignette Fade */}
-          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10 bg-gradient-to-r from-background via-background/80 to-transparent" />
+      {/* 1. Category Ribbon with breathing room, icons, left/right arrows & translucent vignettes */}
+      <div className="sticky top-14 z-20 mt-2 bg-background/60 backdrop-blur-md">
+        <div className="relative mx-auto max-w-7xl px-2 py-2.5 sm:px-4">
+          {/* Left Vignette Fade (shows content underneath) */}
+          {canScrollLeft && (
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-background/90 via-background/55 to-transparent dark:from-background/85 dark:via-background/45" />
+          )}
+
+          {/* Left Back Button (appears after scrolling right) */}
+          {canScrollLeft && (
+            <button
+              type="button"
+              aria-label="Scroll categories left"
+              title="Previous categories"
+              onClick={() => categoryRibbonRef.current?.scrollBy({ left: -240, behavior: "smooth" })}
+              className="absolute left-1.5 top-1/2 z-20 grid size-7 -translate-y-1/2 place-items-center rounded-full border border-border/80 bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition hover:bg-muted sm:left-3"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+          )}
 
           {/* Horizontal Scrolling Ribbon */}
-             <div ref={categoryRibbonRef} className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-0.5 scroll-smooth">
-            {allCategories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCat(c)}
-                className={cn(
-                  "shrink-0 rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
-                  cat === c
-                    ? "bg-foreground text-background font-bold shadow-xs scale-[1.02]"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                )}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label="Show more categories"
-            title="Show more categories"
-            onClick={() => categoryRibbonRef.current?.scrollBy({ left: 220, behavior: "smooth" })}
-            className="absolute right-1 top-1/2 z-20 grid size-6 -translate-y-1/2 place-items-center rounded-full border border-border bg-background/90 text-muted-foreground shadow-sm hover:text-foreground"
+          <div
+            ref={categoryRibbonRef}
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto scroll-smooth px-3 py-0.5"
           >
-            <ChevronRight className="size-3.5" />
-          </button>
-          {/* Right Vignette Fade */}
-          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 bg-gradient-to-l from-background via-background/80 to-transparent" />
+            {allCategories.map((c) => {
+              const active = cat === c;
+              const isLive = c === "🔴 Live";
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCat(c)}
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold tracking-tight transition-all",
+                    active
+                      ? "scale-[1.02] bg-foreground text-background shadow-sm"
+                      : "bg-muted/70 text-foreground/85 hover:bg-muted hover:text-foreground dark:bg-muted/50",
+                    isLive && !active && "text-red-600 dark:text-red-400"
+                  )}
+                >
+                  <CategoryPillIcon category={c} />
+                  <span>{c}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Forward Button */}
+          {canScrollRight && (
+            <button
+              type="button"
+              aria-label="Scroll categories right"
+              title="More categories"
+              onClick={() => categoryRibbonRef.current?.scrollBy({ left: 240, behavior: "smooth" })}
+              className="absolute right-1.5 top-1/2 z-20 grid size-7 -translate-y-1/2 place-items-center rounded-full border border-border/80 bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition hover:bg-muted sm:right-3"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          )}
+
+          {/* Right Vignette Fade (shows content underneath) */}
+          {canScrollRight && (
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-background/90 via-background/55 to-transparent dark:from-background/85 dark:via-background/45" />
+          )}
         </div>
       </div>
+
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 space-y-4">
         {/* Derby Slideshow Banner */}
@@ -268,7 +309,7 @@ function Home() {
               </div>
             ))}
           </div>
-          ) : filteredMarkets.length === 0 && !showFlashCard ? (
+          ) : filteredMarkets.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center space-y-2">
             <ShieldAlert className="h-8 w-8 text-muted-foreground mx-auto" />
             <p className="text-sm font-semibold text-foreground">No {status} markets found</p>
