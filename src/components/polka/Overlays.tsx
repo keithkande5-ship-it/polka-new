@@ -63,7 +63,7 @@ export function TradeSheet() {
   );
 }
 export function ProfileDrawer() {
-  const { profileOpen, setProfileOpen, user, theme, toggleTheme, logout } = useStore();
+  const { profileOpen, setProfileOpen, user, theme, toggleTheme, logout, oddsMode, setOddsMode } = useStore();
   const link = referralLink(user?.handle);
   return (
     <Sheet open={profileOpen} onOpenChange={setProfileOpen}>
@@ -139,11 +139,27 @@ export function ProfileDrawer() {
               <Settings className="h-4 w-4" />
               Settings
             </Link>
+              <div className="flex items-center gap-3 py-3 text-sm">
+              <span className="num grid h-4 w-4 place-items-center text-xs font-bold">
+                {oddsMode === "prob" ? "%" : "×"}
+              </span>
+              <span className="flex-1">
+                Show multiplier odds
+                <span className="ml-1.5 text-xs text-muted-foreground">
+                  ({oddsMode === "odds" ? "× Mult" : "% Prob"})
+                </span>
+              </span>
+              <Switch
+                checked={oddsMode === "odds"}
+                onCheckedChange={(checked) => setOddsMode(checked ? "odds" : "prob")}
+              />
+            </div>
             <div className="flex items-center gap-3 py-3 text-sm">
               <Moon className="h-4 w-4" />
               <span className="flex-1">Dark mode</span>
               <Switch checked={theme === "dark"} onCheckedChange={toggleTheme} />
             </div>
+
             <Btn3D className="h-10 w-full" variant="down-soft" onClick={logout}>
               <LogOut className="h-4 w-4" />
               Log out
