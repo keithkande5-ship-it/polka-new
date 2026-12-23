@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Mail, Smartphone, ArrowRight } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -13,6 +13,8 @@ import { normalizePhone } from "@/lib/trading-rules";
 import { fmtKES } from "@/lib/markets";
 import { Btn3D, Logo } from "./ui";
 import { ResponsiveModal } from "./Countdown";
+import { useMobileNavHide } from "@/hooks/use-mobile-nav-hide";
+import { cn } from "@/lib/utils";
 const avatarClasses = ["avatar-0", "avatar-1", "avatar-2", "avatar-3", "avatar-4", "avatar-5"];
 export function Avatar({
   handle,
@@ -34,6 +36,8 @@ export function Avatar({
 }
 export function AuthDock() {
   const { user, openAuth } = useStore();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const hidden = useMobileNavHide(path === "/");
   if (user) return null;
   return (
     <>
@@ -56,13 +60,17 @@ export function AuthDock() {
       <Btn3D
         onClick={() => openAuth("signup")}
         variant="primary"
-        className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-30 h-10 rounded-none text-xs md:hidden"
+        className={cn(
+          "fixed inset-x-3 bottom-[calc(66px+env(safe-area-inset-bottom))] z-30 h-10 rounded-full text-xs shadow-md transition-all duration-300 ease-out will-change-transform md:hidden",
+          hidden ? "translate-y-[calc(100%+84px+env(safe-area-inset-bottom))] opacity-0 pointer-events-none" : "translate-y-0 opacity-100",
+        )}
       >
         Welcome to Polka · Log in or sign up <ArrowRight className="h-4 w-4" />
       </Btn3D>
     </>
   );
 }
+
 
 function AuthHeader({ variant }: { variant: "drawer" | "dialog" }) {
   const { auth } = useStore();
