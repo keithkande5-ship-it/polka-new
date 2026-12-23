@@ -120,12 +120,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Predict outcomes in Kenya and win real money with instant M-Pesa cashouts." },
       { name: "twitter:image", content: "https://polka.co.ke/logo-dark.png" },
     ],
-
        scripts: [
+      {
+        async: true,
+        src: "https://www.googletagmanager.com/gtm.js?id=GTM-KHJ46QMW",
+      },
+      {
+        children:
+          "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());",
+      },
       {
         children:
           "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});",
       },
+
       {
         type: "application/ld+json",
 
