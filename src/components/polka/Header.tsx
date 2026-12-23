@@ -91,9 +91,9 @@ function Bellbox() {
 const nav = [
   { to: "/", label: "Markets", icon: Home },
   { to: "/search", label: "Search", icon: Search },
-  { to: "/rewards", label: "Rewards", icon: Gift },
   { to: "/portfolio", label: "Portfolio", icon: LineChart },
 ] as const;
+
 
 export function Header() {
   const { balance, openCashier, setProfileOpen, user, openAuth, positions } = useStore();
@@ -116,34 +116,63 @@ export function Header() {
           <Logo size={26} className="max-w-[85px] md:max-w-[105px]" />
         </Link>
 
-        {/* Top Right: Only Open Positions, Notifications & Hamburger Menu (Logged out keeps Log in / Sign up) */}
+        {/* Top Right: Mobile = Balance + Topup + Bell | Desktop = Open Positions + Bell + Menu */}
         <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
           {user ? (
             <>
-              <Link to="/portfolio" className="text-right text-xs">
-                <span className="text-muted-foreground block text-[10px] leading-tight">Open Positions</span>
+              {/* Mobile balance + green Topup */}
+              <div className="flex items-center gap-2 md:hidden">
+                <Link
+                  to="/wallet"
+                  className={cn(
+                    "num flex items-center gap-1 whitespace-nowrap text-xs font-bold tabular-nums",
+                    balance < 10 ? "text-down" : "text-up",
+                  )}
+                >
+                  <span className="text-[10px] font-medium text-muted-foreground">Bal</span>
+                  <Odometer value={balance} format={(v) => fmtKES(v, 2)} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openCashier("deposit")}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1 rounded-lg bg-up px-2.5 text-xs font-bold text-white transition-transform active:scale-95",
+                    balance < 10 && "animate-bounce",
+                  )}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Topup
+                </button>
+              </div>
+
+              {/* Desktop open positions */}
+              <Link to="/portfolio" className="hidden text-right text-xs md:block">
+                <span className="block text-[10px] leading-tight text-muted-foreground">Open Positions</span>
                 <Odometer
                   value={openValue}
                   format={(v) => fmtKES(v, 2)}
                   className={cn(
-                    "block font-mono font-bold text-xs sm:text-sm",
+                    "num block text-xs font-bold sm:text-sm",
                     openPnl > 0.01 ? "text-up" : openPnl < -0.01 ? "text-down" : "text-foreground",
                   )}
                 />
               </Link>
 
+              {/* Notifications bell (last on mobile) */}
               <Bellbox />
 
+              {/* Desktop menu button */}
               <button
                 onClick={() => setProfileOpen(true)}
                 aria-label="Open menu"
-                className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
+                className="hidden h-9 w-9 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:grid"
                 title="Menu"
               >
                 <Menu className="h-5 w-5" />
               </button>
             </>
           ) : (
+
             <>
               <Btn3D className="h-9 px-3 text-xs" onClick={() => openAuth("login")}>
                 Log in
@@ -171,8 +200,7 @@ export function BottomNav() {
     .filter((p) => p.status === "open")
     .reduce((a, p) => a + p.stake, 0);
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       {nav.map((n) => {
         const active =
           n.to === "/" ? path === "/" || path.startsWith("/market") : path.startsWith(n.to);
@@ -185,15 +213,7 @@ export function BottomNav() {
               active ? "text-primary" : "text-muted-foreground",
             )}
           >
-                      {n.to === "/rewards" ? (
-              <span className="relative flex h-5 w-5 items-center justify-center">
-                <Gift className="h-5 w-5 text-rewards animate-[bounce_2s_infinite]" />
-                <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rewards opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-rewards" />
-                </span>
-              </span>
-            ) : n.to === "/portfolio" && openStake > 0 ? (
+            {n.to === "/portfolio" && openStake > 0 ? (
               <span className="num grid h-5 place-items-center rounded-full bg-primary/15 px-2 text-[10px] font-bold text-primary">
                 {fmtKES(openStake)}
               </span>
@@ -202,7 +222,7 @@ export function BottomNav() {
             )}
             {n.label}
           </Link>
-               );
+        );
       })}
       <button
         onClick={() => setProfileOpen(true)}
