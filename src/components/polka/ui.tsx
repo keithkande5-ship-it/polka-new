@@ -82,7 +82,7 @@ export function Thumb({ m, size = 38 }: { m: Market; size?: number }) {
   );
 }
 
-}
+
 
 
 export function Logo({ className, size = 24 }: { className?: string; size?: number }) {
