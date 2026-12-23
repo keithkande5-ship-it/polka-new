@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Avatar } from "./AccountUI";
 import { Odometer } from "./Odometer";
 import { Btn3D, Logo } from "./ui";
+import { useMobileNavHide } from "@/hooks/use-mobile-nav-hide";
 function OddsToggle() {
   const { oddsMode, setOddsMode } = useStore();
   return (
@@ -192,15 +193,22 @@ export function Header() {
 
   );
 }
-
 export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { positions, setProfileOpen } = useStore();
+  const isMarketsPage = path === "/";
+  const hidden = useMobileNavHide(isMarketsPage);
   const openStake = positions
     .filter((p) => p.status === "open")
     .reduce((a, p) => a + p.stake, 0);
+
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 rounded-t-3xl border-x border-t border-border/80 bg-background/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-transform duration-300 ease-out will-change-transform dark:bg-background/85 dark:shadow-[0_-10px_34px_rgba(0,0,0,0.45)] md:hidden",
+        hidden ? "translate-y-[110%] pointer-events-none" : "translate-y-0",
+      )}
+    >
       {nav.map((n) => {
         const active =
           n.to === "/" ? path === "/" || path.startsWith("/market") : path.startsWith(n.to);
@@ -209,7 +217,7 @@ export function BottomNav() {
             key={n.to}
             to={n.to}
             className={cn(
-              "flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium",
+              "flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[11px] font-medium transition-colors",
               active ? "text-primary" : "text-muted-foreground",
             )}
           >
@@ -226,12 +234,11 @@ export function BottomNav() {
       })}
       <button
         onClick={() => setProfileOpen(true)}
-        className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+        className="flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
       >
         <Menu className="h-5 w-5" />
         Menu
       </button>
     </nav>
-
   );
 }
