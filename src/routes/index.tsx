@@ -170,7 +170,7 @@ function Home() {
 
 
               {/* 4. Responsive Market Cards Grid */}
-                  {initialLoading && markets.length === 0 && !showFlashCard ? (
+                         {initialLoading && markets.length === 0 ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-4 lg:gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <div
