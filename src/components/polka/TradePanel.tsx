@@ -8,6 +8,7 @@ import { Btn3D, Thumb } from "./ui";
 import { Odometer } from "./Odometer";
 import { canBuy, DEFAULT_EVENT_POT_RAKE_BPS, zeroFeeRemainingMs } from "@/lib/trading-rules";
 import { cn } from "@/lib/utils";
+import { triggerAlertsPrompt } from "./AlertsPrompt";
 const chips = [100, 250, 500, 1000];
 
 /** After the mobile keyboard closes, snap the page and the slide-up back down. */
@@ -67,9 +68,10 @@ export function TradePanel({
       setPlacing(false);
       return;
     }
-    toast.success(`Bought ${o.label} · ${fmtKES(stake)}`, {
+       toast.success(`Bought ${o.label} · ${fmtKES(stake)}`, {
       description: `Projected payout ${fmtKES(win, 2)} at ${mult.toFixed(2)}x`,
     });
+    triggerAlertsPrompt();
     setPlacing(false);
     setAmount(50);
     onDone?.();
