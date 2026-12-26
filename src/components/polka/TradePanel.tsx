@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getRake, safeQuote } from "@/lib/trading-rules";
+import { getRake, seededParimutuelQuote } from "@/lib/trading-rules";
 import { Lock, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { fmtKES, fmtOutcome, payout, toMultiplier, useMarket, useNowTick } from "@/lib/markets";
@@ -53,9 +53,9 @@ export function TradePanel({
   const idx = m.outcomes.indexOf(o);
   const binary = m.outcomes.length === 2;
   const rake = getRake();
-  const quote = safeQuote(stake, o.prob, m.volume, rake);
-  const mult = stake > 0 ? quote.mult : toMultiplier(o.prob, rake);
-  const win = stake > 0 ? quote.payout : payout(stake, mult);
+  const quote = seededParimutuelQuote(stake, o.prob, m.volume, rake);
+  const mult = quote.mult;
+  const win = quote.payout;
   const short = !!user && stake > balance;
 
    const [placing, setPlacing] = useState(false);
@@ -113,7 +113,9 @@ export function TradePanel({
             >
               <div className="flex min-w-0 flex-col items-start gap-0.5 text-left">
                 <span className="truncate max-w-[95px] font-medium leading-tight">{x.label}</span>
-                <span className="num text-sm font-bold">{fmtOutcome(x.prob, oddsMode)}</span>
+                                <span className="num text-sm font-bold">
+                  {fmtOutcome(x.prob, oddsMode, m.volume, Math.max(1, stake))}
+                </span>
               </div>
               {thumbSrc ? (
                 <img
