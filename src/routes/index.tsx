@@ -57,19 +57,21 @@ const TRENDING_TAGS = ["#KPLDerby", "#RutoApproval", "#USDKES", "#EPL", "#BTC"];
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) =>
     typeof search["category"] === "string" ? { category: search["category"] } : {},
-  head: () => ({
+   head: () => ({
     meta: [
-      { title: "Polka — Kenya's Largest Prediction Market | Bet on Politics, Football & Current Events" },
+      { title: "Polka — Kenya's Largest Prediction Market | Bet on Kenya Gossip, Trending news, Politics, Football & Current Events like polymarket but for kenya" },
       {
         name: "description",
         content:
-          "Kenya's largest prediction market. Bet on elections, politics, football and current events with instant M-Pesa deposits.",
+          "Kenya's largest prediction market. Trade in Nairobi Gossip, elections, politics, football, economy, crypto and current events with M-Pesa deposits and zero-markup withdrawals (min KES 20).",
       },
       { property: "og:title", content: "Polka — Kenya's Largest Prediction Market" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://polka.co.ke/" },
     ],
+    links: [{ rel: "canonical", href: "https://polka.co.ke/" }],
   }),
+
   component: Home,
 });
 
