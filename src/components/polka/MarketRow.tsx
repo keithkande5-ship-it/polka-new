@@ -62,7 +62,7 @@ export function OutcomeButton({
             title: m.question,
             outcome: o.label,
             stake: amount,
-            mult: toMultiplier(o.prob),
+            mult: toMultiplier(o.prob, undefined, m.volume, amount),
           });
           return;
         }
@@ -76,7 +76,7 @@ export function OutcomeButton({
     >
       <span className="truncate">{o.label}</span>
       <Odometer
-        value={oddsMode === "prob" ? o.prob * 100 : toMultiplier(o.prob)}
+        value={oddsMode === "prob" ? o.prob * 100 : toMultiplier(o.prob, undefined, m.volume)}
         format={(v) => (oddsMode === "prob" ? `${Math.round(v)}%` : `${v.toFixed(2)}x`)}
         className="shrink-0 font-bold"
       />
