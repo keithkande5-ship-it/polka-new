@@ -2,8 +2,8 @@ import type { Market } from "./markets";
 import { toMultiplier } from "./markets";
 
 /** Payout shown on share cards: what a KES 100 stake returns at the current price. */
-export function cardPayout(prob: number) {
-  return Math.round(100 * toMultiplier(prob));
+export function cardPayout(prob: number, pool?: number) {
+  return Math.round(100 * toMultiplier(prob, undefined, pool, 100));
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
@@ -99,7 +99,7 @@ export async function renderSocialCard(m: Market): Promise<Blob> {
     ctx.fillText(`${o.label.toUpperCase().slice(0, 14)} ${Math.round(o.prob * 100)}%`, x + 24, by + 60);
     ctx.fillStyle = "#FFFFFF";
     ctx.font = '700 24px "Oswald", Impact, sans-serif';
-    ctx.fillText(`KES 100 PAYS KES ${cardPayout(o.prob).toLocaleString("en-KE")}`, x + 24, by + 112);
+    ctx.fillText(`KES 100 PAYS KES ${cardPayout(o.prob, m.volume).toLocaleString("en-KE")}`, x + 24, by + 112);
   });
 
   // Footer
