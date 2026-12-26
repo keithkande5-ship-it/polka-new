@@ -631,7 +631,13 @@ export function MarketCard({ m: base }: { m: Market }) {
           )}
           <span className="inline-flex items-center gap-1 tabular font-medium text-muted-foreground/80">
             <Users className="size-3 text-muted-foreground/60" />
-            {fmtCompact(m.views || Math.max(14, Math.round(m.volume / 80)))}
+            {fmtCompact(
+  m.views ||
+    Math.max(
+      Math.round(m.volume / 80),
+      18 + ([...m.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) % 140),
+    ),
+)}
           </span>
         </div>
 
