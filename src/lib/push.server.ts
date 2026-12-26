@@ -63,3 +63,22 @@ export async function notifyUser(userId: string, payload: PushPayload) {
     return { sent: 0, failed: 1, removed: 0 };
   }
 }
+/** Extracts a clean capitalized first name from an email address (e.g. "john.doe@gmail.com" -> "John"). */
+export function firstNameFromEmail(email?: string | null): string | null {
+  if (!email) return null;
+  const local = email.split("@")[0] ?? "";
+  const firstPart = local.split(/[._\-+]/)[0] ?? "";
+  const cleaned = firstPart.replace(/\d+$/g, "").replace(/[^a-zA-Z]/g, "");
+  if (!cleaned) return null;
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+}
+
+/** Looks up a user's first name from their Supabase Auth email. Never throws. */
+export async function getUserFirstName(userId: string): Promise<string | null> {
+  try {
+    const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
+    return firstNameFromEmail(data?.user?.email);
+  } catch {
+    return null;
+  }
+}
