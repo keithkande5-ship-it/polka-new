@@ -184,7 +184,7 @@ export function MarketCard({ m: base }: { m: Market }) {
         title: m.question,
         outcome: outcome.label,
         stake: amount,
-        mult: toMultiplier(outcome.prob),
+              mult: toMultiplier(outcome.prob, undefined, m.volume, amount),
       });
       return;
     }
@@ -422,7 +422,7 @@ export function MarketCard({ m: base }: { m: Market }) {
                              <span className="text-muted-foreground font-semibold tabular">
                   {oddsMode === "prob"
                     ? `${Math.round((m.outcomes[0]?.prob ?? 0.45) * 100)}%`
-                    : `${toMultiplier(m.outcomes[0]?.prob ?? 0.45).toFixed(2)}x`}
+                   : `${toMultiplier(m.outcomes[0]?.prob ?? 0.45, undefined, m.volume).toFixed(2)}x`}
                 </span>
 
               </div>
@@ -447,7 +447,7 @@ export function MarketCard({ m: base }: { m: Market }) {
                 <span className="text-muted-foreground font-semibold tabular">
                   {oddsMode === "prob"
                     ? `${Math.round((m.outcomes[2]?.prob ?? m.outcomes[1]?.prob ?? 0.3) * 100)}%`
-                    : `${toMultiplier(m.outcomes[2]?.prob ?? m.outcomes[1]?.prob ?? 0.3).toFixed(2)}x`}
+                    : `${toMultiplier(m.outcomes[2]?.prob ?? m.outcomes[1]?.prob ?? 0.3, undefined, m.volume).toFixed(2)}x`}
                 </span>
 
               </div>
@@ -517,7 +517,7 @@ export function MarketCard({ m: base }: { m: Market }) {
                     )}
                   >
                     <Odometer
-                      value={oddsMode === "prob" ? o.prob * 100 : toMultiplier(o.prob)}
+                      value={oddsMode === "prob" ? o.prob * 100 : toMultiplier(o.prob, undefined, m.volume)}
                       format={(v) => (oddsMode === "prob" ? `${Math.round(v)}%` : `${v.toFixed(2)}x`)}
                     />
                   </button>
@@ -595,7 +595,7 @@ export function MarketCard({ m: base }: { m: Market }) {
                     )}
                   >
                     <Odometer
-                      value={oddsMode === "prob" ? pct : toMultiplier(o.prob)}
+                      value={oddsMode === "prob" ? pct : toMultiplier(o.prob, undefined, m.volume)}
                       format={(v) => (oddsMode === "prob" ? `${Math.round(v)}%` : `${v.toFixed(2)}x`)}
                     />
                   </button>
