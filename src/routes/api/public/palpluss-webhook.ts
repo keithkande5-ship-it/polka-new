@@ -20,8 +20,8 @@ export const Route = createFileRoute("/api/public/palpluss-webhook")({
         const { id } = parsed.data.transaction;
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const pal = await import("@/lib/palpluss.server");
-        const { data: row } = await supabaseAdmin
-          .from("cashier_transactions").select("id, amount, net, type, status, reference")
+               const { data: row } = await supabaseAdmin
+          .from("cashier_transactions").select("id, user_id, amount, net, type, status, reference")
           .eq("palpluss_id", id).maybeSingle();
         if (!row) return new Response("ok");
         const tx = await pal.getTransaction(id).catch(() => null);
@@ -35,7 +35,31 @@ export const Route = createFileRoute("/api/public/palpluss-webhook")({
           p_receipt: (tx.mpesaReceipt ?? tx.mpesa_receipt ?? null) as string,
           p_payload: tx as never,
         });
+
+        if (row.status !== tx.status && row.user_id) {
+          const { notifyUser } = await import("@/lib/push.server");
+          const isDeposit = row.type === "deposit";
+          const amount = Number(isDeposit ? (row.net ?? row.amount) : row.amount).toLocaleString("en-KE");
+          const succeeded = tx.status === "SUCCESS";
+          await notifyUser(row.user_id, {
+            title: succeeded
+              ? isDeposit
+                ? "Deposit confirmed"
+                : "Withdrawal sent"
+              : isDeposit
+                ? "Deposit failed"
+                : "Withdrawal failed",
+            body: succeeded
+              ? isDeposit
+                ? `KES ${amount} has been credited to your Polka balance.`
+                : `KES ${amount} is on the way to your M-Pesa.`
+              : `Your ${isDeposit ? "deposit" : "withdrawal"} of KES ${amount} did not go through (${tx.status.toLowerCase()}).`,
+            url: "/cashier",
+            tag: `cashier-${row.id}`,
+          });
+        }
         return new Response("ok");
+
       },
     },
   },
