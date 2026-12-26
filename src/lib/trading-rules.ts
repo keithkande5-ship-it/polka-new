@@ -292,6 +292,27 @@ export function safeQuote(stake: number, prob: number, pool: number, rakePct = D
   const mult = Math.round((pay / stake) * 100) / 100;
   return { mult, payout: Math.round(stake * mult * 100) / 100, capped: raw > cap };
 }
+/**
+ * Seeded parimutuel quote: splits the current pool across outcomes by
+ * implied probability and applies rake to the losing pot only.
+ */
+export function seededParimutuelQuote(
+  stake: number,
+  prob: number,
+  pool: number,
+  rakePct = DEFAULT_RAKE,
+) {
+  const p = Math.min(0.99, Math.max(0.01, Number.isFinite(prob) ? prob : 0.5));
+  const safePool = Math.max(0, Number.isFinite(pool) ? pool : 0);
+  const spotMult = Math.max(1.01, Math.round((1 + ((1 - p) * (1 - rakePct)) / p) * 100) / 100);
+  if (stake <= 0) return { mult: spotMult, payout: 0 };
+  const winPool = safePool * p;
+  const losePool = safePool * (1 - p);
+  const pay = stake + (stake / (winPool + stake)) * losePool * (1 - rakePct);
+  const roundedPay = Math.round(pay * 100) / 100;
+  const mult = Math.round((roundedPay / stake) * 100) / 100;
+  return { mult, payout: roundedPay };
+}
 
 /** Adaptive probability axis: zooms to the traded band in 5%/10% steps, never outside 0–100%. */
 export function autoScaleDomain(values: number[]): { domain: [number, number]; ticks: number[] } {
