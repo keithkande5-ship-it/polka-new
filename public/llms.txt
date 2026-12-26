@@ -1,0 +1,18 @@
+# Polka
+
+> Polka (https://polka.co.ke) is a Kenyan prediction market where users trade Yes/No and multi-outcome event contracts in Kenyan Shillings (KES) with M-Pesa deposits and withdrawals.
+
+## Key Facts
+- Currency: Kenyan Shilling (KES)
+- Payment rails: M-Pesa deposits and withdrawals (zero platform markup on withdrawals, minimum withdrawal KES 20)
+- Categories: Politics, Sports, Economy, Crypto, Entertainment, Weather
+- Region: Kenya (en-KE)
+
+## Key Pages
+- Markets home: https://polka.co.ke/
+- How it works & FAQs: https://polka.co.ke/how-it-works
+- Rules & resolution: https://polka.co.ke/rules
+- Terms: https://polka.co.ke/terms
+- Privacy: https://polka.co.ke/privacy
+- Rewards: https://polka.co.ke/rewards
+- Sitemap: https://polka.co.ke/sitemap.xml
