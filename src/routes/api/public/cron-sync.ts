@@ -79,6 +79,27 @@ export const Route = createFileRoute("/api/public/cron-sync")({
                 const res = await evaluateMarketWithGemini({ data: { marketId: dm.id } });
                 results.oracle.evaluated++;
                 if (res.status === "settled") results.oracle.autoSettled++;
+                if (res.status === "settled") {
+                  const { notifyUser, getUserFirstName } = await import("@/lib/push.server");
+                  const { data: posRows } = await supabaseAdmin
+                    .from("positions")
+                    .select("user_id, title")
+                    .eq("market_id", dm.id);
+                  const uniqueUsers = Array.from(new Set((posRows ?? []).map((p) => p.user_id)));
+                  const marketTitle = posRows?.[0]?.title || "A market you traded";
+                  await Promise.all(
+                    uniqueUsers.map(async (uid) => {
+                      const firstName = await getUserFirstName(uid);
+                      await notifyUser(uid, {
+                        title: firstName ? `${firstName}, market settled` : "Market settled",
+                        body: `"${marketTitle}" has resolved. Tap to check your result and balance.`,
+                        url: `/market/${dm.id}`,
+                        tag: `settled-${dm.id}`,
+                      });
+                    }),
+                  );
+                }
+
                 else if (res.status === "escalated_to_admin") results.oracle.escalated++;
                 await new Promise((r) => setTimeout(r, 600));
               } catch (e: any) {
@@ -89,6 +110,51 @@ export const Route = createFileRoute("/api/public/cron-sync")({
           }
 
           return new Response(JSON.stringify({ success: true, results }), {
+                      // 3. Closing-soon nudges (quiet hours: skip 22:00–07:30 EAT)
+          const eatNow = new Date(Date.now() + 3 * 60 * 60 * 1000);
+          const eatMinutes = eatNow.getUTCHours() * 60 + eatNow.getUTCMinutes();
+          const isAwakeEAT = eatMinutes >= 7 * 60 + 30 && eatMinutes < 22 * 60;
+
+          if (isAwakeEAT) {
+            const soonIso = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+            const { data: closingMarkets } = await supabaseAdmin
+              .from("markets")
+              .select("id, question, closes_at")
+              .eq("state", "open")
+              .gt("closes_at", now)
+              .lte("closes_at", soonIso)
+              .limit(3);
+
+            if (closingMarkets?.length) {
+              const { notifyUser, getUserFirstName } = await import("@/lib/push.server");
+              const { data: posRows } = await supabaseAdmin
+                .from("positions")
+                .select("user_id, market_id")
+                .in("market_id", closingMarkets.map((m) => m.id));
+
+              const holdersByMarket = new Map<string, Set<string>>();
+              for (const p of posRows ?? []) {
+                if (!holdersByMarket.has(p.market_id)) holdersByMarket.set(p.market_id, new Set());
+                holdersByMarket.get(p.market_id)!.add(p.user_id);
+              }
+
+              for (const cm of closingMarkets) {
+                const holders = Array.from(holdersByMarket.get(cm.id) ?? []);
+                await Promise.all(
+                  holders.map(async (uid) => {
+                    const firstName = await getUserFirstName(uid);
+                    await notifyUser(uid, {
+                      title: firstName ? `${firstName}, closing soon` : "Market closing soon",
+                      body: `"${cm.question}" closes in under an hour.`,
+                      url: `/market/${cm.id}`,
+                      tag: `closing-${cm.id}`,
+                    });
+                  }),
+                );
+              }
+            }
+          }
+
             headers: { "Content-Type": "application/json" },
           });
         } catch (err: any) {
