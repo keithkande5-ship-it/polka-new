@@ -1,4 +1,5 @@
 import { CommunityCard } from "./WhatsAppIcon";
+import { triggerAlertsPrompt } from "./AlertsPrompt";
 import { referralLink } from "@/lib/site";
 import { useEffect, useState, useRef } from "react";
 import { Link } from "@tanstack/react-router";
@@ -261,6 +262,7 @@ export function Cashier() {
     startDeposit({ data: { amount: quoted.amount, phone } })
       .then(({ id }) => {
         toast.info("Check your phone and enter your M-Pesa PIN");
+        triggerAlertsPrompt();
         let tries = 0;
         const poll = async () => {
           tries++;
