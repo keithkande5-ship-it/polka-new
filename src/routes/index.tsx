@@ -59,7 +59,7 @@ export const Route = createFileRoute("/")({
     typeof search["category"] === "string" ? { category: search["category"] } : {},
    head: () => ({
     meta: [
-      { title: "Polka — Kenya's Largest Prediction Market | Bet on Kenya Gossip, Trending news, Politics, Football & Current Events like polymarket but for kenya" },
+      { title: "Polka — Kenya's Largest Prediction Market | Bet on Kenya Gossip, Trending news, Politics, Football & Current Events" },
       {
         name: "description",
         content:
