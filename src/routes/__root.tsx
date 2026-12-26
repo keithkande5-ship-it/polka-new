@@ -104,11 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "geo.region", content: "KE" },
       { name: "geo.placename", content: "Nairobi" },
          { name: "content-language", content: "en-KE" },
-      {
-        name: "keywords",
-        content:
-          "polka, polka trading platform, polka prediction market, best prediction market in kenya, trade on elections in kenya, kalshi kenya, how polymarket in kenya works. polka Kenyan prediction market, polymarket alternatives in Kenya, kenya polymarket, even markets, 5050 markets, jua markets, polka trading, trading in Kenya, events contracts, kalshi Kenya, opinions in Kenya, Kenya election polls, polka trade, trade on polymarket Kenya, how to deposit with mpesa in polymarket, how to join polymarket in Kenya, M-Pesa prediction market, bet on Kenya politics, Kenya election odds 2027, FKF predictions, Mashemeji Derby odds, KES dollar forecast",
-      },
+     
       { property: "og:site_name", content: "Polka Kenya" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://polka.co.ke/" },
@@ -137,14 +133,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         type: "application/ld+json",
 
-        children: JSON.stringify({
+           children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
           "name": "Polka",
           "url": "https://polka.co.ke",
           "logo": "https://polka.co.ke/logo-dark.png",
+          "description": "Kenyan prediction market trading in KES with M-Pesa deposits and zero-markup withdrawals (min KES 20).",
+          "areaServed": "KE",
           "sameAs": ["https://x.com/polkakenya"]
         }),
+
       },
     ],
 
