@@ -132,15 +132,20 @@ describe("flash penny favorites", () => {
   });
 });
 
-import { eventPoolSettlement, DEFAULT_EVENT_POT_RAKE_BPS, rewardsStorageKey } from "@/lib/trading-rules";
-describe("Event market pot rake", () => {
+import { eventPoolSettlement, seededParimutuelQuote, DEFAULT_EVENT_POT_RAKE_BPS, rewardsStorageKey } from "@/lib/trading-rules";
+describe("Event market total-volume rake", () => {
   it("defaults to 500 bps", () => expect(DEFAULT_EVENT_POT_RAKE_BPS).toBe(500));
-  it("deducts exactly 5% from the losing pot only", () =>
-    expect(eventPoolSettlement(1000, 2000)).toMatchObject({ rake: 100, distributablePool: 2900 }));
-  it("pays winners 2.9x on a 1000 vs 2000 pool", () =>
-    expect(eventPoolSettlement(1000, 2000).multiplier).toBeCloseTo(2.9));
+  it("deducts 5% from the total pool when losing pot covers it", () =>
+    expect(eventPoolSettlement(1000, 2000)).toMatchObject({ rake: 150, distributablePool: 2850 }));
+  it("pays winners 2.85x on a 1000 vs 2000 pool", () =>
+    expect(eventPoolSettlement(1000, 2000).multiplier).toBeCloseTo(2.85));
   it("takes nothing when the losing pot is empty", () =>
     expect(eventPoolSettlement(500, 0)).toMatchObject({ rake: 0, distributablePool: 500 }));
+  it("waives excess rake so winners never lose money on heavy favorites", () => {
+    const q = seededParimutuelQuote(100, 0.86, 10, 0.05);
+    expect(q.payout).toBeGreaterThanOrEqual(100);
+    expect(q.feeWaived).toBe(true);
+  });
 });
 describe("Rewards storage isolation", () => {
   it("scopes to the user id", () => expect(rewardsStorageKey("u1")).toBe("polka-rewards-u1"));
