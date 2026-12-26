@@ -44,12 +44,13 @@ export const savePushSubscription = createServerFn({ method: "POST" })
     );
     if (error) throw new Error("Could not save this device");
 
-    if (!existing) {
-      const { sendToSubscriptions } = await import("./push.server");
+     if (!existing) {
+      const { sendToSubscriptions, getUserFirstName } = await import("./push.server");
+      const firstName = await getUserFirstName(context.userId);
       await sendToSubscriptions(
         [{ id: "new", endpoint: data.endpoint, p256dh: data.keys.p256dh, auth: data.keys.auth }],
         {
-          title: "Alerts are on! 🎉",
+          title: firstName ? `You're all set, ${firstName}! 🎉` : "Alerts are on! 🎉",
           body: "You'll get instant updates for M-Pesa deposits, withdrawals, and market results.",
           url: "/",
           tag: "polka-welcome-push",
