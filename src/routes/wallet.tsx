@@ -16,6 +16,7 @@ import { normalizePhone } from "@/lib/trading-rules";
 import { startDeposit, startWithdrawal, checkCashier } from "@/lib/cashier.functions";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { triggerAlertsPrompt } from "@/components/polka/AlertsPrompt";
 
 export const Route = createFileRoute("/wallet")({
   validateSearch: (search: Record<string, unknown>): { tab?: "deposit" | "withdraw" | "history" } => ({
@@ -88,6 +89,7 @@ export function WalletPage() {
         const res = await startDeposit({ data: { amount, phone: activePhone } });
         if (res?.id) {
           toast.success("STK prompt sent! Enter your M-Pesa PIN on your phone.");
+          triggerAlertsPrompt();
           recordCashierTx({
             kind: "deposit",
             amount,
