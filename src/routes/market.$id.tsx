@@ -546,7 +546,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
   const myStake = positions.filter((p) => p.marketId === m.id && p.status === "open");
   const { status: conn, retry: retryConn } = useConnectionStatus();
   const now = useNowTick(30_000);
-  const shareMult = toMultiplier(o.prob);
+  const shareMult = toMultiplier(o.prob, undefined, m.volume);
   const shareUrl = referralLink(user?.handle, `/market/${m.id}`);
   const shareText = `${m.question} — ${o.label.toUpperCase()} pays ${shareMult.toFixed(2)}x · KES 1,000 returns ${fmtKES(1000 * shareMult, 2)}`;
 
