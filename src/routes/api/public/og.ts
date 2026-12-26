@@ -67,8 +67,8 @@ export const Route = createFileRoute("/api/public/og")({
         if (isBinary) {
           const yesProb = Math.round((outcomes[0]?.prob ?? 0.5) * 100);
           const noProb = 100 - yesProb;
-          const yesMultiplier = toMultiplier(yesProb / 100);
-          const noMultiplier = toMultiplier(noProb / 100);
+          const yesMultiplier = toMultiplier(yesProb / 100, undefined, market?.volume ?? 0, 100);
+          const noMultiplier = toMultiplier(noProb / 100, undefined, market?.volume ?? 0, 100);
           const yesPayout = payout(100, yesMultiplier);
           const noPayout = payout(100, noMultiplier);
 
@@ -114,7 +114,7 @@ export const Route = createFileRoute("/api/public/og")({
             .map((o, idx) => {
               const y = 300 + idx * 78;
               const prob = Math.round(o.prob * 100);
-              const m = toMultiplier(o.prob);
+             const m = toMultiplier(o.prob, undefined, market?.volume ?? 0, 100);
               const p = payout(100, m);
               const barWidth = Math.max(20, Math.round((prob / 100) * 580));
               return `
