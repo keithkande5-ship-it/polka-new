@@ -37,7 +37,9 @@ export const Route = createFileRoute("/api/public/palpluss-webhook")({
         });
 
         if (row.status !== tx.status && row.user_id) {
-          const { notifyUser } = await import("@/lib/push.server");
+          const { notifyUser, getUserFirstName } = await import("@/lib/push.server");
+          const firstName = await getUserFirstName(row.user_id);
+          const greeting = firstName ? `${firstName}, ` : "";
           const isDeposit = row.type === "deposit";
           const amount = Number(isDeposit ? (row.net ?? row.amount) : row.amount).toLocaleString("en-KE");
           const succeeded = tx.status === "SUCCESS";
@@ -51,9 +53,9 @@ export const Route = createFileRoute("/api/public/palpluss-webhook")({
                 : "Withdrawal failed",
             body: succeeded
               ? isDeposit
-                ? `KES ${amount} has been credited to your Polka balance.`
-                : `KES ${amount} is on the way to your M-Pesa.`
-              : `Your ${isDeposit ? "deposit" : "withdrawal"} of KES ${amount} did not go through (${tx.status.toLowerCase()}).`,
+                ? `${greeting}KES ${amount} has been credited to your Polka balance.`
+                : `${greeting}KES ${amount} is on the way to your M-Pesa.`
+              : `${greeting}your ${isDeposit ? "deposit" : "withdrawal"} of KES ${amount} did not go through (${tx.status.toLowerCase()}).`,
             url: "/cashier",
             tag: `cashier-${row.id}`,
           });
