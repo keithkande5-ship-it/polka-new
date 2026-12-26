@@ -177,11 +177,12 @@ export function needsWithdrawalApproval(amount: number) {
 export function platformRake(pool: number) {
   return Math.round(pool * getRake() * 100) / 100;
 }
-/** Platform rake on the losing pot of a normal event market, in basis points (5%). */
+/** Platform rake on the TOTAL pool of an event market, in basis points (5%). */
 export const DEFAULT_EVENT_POT_RAKE_BPS = 500;
 /**
- * Event market settlement: the platform takes the rake from the gross losing
- * pot only; winners keep their own stake plus the remaining losing pot.
+ * Event market settlement: takes rake from the TOTAL pool (winning + losing),
+ * automatically shrinking or waiving the fee if taking it would drop winners
+ * below their original stake.
  */
 export function eventPoolSettlement(
   winningPool: number,
@@ -190,10 +191,13 @@ export function eventPoolSettlement(
 ) {
   const win = Math.max(0, winningPool);
   const lose = Math.max(0, losingPool);
-  const rake = lose - Math.floor((lose * (10_000 - rakeBps)) / 10_000);
-  const distributablePool = win + (lose - rake);
+  const total = win + lose;
+  const desiredRake = Math.floor((total * rakeBps) / 10_000);
+  const rake = Math.min(desiredRake, lose);
+  const distributablePool = total - rake;
   return { rake, distributablePool, multiplier: win > 0 ? distributablePool / win : 0 };
 }
+
 /** Per-account rewards storage key; guests share one isolated bucket. */
 export function rewardsStorageKey(userId?: string | null) {
   return userId ? `polka-rewards-${userId}` : "polka-rewards-guest";
@@ -261,6 +265,7 @@ export function settlementPreview(
 ) {
   const voided = outcome === "VOID";
   const winners = positions.filter((p) => voided || p.outcome === outcome);
+  const winningPool = winners.reduce((sum, p) => sum + p.stake, 0);
   const losingPool = positions
     .filter((p) => !voided && p.outcome !== outcome)
     .reduce((sum, p) => sum + p.stake, 0);
@@ -270,7 +275,7 @@ export function settlementPreview(
       (sum, p) => sum + (voided ? p.stake : Math.round(p.stake * p.mult * 100) / 100),
       0,
     ),
-    rake: voided ? 0 : eventPoolSettlement(0, losingPool).rake,
+    rake: voided ? 0 : eventPoolSettlement(winningPool, losingPool).rake,
   };
 }
 export function opsTapSequence(taps: number[], now: number) {
@@ -293,8 +298,9 @@ export function safeQuote(stake: number, prob: number, pool: number, rakePct = D
   return { mult, payout: Math.round(stake * mult * 100) / 100, capped: raw > cap };
 }
 /**
- * Seeded parimutuel quote: splits the current pool across outcomes by
- * implied probability and applies rake to the losing pot only.
+ * Seeded parimutuel quote: takes rake from the TOTAL pool (volume), but
+ * automatically shrinks or waives the fee when volume is too small or the
+ * winner would otherwise drop below their stake.
  */
 export function seededParimutuelQuote(
   stake: number,
@@ -304,14 +310,27 @@ export function seededParimutuelQuote(
 ) {
   const p = Math.min(0.99, Math.max(0.01, Number.isFinite(prob) ? prob : 0.5));
   const safePool = Math.max(0, Number.isFinite(pool) ? pool : 0);
-  const spotMult = Math.max(1.01, Math.round((1 + ((1 - p) * (1 - rakePct)) / p) * 100) / 100);
-  if (stake <= 0) return { mult: spotMult, payout: 0 };
-  const winPool = safePool * p;
+  const safeStake = Math.max(0, Number.isFinite(stake) ? stake : 0);
+  const spotMult = Math.max(1.0, Math.round(((1 - rakePct) / p) * 100) / 100);
+  if (safeStake <= 0) {
+    return { mult: spotMult, payout: 0, rake: 0, feeWaived: false };
+  }
+  const totalPool = safePool + safeStake;
+  const winPool = safePool * p + safeStake;
   const losePool = safePool * (1 - p);
-  const pay = stake + (stake / (winPool + stake)) * losePool * (1 - rakePct);
+  const desiredRake = totalPool * rakePct;
+  const actualRake = Math.min(desiredRake, losePool);
+  const feeWaived = actualRake < desiredRake - 0.005;
+  const distributable = totalPool - actualRake;
+  const pay = Math.max(safeStake, (safeStake / winPool) * distributable);
   const roundedPay = Math.round(pay * 100) / 100;
-  const mult = Math.round((roundedPay / stake) * 100) / 100;
-  return { mult, payout: roundedPay };
+  const mult = Math.round((roundedPay / safeStake) * 100) / 100;
+  return {
+    mult,
+    payout: roundedPay,
+    rake: Math.round(actualRake * 100) / 100,
+    feeWaived,
+  };
 }
 
 /** Adaptive probability axis: zooms to the traded band in 5%/10% steps, never outside 0–100%. */
