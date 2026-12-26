@@ -78,8 +78,8 @@ export const Route = createFileRoute("/api/public/cron-sync")({
               try {
                 const res = await evaluateMarketWithGemini({ data: { marketId: dm.id } });
                 results.oracle.evaluated++;
-                if (res.status === "settled") results.oracle.autoSettled++;
                 if (res.status === "settled") {
+                  results.oracle.autoSettled++;
                   const { notifyUser, getUserFirstName } = await import("@/lib/push.server");
                   const { data: posRows } = await supabaseAdmin
                     .from("positions")
@@ -98,9 +98,9 @@ export const Route = createFileRoute("/api/public/cron-sync")({
                       });
                     }),
                   );
+                } else if (res.status === "escalated_to_admin") {
+                  results.oracle.escalated++;
                 }
-
-                else if (res.status === "escalated_to_admin") results.oracle.escalated++;
                 await new Promise((r) => setTimeout(r, 600));
               } catch (e: any) {
                 results.oracle.failed++;
@@ -109,8 +109,7 @@ export const Route = createFileRoute("/api/public/cron-sync")({
             }
           }
 
-          return new Response(JSON.stringify({ success: true, results }), {
-                      // 3. Closing-soon nudges (quiet hours: skip 22:00–07:30 EAT)
+          // 3. Closing-soon nudges (quiet hours: skip 22:00–07:30 EAT)
           const eatNow = new Date(Date.now() + 3 * 60 * 60 * 1000);
           const eatMinutes = eatNow.getUTCHours() * 60 + eatNow.getUTCMinutes();
           const isAwakeEAT = eatMinutes >= 7 * 60 + 30 && eatMinutes < 22 * 60;
@@ -155,6 +154,7 @@ export const Route = createFileRoute("/api/public/cron-sync")({
             }
           }
 
+          return new Response(JSON.stringify({ success: true, results }), {
             headers: { "Content-Type": "application/json" },
           });
         } catch (err: any) {
