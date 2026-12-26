@@ -24,8 +24,14 @@ export const savePushSubscription = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data, context }) => {
+    .handler(async ({ data, context }) => {
     const db = await admin();
+    const { data: existing } = await db
+      .from("push_subscriptions")
+      .select("id")
+      .eq("endpoint", data.endpoint)
+      .maybeSingle();
+
     const { error } = await db.from("push_subscriptions").upsert(
       {
         user_id: context.userId,
@@ -37,6 +43,19 @@ export const savePushSubscription = createServerFn({ method: "POST" })
       { onConflict: "endpoint" },
     );
     if (error) throw new Error("Could not save this device");
+
+    if (!existing) {
+      const { sendToSubscriptions } = await import("./push.server");
+      await sendToSubscriptions(
+        [{ id: "new", endpoint: data.endpoint, p256dh: data.keys.p256dh, auth: data.keys.auth }],
+        {
+          title: "Alerts are on! 🎉",
+          body: "You'll get instant updates for M-Pesa deposits, withdrawals, and market results.",
+          url: "/",
+          tag: "polka-welcome-push",
+        },
+      ).catch(() => {});
+    }
     return { ok: true };
   });
 
