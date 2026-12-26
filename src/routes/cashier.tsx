@@ -8,6 +8,7 @@ import { startDeposit, startWithdrawal } from "@/lib/cashier.functions";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Btn3D } from "@/components/polka/ui";
+import { triggerAlertsPrompt } from "@/components/polka/AlertsPrompt";
 
 export const Route = createFileRoute("/cashier")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -71,6 +72,7 @@ function CashierPage() {
           status: "pending",
         });
         toast.success(`STK prompt sent to ${phone}. Enter M-Pesa PIN.`);
+        triggerAlertsPrompt();
         setStage("done");
 
       } catch (err: any) {
