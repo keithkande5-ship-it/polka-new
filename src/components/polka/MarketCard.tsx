@@ -83,10 +83,11 @@ export function MarketCard({ m: base }: { m: Market }) {
     !isSettled &&
     !isDisputed &&
     (m.state === "closed" || (Boolean(m.closesAt) && m.closesAt! <= Date.now()));
-  const sport = m.sport;
-  const hasCandidateThumbnails = !sport && !m.social && m.outcomes.some((o) => Boolean(o.img));
-  const isBinary = !sport && !hasCandidateThumbnails && m.outcomes.length === 2;
-  const isMulti = !sport && m.outcomes.length > 2;
+   const sport = m.sport;
+  const vs = m.versus;
+  const hasCandidateThumbnails = !sport && !vs && !m.social && m.outcomes.some((o) => Boolean(o.img));
+  const isBinary = !sport && !vs && !hasCandidateThumbnails && m.outcomes.length === 2;
+  const isMulti = !sport && !vs && m.outcomes.length > 2;
 
   const isEat = Boolean(m.eat);
 
@@ -226,7 +227,7 @@ export function MarketCard({ m: base }: { m: Market }) {
 
          {/* 1. Top Header */}
       <div>
-        {sport ? (
+       ) : sport ? (
           /* Sports Header: Kickoff pill + Vol without 0-0 scores */
           <div className="flex items-center justify-between text-[11px] text-muted-foreground pb-2 border-b border-border/30">
             <span className="font-semibold text-foreground/90 tabular">
