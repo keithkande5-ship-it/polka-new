@@ -91,9 +91,10 @@ export type Market = {
     chart: string;
     artist: string;
     targetRank: number;
-      currentRank?: number;
+    currentRank?: number;
     movement?: string;
-      versus?: {
+  } | undefined;
+  versus?: {
     platform: "youtube" | "tiktok" | "x" | "instagram";
     metric: "views" | "likes" | "subscribers" | "followers";
     mode?: "total" | "gained";
@@ -117,7 +118,6 @@ export type Market = {
     syncCount?: number;
   } | undefined;
 
-  } | undefined;
   views?: number | undefined;
 };
 
