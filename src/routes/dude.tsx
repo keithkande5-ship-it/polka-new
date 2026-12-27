@@ -608,6 +608,22 @@ function Studio() {
             : (existing.social ?? null),
           crypto: existing.crypto ?? null,
           weather: existing.weather ?? null,
+                    weather: existing.weather ?? null,
+          versus: existing.versus
+            ? {
+                ...existing.versus,
+                left: {
+                  ...existing.versus.left,
+                  thumbnail: outImgs[0]?.trim() || existing.versus.left.thumbnail || "",
+                },
+                right: {
+                  ...existing.versus.right,
+                  thumbnail: outImgs[1]?.trim() || existing.versus.right.thumbnail || "",
+                },
+              }
+            : null,
+        }).eq("id", editing).then(({ error }) => {
+
         }).eq("id", editing).then(({ error }) => {
 
           if (error) toast.error("Database error updating market: " + error.message);
