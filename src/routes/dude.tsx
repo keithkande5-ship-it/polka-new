@@ -608,7 +608,6 @@ function Studio() {
             : (existing.social ?? null),
           crypto: existing.crypto ?? null,
           weather: existing.weather ?? null,
-                    weather: existing.weather ?? null,
           versus: existing.versus
             ? {
                 ...existing.versus,
@@ -622,8 +621,6 @@ function Studio() {
                 },
               }
             : null,
-        }).eq("id", editing).then(({ error }) => {
-
         }).eq("id", editing).then(({ error }) => {
 
           if (error) toast.error("Database error updating market: " + error.message);
