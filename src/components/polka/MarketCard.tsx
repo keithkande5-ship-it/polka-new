@@ -83,11 +83,12 @@ export function MarketCard({ m: base }: { m: Market }) {
     !isSettled &&
     !isDisputed &&
     (m.state === "closed" || (Boolean(m.closesAt) && m.closesAt! <= Date.now()));
-   const sport = m.sport;
+  const sport = m.sport;
   const vs = m.versus;
-  const hasCandidateThumbnails = !sport && !vs && !m.social && m.outcomes.some((o) => Boolean(o.img));
-  const isBinary = !sport && !vs && !hasCandidateThumbnails && m.outcomes.length === 2;
-  const isMulti = !sport && !vs && m.outcomes.length > 2;
+  const hasCandidateThumbnails = !vs && !sport && !m.social && m.outcomes.some((o) => Boolean(o.img));
+  const isBinary = !vs && !sport && !hasCandidateThumbnails && m.outcomes.length === 2;
+  const isMulti = !vs && !sport && m.outcomes.length > 2;
+
 
   const isEat = Boolean(m.eat);
 
@@ -227,7 +228,116 @@ export function MarketCard({ m: base }: { m: Market }) {
 
          {/* 1. Top Header */}
       <div>
-       ) : sport ? (
+               {vs ? (() => {
+          const isGained = (vs.mode ?? "gained") === "gained";
+          const leftVal = isGained
+            ? Math.max(0, Number(vs.left.current ?? 0) - Number(vs.left.start ?? 0))
+            : Number(vs.left.current ?? 0);
+          const rightVal = isGained
+            ? Math.max(0, Number(vs.right.current ?? 0) - Number(vs.right.start ?? 0))
+            : Number(vs.right.current ?? 0);
+          const total = leftVal + rightVal;
+          const leftPct = total > 0 ? Math.round((leftVal / total) * 100) : 50;
+          const rightPct = 100 - leftPct;
+          const leftColor = vs.left.color || "#E11D48";
+          const rightColor = vs.right.color || "#0891B2";
+          const leftOutcome = m.outcomes[0];
+          const rightOutcome = m.outcomes[1];
+
+          return (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span>{vs.platform} · {isGained ? `new ${vs.metric}` : vs.metric}</span>
+                <span>{m.endsLabel ? `Ends ${m.endsLabel}` : "Live race"}</span>
+              </div>
+
+              <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
+                {m.question}
+              </span>
+
+              {/* Split Thumbnails with VS badge */}
+              <div className="relative grid grid-cols-2 gap-1.5">
+                {[
+                  { side: vs.left, val: leftVal, color: leftColor },
+                  { side: vs.right, val: rightVal, color: rightColor },
+                ].map((item, i) => (
+                  <div
+                    key={i}
+                    className="relative aspect-video overflow-hidden rounded-xl border border-border/60 bg-muted flex items-center justify-center"
+                  >
+                    {item.side.thumbnail ? (
+                      <img
+                        src={item.side.thumbnail}
+                        alt={item.side.label}
+                        onError={(e) => {
+                          (e.currentTarget as HTMLElement).style.display = "none";
+                        }}
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center px-2 text-center">
+                        <span className="text-[11px] font-bold text-foreground/80 line-clamp-2">
+                          {item.side.label}
+                        </span>
+                      </div>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2 pb-1.5 pt-4 text-left">
+                      <div className="truncate text-[11px] font-bold text-white leading-tight">
+                        {item.side.label}
+                      </div>
+                      <div className="text-[10px] font-semibold tabular leading-tight" style={{ color: item.color }}>
+                        {isGained ? `+${fmtCompact(item.val)}` : fmtCompact(item.val)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-foreground px-2 py-0.5 text-[10px] font-black text-background shadow-md">
+                  VS
+                </div>
+              </div>
+
+              {/* Two-color poll bar */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] font-bold tabular">
+                  <span style={{ color: leftColor }}>{leftPct}%</span>
+                  <span style={{ color: rightColor }}>{rightPct}%</span>
+                </div>
+                <div className="flex h-2 w-full overflow-hidden rounded-full bg-secondary">
+                  <div className="h-full transition-all duration-500" style={{ width: `${leftPct}%`, backgroundColor: leftColor }} />
+                  <div className="h-full transition-all duration-500" style={{ width: `${rightPct}%`, backgroundColor: rightColor }} />
+                </div>
+              </div>
+
+              {/* Two buy buttons (hidden when market is closed/settled) */}
+              {!isSettled && !isDisputed && !isClosed && (
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { o: leftOutcome, color: leftColor },
+                    { o: rightOutcome, color: rightColor },
+                  ].map(({ o, color }) =>
+                    o ? (
+                      <button
+                        key={o.id}
+                        onClick={(e) => handleOutcomeClick(e, o)}
+                        style={{ backgroundColor: color }}
+                        className="chunky-solid h-8 rounded-lg px-2 text-[11px] font-bold text-white flex items-center justify-between gap-1 hover:brightness-105 transition"
+                      >
+                        <span className="truncate">{o.label}</span>
+                        <span className="shrink-0 tabular opacity-90">
+                          {oddsMode === "prob"
+                            ? `${Math.round(o.prob * 100)}%`
+                            : `${toMultiplier(o.prob, undefined, m.volume).toFixed(2)}x`}
+                        </span>
+                      </button>
+                    ) : null
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })() : sport ? (
+
           /* Sports Header: Kickoff pill + Vol without 0-0 scores */
           <div className="flex items-center justify-between text-[11px] text-muted-foreground pb-2 border-b border-border/30">
             <span className="font-semibold text-foreground/90 tabular">
@@ -399,7 +509,7 @@ export function MarketCard({ m: base }: { m: Market }) {
             <Lock className="h-4 w-4 shrink-0" />
             <span>Market Closed · Trading Disabled</span>
           </div>
-        ) : sport ? (
+           ) : vs ? null : sport ? (
           /* Sports Fixtures: Clean borderless crests + Shield fallback + Odds & % buttons */
           <div className="flex flex-col gap-2.5">
             <div className="space-y-1.5 text-xs">
