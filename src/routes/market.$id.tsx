@@ -812,12 +812,12 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                 <div className="h-full transition-all duration-500" style={{ width: `${leftPct}%`, backgroundColor: leftColor }} />
                 <div className="h-full transition-all duration-500" style={{ width: `${rightPct}%`, backgroundColor: rightColor }} />
               </div>
-            </div>
+              </div>
           </div>
         );
+      })()}
+      {/* Borderless Cardless Crypto Benchmark Tracker */}
 
-
-        {/* Borderless Cardless Crypto Benchmark Tracker */}
       {m.crypto && (() => {
         const live = useLiveCryptoPrice(m.crypto.sym, m.crypto.currentPrice);
         const cur: number = (live !== null && live !== undefined ? live : Number(m.crypto.currentPrice ?? 0)) || 0;
