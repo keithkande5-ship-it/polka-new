@@ -734,6 +734,74 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                 </div>
            )}
             {m.eat && <EatTargetBar m={m} />}
+              {m.versus && (() => {
+        const vs = m.versus;
+        const isGained = (vs.mode ?? "gained") === "gained";
+        const leftVal = isGained
+          ? Math.max(0, Number(vs.left.current ?? 0) - Number(vs.left.start ?? 0))
+          : Number(vs.left.current ?? 0);
+        const rightVal = isGained
+          ? Math.max(0, Number(vs.right.current ?? 0) - Number(vs.right.start ?? 0))
+          : Number(vs.right.current ?? 0);
+        const total = leftVal + rightVal;
+        const leftPct = total > 0 ? Math.round((leftVal / total) * 100) : 50;
+        const rightPct = 100 - leftPct;
+        const leftColor = vs.left.color || "#E11D48";
+        const rightColor = vs.right.color || "#0891B2";
+
+        return (
+          <div className="my-4 rounded-2xl border border-border bg-card p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span>{vs.platform} · {isGained ? `new ${vs.metric}` : vs.metric}</span>
+              <span>Head-to-Head</span>
+            </div>
+
+            <div className="relative grid grid-cols-2 gap-2.5">
+              {[
+                { side: vs.left, val: leftVal, color: leftColor },
+                { side: vs.right, val: rightVal, color: rightColor },
+              ].map((item, i) => (
+                <div key={i} className="space-y-1.5">
+                  <div className="relative aspect-video overflow-hidden rounded-xl border border-border/60 bg-muted flex items-center justify-center">
+                    {item.side.thumbnail ? (
+                      <img
+                        src={item.side.thumbnail}
+                        alt={item.side.label}
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <span className="px-2 text-center text-xs font-bold text-foreground/80">
+                        {item.side.label}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className="truncate text-foreground">{item.side.label}</span>
+                    <span className="tabular shrink-0 ml-1" style={{ color: item.color }}>
+                      {isGained ? `+${fmtCompact(item.val)}` : fmtCompact(item.val)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              <div className="pointer-events-none absolute left-1/2 top-[35%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-foreground px-2.5 py-0.5 text-xs font-black text-background shadow-md">
+                VS
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex justify-between text-xs font-bold tabular">
+                <span style={{ color: leftColor }}>{vs.left.label} · {leftPct}%</span>
+                <span style={{ color: rightColor }}>{rightPct}% · {vs.right.label}</span>
+              </div>
+              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-secondary">
+                <div className="h-full transition-all duration-500" style={{ width: `${leftPct}%`, backgroundColor: leftColor }} />
+                <div className="h-full transition-all duration-500" style={{ width: `${rightPct}%`, backgroundColor: rightColor }} />
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
 
         {/* Borderless Cardless Crypto Benchmark Tracker */}
       {m.crypto && (() => {
