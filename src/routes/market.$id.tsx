@@ -749,23 +749,38 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         const leftColor = vs.left.color || "#E11D48";
         const rightColor = vs.right.color || "#0891B2";
 
+               const leftThumb = vs.left.thumbnail || m.outcomes[0]?.img;
+        const rightThumb = vs.right.thumbnail || m.outcomes[1]?.img;
+        const platformLogo =
+          vs.platform === "youtube" ? (
+            <svg className="size-4 shrink-0 fill-red-600" viewBox="0 0 24 24" aria-label="YouTube"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          ) : vs.platform === "tiktok" ? (
+            <svg className="size-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-label="TikTok"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.5 6.3 6.3 0 0 0 1.86-4.49V8.9a8.18 8.18 0 0 0 4.91 1.63V7.08a4.85 4.85 0 0 1-1-.39z"/></svg>
+          ) : vs.platform === "x" ? (
+            <svg className="size-3.5 shrink-0 fill-current" viewBox="0 0 24 24" aria-label="X"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          ) : (
+            <svg className="size-4 shrink-0 fill-pink-500" viewBox="0 0 24 24" aria-label="Instagram"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+          );
+
         return (
           <div className="my-4 rounded-2xl border border-border bg-card p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              <span>{vs.platform} · {isGained ? `new ${vs.metric}` : vs.metric}</span>
-              <span>Head-to-Head</span>
+            <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 text-foreground">
+                {platformLogo}
+              </span>
+              <span>{m.endsLabel ? `Ends ${m.endsLabel}` : "Live"}</span>
             </div>
 
             <div className="relative grid grid-cols-2 gap-2.5">
               {[
-                { side: vs.left, val: leftVal, color: leftColor },
-                { side: vs.right, val: rightVal, color: rightColor },
+                { side: vs.left, thumb: leftThumb, val: leftVal, color: leftColor },
+                { side: vs.right, thumb: rightThumb, val: rightVal, color: rightColor },
               ].map((item, i) => (
                 <div key={i} className="space-y-1.5">
                   <div className="relative aspect-video overflow-hidden rounded-xl border border-border/60 bg-muted flex items-center justify-center">
-                    {item.side.thumbnail ? (
+                    {item.thumb ? (
                       <img
-                        src={item.side.thumbnail}
+                        src={item.thumb}
                         alt={item.side.label}
                         className="size-full object-cover"
                       />
@@ -800,7 +815,6 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             </div>
           </div>
         );
-      })()}
 
 
         {/* Borderless Cardless Crypto Benchmark Tracker */}
