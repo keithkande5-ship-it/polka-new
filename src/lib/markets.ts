@@ -93,6 +93,30 @@ export type Market = {
     targetRank: number;
       currentRank?: number;
     movement?: string;
+      versus?: {
+    platform: "youtube" | "tiktok" | "x" | "instagram";
+    metric: "views" | "likes" | "subscribers" | "followers";
+    mode?: "total" | "gained";
+    left: {
+      label: string;
+      sourceUrl?: string;
+      thumbnail?: string;
+      start?: number;
+      current?: number;
+      color?: string;
+    };
+    right: {
+      label: string;
+      sourceUrl?: string;
+      thumbnail?: string;
+      start?: number;
+      current?: number;
+      color?: string;
+    };
+    lastFetchedAt?: string;
+    syncCount?: number;
+  } | undefined;
+
   } | undefined;
   views?: number | undefined;
 };
@@ -588,6 +612,34 @@ export function mapDbMarket(r: Record<string, any>): Market {
         unit: String(rawCrypto.unit || "$"),
       }
     : undefined;
+  
+  const rawVersus = r["versus"];
+  const versus =
+    rawVersus && rawVersus.left && rawVersus.right
+      ? {
+          platform: (rawVersus.platform || "youtube") as "youtube" | "tiktok" | "x" | "instagram",
+          metric: (rawVersus.metric || "views") as "views" | "likes" | "subscribers" | "followers",
+          mode: (rawVersus.mode || "gained") as "total" | "gained",
+          left: {
+            label: String(rawVersus.left.label || "Contender A"),
+            ...(rawVersus.left.sourceUrl ? { sourceUrl: String(rawVersus.left.sourceUrl) } : {}),
+            ...(rawVersus.left.thumbnail ? { thumbnail: String(rawVersus.left.thumbnail) } : {}),
+            ...(rawVersus.left.start !== undefined ? { start: Number(rawVersus.left.start) } : {}),
+            ...(rawVersus.left.current !== undefined ? { current: Number(rawVersus.left.current) } : {}),
+            ...(rawVersus.left.color ? { color: String(rawVersus.left.color) } : {}),
+          },
+          right: {
+            label: String(rawVersus.right.label || "Contender B"),
+            ...(rawVersus.right.sourceUrl ? { sourceUrl: String(rawVersus.right.sourceUrl) } : {}),
+            ...(rawVersus.right.thumbnail ? { thumbnail: String(rawVersus.right.thumbnail) } : {}),
+            ...(rawVersus.right.start !== undefined ? { start: Number(rawVersus.right.start) } : {}),
+            ...(rawVersus.right.current !== undefined ? { current: Number(rawVersus.right.current) } : {}),
+            ...(rawVersus.right.color ? { color: String(rawVersus.right.color) } : {}),
+          },
+          ...(rawVersus.lastFetchedAt ? { lastFetchedAt: String(rawVersus.lastFetchedAt) } : {}),
+          ...(rawVersus.syncCount !== undefined ? { syncCount: Number(rawVersus.syncCount) } : {}),
+        }
+      : undefined;
 
   return {
     id: String(r["id"]),
@@ -615,6 +667,7 @@ export function mapDbMarket(r: Record<string, any>): Market {
     ...(weather ? { weather } : {}),
     ...(music ? { music } : {}),
     ...(crypto ? { crypto } : {}),
+    ...(versus ? { versus } : {}),
     flat: Number(r["traded"] ?? 0) === 0,
   };
 }
