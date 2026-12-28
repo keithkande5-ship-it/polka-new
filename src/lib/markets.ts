@@ -32,7 +32,9 @@ export type Market = {
   news: News[];
   comments: Comment[];
   hot?: { change: number };
-  closesAt?: number;
+   closesAt?: number;
+  createdAt?: number;
+  updatedAt?: number;
   featured?: boolean;
   /** Lifecycle: undefined behaves as "open". */
   state?: MarketState | undefined;
@@ -200,22 +202,35 @@ function rng(seed: number) {
   };
 }
 
-export const BASE_TIME = Date.UTC(2026, 9, 19, 9, 0, 0);
-
 export type Point = { t: number; p: number };
 
-/** Deterministic stepped random walk ending at `end`, hourly points. */
-export function genHistory(seed: number, end: number, points = 900): Point[] {
+/** Deterministic stepped random walk spanning the market's real start to end time. */
+export function genHistory(
+  seed: number,
+  end: number,
+  points = 120,
+  startTime?: number,
+  endTime?: number,
+): Point[] {
   const r = rng(seed);
+  const endMs = endTime ?? Date.now();
+  const startMs =
+    startTime !== undefined && startTime < endMs
+      ? startTime
+      : endMs - 7 * 86_400_000;
+  const span = Math.max(3600_000, endMs - startMs);
+  const count = Math.max(2, points);
+  const step = span / (count - 1);
   const out: Point[] = [];
   let p = end;
-  for (let i = 0; i < points; i++) {
-    out.push({ t: BASE_TIME - i * 3600_000, p: Math.round(p * 1000) / 1000 });
+  for (let i = 0; i < count; i++) {
+    out.push({ t: Math.round(endMs - i * step), p: Math.round(p * 1000) / 1000 });
     if (r() < 0.35) p += (r() - 0.5) * 0.05;
     p = Math.min(0.97, Math.max(0.03, p));
   }
   return out.reverse();
 }
+
 
 /**
  * Binary reflection: P(No) = 1 − P(Yes) at every identical timestamp, so the
@@ -441,11 +456,26 @@ export function setMarketLifecycle(id: string, patch: LifecyclePatch) {
 }
 
 /** Flat opening series for zero-trade or brand-new markets — no synthetic swings. */
-export function flatHistory(prob: number, points = 48): Point[] {
-  const now = Date.now();
+export function flatHistory(
+  prob: number,
+  points = 48,
+  startTime?: number,
+  endTime?: number,
+): Point[] {
+  const endMs = endTime ?? Date.now();
+  const startMs =
+    startTime !== undefined && startTime < endMs
+      ? startTime
+      : endMs - (points - 1) * 3600_000;
+  const count = Math.max(2, points);
+  const step = Math.max(1000, (endMs - startMs) / (count - 1));
   const p = Math.round(Math.min(1, Math.max(0, prob)) * 1000) / 1000;
-  return Array.from({ length: points }, (_, i) => ({ t: now - (points - 1 - i) * 3600_000, p }));
+  return Array.from({ length: count }, (_, i) => ({
+    t: Math.round(startMs + i * step),
+    p,
+  }));
 }
+
 
 export function sortedOutcomes(m: Market) {
   return m.outcomes;
@@ -655,7 +685,10 @@ export function mapDbMarket(r: Record<string, any>): Market {
     comments: [],
     ...(r["hot"] ? { hot: { change: 0 } } : {}),
     ...(r["closes_at"] ? { closesAt: Date.parse(String(r["closes_at"])) } : {}),
+    ...(r["created_at"] ? { createdAt: Date.parse(String(r["created_at"])) } : {}),
+    ...(r["updated_at"] ? { updatedAt: Date.parse(String(r["updated_at"])) } : {}),
     featured: Boolean(r["featured"]),
+
     state: (r["state"] as MarketState) ?? "open",
     ...(r["winning_outcome"] ? { finalOutcome: String(r["winning_outcome"]) } : {}),
     ...(r["sport"] ? { sport: r["sport"] as NonNullable<Market["sport"]> } : {}),
