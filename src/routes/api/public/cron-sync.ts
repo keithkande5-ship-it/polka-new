@@ -146,7 +146,7 @@ export const Route = createFileRoute("/api/public/cron-sync")({
             const soonIso = new Date(Date.now() + 60 * 60 * 1000).toISOString();
             const { data: closingMarkets } = await supabaseAdmin
               .from("markets")
-              .select("id, question, closes_at")
+              .select("id, title, closes_at")
               .eq("state", "open")
               .gt("closes_at", now)
               .lte("closes_at", soonIso)
@@ -163,7 +163,6 @@ export const Route = createFileRoute("/api/public/cron-sync")({
               for (const p of posRows ?? []) {
                 if (!holdersByMarket.has(p.market_id)) holdersByMarket.set(p.market_id, new Set());
                 holdersByMarket.get(p.market_id)!.add(p.user_id);
-              }
 
               for (const cm of closingMarkets) {
                 const holders = Array.from(holdersByMarket.get(cm.id) ?? []);
@@ -172,7 +171,7 @@ export const Route = createFileRoute("/api/public/cron-sync")({
                     const firstName = await getUserFirstName(uid);
                     await notifyUser(uid, {
                       title: firstName ? `${firstName}, closing soon` : "Market closing soon",
-                      body: `"${cm.question}" closes in under an hour.`,
+                      body: `"${cm.title}" closes in under an hour.`,
                       url: `/market/${cm.id}`,
                       tag: `closing-${cm.id}`,
                     });
