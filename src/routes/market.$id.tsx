@@ -341,6 +341,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
    const [liveSocialMetric, setLiveSocialMetric] = useState<number | null>(null);
   const [socialSyncing, setSocialSyncing] = useState(false);
   const [socialRefreshPill, setSocialRefreshPill] = useState<string | null>(null);
+  const [liveVersus, setLiveVersus] = useState<Market["versus"] | null>(null);
 
   const fmtRefreshIn = (iso?: string) => {
     if (!iso) return null;
@@ -386,6 +387,23 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
       mounted = false;
     };
   }, [m?.id, m?.state, Boolean(m?.social)]);
+  useEffect(() => {
+    if (!m?.versus || m.state !== "open") return;
+    let mounted = true;
+    import("@/lib/social.functions").then(({ syncVersusMarket }) => {
+      syncVersusMarket({ data: { marketId: m.id } })
+        .then((res: any) => {
+          if (!mounted) return;
+          if (res?.status === "updated" && res?.versus) {
+            setLiveVersus(res.versus);
+          }
+        })
+        .catch(() => {});
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [m?.id, m?.state]);
 
 
   // Live Open-Meteo AWS feed with periodic 60s polling and error state
@@ -1144,6 +1162,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
             onRetry={retryConn}
             lines={lines}
             mainLabel={o.label}
+            mainImg={o.img}
             outcomes={m.outcomes.map((x) => ({ id: x.id, label: x.label }))}
             activeOutcome={view}
             onOutcome={(vid) => {
