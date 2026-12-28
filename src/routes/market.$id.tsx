@@ -676,6 +676,7 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
 
               <span>{m.sport.league}</span>
             </div>
+         <h1 className="sr-only">{m.question}</h1>
 
             <div className="mt-4 flex items-start justify-center gap-4 md:gap-10">
               <div className="flex w-28 flex-col items-center gap-2 text-center">
