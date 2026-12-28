@@ -50,7 +50,8 @@ export function StepChart({
   outcomes,
   activeOutcome,
   onOutcome,
-  mainLabel,
+   mainLabel,
+  mainImg,
 }: {
   data: Point[];
   color?: string;
@@ -58,7 +59,7 @@ export function StepChart({
   showFrames?: boolean;
   valueFormat?: (v: number) => string;
   domain?: [number, number] | ["auto", "auto"];
-  lines?: { label: string; data: Point[]; color: string }[];
+  lines?: { label: string; data: Point[]; color: string; img?: string | undefined }[];
   liveProb?: number | undefined;
   status?: "live" | "stale" | "offline" | undefined;
   onRetry?: () => void;
@@ -67,7 +68,9 @@ export function StepChart({
   activeOutcome?: string;
   onOutcome?: (id: string) => void;
   mainLabel?: string;
+  mainImg?: string | undefined;
 }) {
+
   const [frame, setFrame] = useState<Frame>("1M");
   const hydrated = useHydrated();
   const id = useId().replace(/:/g, "");
@@ -86,12 +89,12 @@ export function StepChart({
       const prev = data.filter((p) => p.t < cutoff).at(-1) ?? last;
       rows = [{ ...prev, t: cutoff }, ...(rows.length ? rows : [{ ...last, t: nowMs }])];
     }
-    // Ensure quiet markets tick horizontally without duplicate timestamp collision
+       // Only extend open/live markets to "now" so resolved markets stop at their real end date
     const lastRow = rows.at(-1);
-    if (lastRow && lastRow.t < nowMs) {
-      const currentProb = liveProb !== undefined ? liveProb : lastRow.p;
-      rows.push({ t: nowMs, p: currentProb });
+    if (liveProb !== undefined && lastRow && lastRow.t < nowMs) {
+      rows.push({ t: nowMs, p: liveProb });
     }
+
 
     const n = lines.length + 1;
     const stepAt = (d: { t: number; p: number }[], t: number) => {
@@ -235,19 +238,65 @@ export function StepChart({
                 isAnimationActive={false}
               />
             )}
-            <Tooltip
-              content={({ active, payload }) =>
-                active && payload?.length ? (
-                  <div className="rounded border bg-popover px-3 py-2 text-xs">
-                    {payload.map((p, i) => (
-                      <p key={i} className="num">
-                        {p.name}: {valueFormat(Number(p.value))}
-                      </p>
-                    ))}
+                        <Tooltip
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const ts = Number(payload[0]?.payload?.t ?? 0);
+                const when = ts
+                  ? new Date(ts).toLocaleString("en-KE", {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      hour12: false,
+                    })
+                  : null;
+                return (
+                  <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-sm space-y-1.5">
+                    {when && (
+                      <div className="text-[10px] text-muted-foreground tabular">{when}</div>
+                    )}
+                    {payload.map((p, i) => {
+                      const name = String(p.name ?? "");
+                      const isMain = String(p.dataKey ?? "") === "p";
+                      const img = isMain
+                        ? mainImg
+                        : lines.find((l) => l.label === name)?.img;
+                      const lowered = name.toLowerCase();
+                      const textColor =
+                        lowered === "yes"
+                          ? "var(--up)"
+                          : lowered === "no"
+                            ? "var(--down)"
+                            : String(p.color || (isMain ? stroke : "var(--foreground)"));
+                      return (
+                        <div key={i} className="flex items-center gap-2">
+                          {img ? (
+                            <img
+                              src={img}
+                              alt={name}
+                              className="size-4 shrink-0 rounded-full object-cover border border-border/60"
+                            />
+                          ) : (
+                            <span
+                              className="size-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: textColor }}
+                            />
+                          )}
+                          <span className="font-medium" style={{ color: textColor }}>
+                            {name}
+                          </span>
+                          <span className="ml-auto font-semibold tabular" style={{ color: textColor }}>
+                            {valueFormat(Number(p.value))}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
-                ) : null
-              }
+                );
+              }}
             />
+
             <Line
               type={probability ? "stepAfter" : "monotone"}
               name={mainLabel ?? (lines.length ? "Selected outcome" : "Value")}
