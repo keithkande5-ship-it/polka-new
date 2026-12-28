@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { evaluateMarketWithGemini } from "@/lib/oracle.functions";
-import { syncSocialMarket } from "@/lib/social.functions";
+import { syncSocialMarket, syncVersusMarket } from "@/lib/social.functions";
 
 export const Route = createFileRoute("/api/public/cron-sync")({
   server: {
@@ -28,6 +28,12 @@ export const Route = createFileRoute("/api/public/cron-sync")({
             updated: 0,
             cooldown: 0,
             busy: 0,
+            failed: 0,
+            skipped: 0,
+          },
+          versus: {
+            updated: 0,
+            partial: 0,
             failed: 0,
             skipped: 0,
           },
@@ -61,6 +67,28 @@ export const Route = createFileRoute("/api/public/cron-sync")({
               } catch (e: any) {
                 results.social.failed++;
                 results.errors.push(`Social ${sm.id}: ${e.message}`);
+              }
+            }
+          }
+
+          // 1b. Sync live VS Metrics markets (YouTube, TikTok, Instagram, X)
+          const { data: versusMarkets } = await (supabaseAdmin.from("markets") as any)
+            .select("id")
+            .eq("state", "open")
+            .not("versus", "is", null);
+
+          if (versusMarkets && versusMarkets.length > 0) {
+            for (const vm of versusMarkets) {
+              try {
+                const vsRes: any = await syncVersusMarket({ data: { marketId: vm.id } });
+                const st = vsRes?.status;
+                if (st === "updated") results.versus.updated++;
+                else if (st === "partial") results.versus.partial++;
+                else if (st === "provider_error" || st === "fetch_failed" || st === "error") results.versus.failed++;
+                else results.versus.skipped++;
+              } catch (e: any) {
+                results.versus.failed++;
+                results.errors.push(`Versus ${vm.id}: ${e.message}`);
               }
             }
           }
