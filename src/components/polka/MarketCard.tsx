@@ -307,7 +307,7 @@ export function MarketCard({ m: base }: { m: Market }) {
               </div>
 
               {!isSettled && !isDisputed && !isClosed && (
-                <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                              <div className="grid grid-cols-2 gap-2 pt-1">
                   {[
                     { o: leftOutcome, color: leftColor },
                     { o: rightOutcome, color: rightColor },
@@ -316,11 +316,14 @@ export function MarketCard({ m: base }: { m: Market }) {
                       <button
                         key={o.id}
                         onClick={(e) => handleOutcomeClick(e, o)}
-                        style={{ borderColor: `${color}55`, color }}
-                        className="h-7 rounded-lg border bg-transparent px-2 text-[10px] font-medium flex items-center justify-between gap-1 hover:bg-secondary/60 transition lowercase"
+                        style={{
+                          backgroundColor: color,
+                          boxShadow: `0 3px 0 color-mix(in oklab, ${color} 68%, black)`,
+                        }}
+                        className="h-9 rounded-xl px-2.5 text-[11px] font-bold text-white flex items-center justify-between gap-1 transition-all duration-100 hover:brightness-105 active:translate-y-[2px] active:shadow-none lowercase"
                       >
                         <span className="truncate">{o.label.toLowerCase()}</span>
-                        <span className="shrink-0 tabular">
+                        <span className="shrink-0 tabular rounded-md bg-black/15 px-1.5 py-0.5 text-[10px]">
                           {oddsMode === "prob"
                             ? `${Math.round(o.prob * 100)}%`
                             : `${toMultiplier(o.prob, undefined, m.volume).toFixed(2)}x`}
@@ -329,6 +332,7 @@ export function MarketCard({ m: base }: { m: Market }) {
                     ) : null
                   )}
                 </div>
+
               )}
             </div>
           );
