@@ -228,7 +228,7 @@ export function MarketCard({ m: base }: { m: Market }) {
 
          {/* 1. Top Header */}
       <div>
-               {vs ? (() => {
+                     {vs ? (() => {
           const isGained = (vs.mode ?? "gained") === "gained";
           const leftVal = isGained
             ? Math.max(0, Number(vs.left.current ?? 0) - Number(vs.left.start ?? 0))
@@ -236,93 +236,78 @@ export function MarketCard({ m: base }: { m: Market }) {
           const rightVal = isGained
             ? Math.max(0, Number(vs.right.current ?? 0) - Number(vs.right.start ?? 0))
             : Number(vs.right.current ?? 0);
-          const total = leftVal + rightVal;
-          const leftPct = total > 0 ? Math.round((leftVal / total) * 100) : 50;
-          const rightPct = 100 - leftPct;
+          const maxVal = Math.max(leftVal, rightVal, 1);
+          const leftBarPct = leftVal > 0 ? Math.max(6, Math.round((leftVal / maxVal) * 100)) : 0;
+          const rightBarPct = rightVal > 0 ? Math.max(6, Math.round((rightVal / maxVal) * 100)) : 0;
           const leftColor = vs.left.color || "#E11D48";
           const rightColor = vs.right.color || "#0891B2";
           const leftOutcome = m.outcomes[0];
           const rightOutcome = m.outcomes[1];
-
           const leftThumb = vs.left.thumbnail || leftOutcome?.img;
           const rightThumb = vs.right.thumbnail || rightOutcome?.img;
+          const metricLabel = String(vs.metric ?? "views").toLowerCase();
           const platformLogo =
             vs.platform === "youtube" ? (
-              <svg className="size-4 shrink-0 fill-red-600" viewBox="0 0 24 24" aria-label="YouTube"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              <svg className="size-3.5 shrink-0 fill-red-600" viewBox="0 0 24 24" aria-label="YouTube"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
             ) : vs.platform === "tiktok" ? (
               <svg className="size-3.5 shrink-0 fill-current" viewBox="0 0 24 24" aria-label="TikTok"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.5 6.3 6.3 0 0 0 1.86-4.49V8.9a8.18 8.18 0 0 0 4.91 1.63V7.08a4.85 4.85 0 0 1-1-.39z"/></svg>
             ) : vs.platform === "x" ? (
-              <svg className="size-3.5 shrink-0 fill-current" viewBox="0 0 24 24" aria-label="X"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <svg className="size-3 shrink-0 fill-current" viewBox="0 0 24 24" aria-label="X"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
             ) : (
               <svg className="size-3.5 shrink-0 fill-pink-500" viewBox="0 0 24 24" aria-label="Instagram"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
             );
 
           return (
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5 text-foreground">
-                  {platformLogo}
-                </span>
-                <span>{m.endsLabel ? `Ends ${m.endsLabel}` : "Live"}</span>
+            <div className="space-y-2 lowercase">
+              <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">{platformLogo}</span>
+                <span>{m.endsLabel ? `ends ${m.endsLabel.toLowerCase()}` : "live"}</span>
               </div>
 
-              <span className="line-clamp-1 text-[13px] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
-                {m.question}
+              <span className="line-clamp-1 text-[13px] font-medium leading-snug text-foreground group-hover:text-primary transition-colors">
+                {m.question.toLowerCase()}
               </span>
 
-              {/* Compact split thumbnails so desktop rows stay even */}
-              <div className="relative grid grid-cols-2 gap-1">
+              <div className="space-y-2 pt-0.5">
                 {[
-                  { side: vs.left, thumb: leftThumb, val: leftVal, color: leftColor },
-                  { side: vs.right, thumb: rightThumb, val: rightVal, color: rightColor },
+                  { side: vs.left, thumb: leftThumb, val: leftVal, barPct: leftBarPct, color: leftColor },
+                  { side: vs.right, thumb: rightThumb, val: rightVal, barPct: rightBarPct, color: rightColor },
                 ].map((item, i) => (
-                  <div
-                    key={i}
-                    className="relative h-[56px] overflow-hidden rounded-lg border border-border/60 bg-muted flex items-center justify-center"
-                  >
+                  <div key={i} className="flex items-center gap-2">
                     {item.thumb ? (
                       <img
                         src={item.thumb}
                         alt={item.side.label}
-                        onError={(e) => {
-                          (e.currentTarget as HTMLElement).style.display = "none";
-                        }}
-                        className="size-full object-cover"
+                        className="size-6 shrink-0 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="px-1.5 text-center text-[10px] font-bold text-foreground/80 line-clamp-1">
-                        {item.side.label}
-                      </span>
+                      <span
+                        className="size-6 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.color, opacity: 0.25 }}
+                      />
                     )}
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-1.5 pb-1 pt-3 text-left">
-                      <div className="truncate text-[10px] font-bold text-white leading-tight">
-                        {item.side.label}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-baseline justify-between gap-2 text-[11px]">
+                        <span className="truncate font-medium text-foreground">
+                          {item.side.label.toLowerCase()}
+                        </span>
+                        <span className="shrink-0 tabular text-[10px]" style={{ color: item.color }}>
+                          {isGained ? `+${fmtCompact(item.val).toLowerCase()}` : fmtCompact(item.val).toLowerCase()} {metricLabel}
+                        </span>
                       </div>
-                      <div className="text-[9px] font-semibold tabular leading-tight" style={{ color: item.color }}>
-                        {isGained ? `+${fmtCompact(item.val)}` : fmtCompact(item.val)}
+                      <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${item.barPct}%`, backgroundColor: item.color }}
+                        />
                       </div>
                     </div>
                   </div>
                 ))}
-
-                <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-foreground px-1.5 py-0.5 text-[9px] font-black text-background shadow-md">
-                  VS
-                </div>
               </div>
 
-              {/* Two-color poll bar */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-[9px] font-bold tabular" style={{ color: leftColor }}>{leftPct}%</span>
-                <div className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
-                  <div className="h-full transition-all duration-500" style={{ width: `${leftPct}%`, backgroundColor: leftColor }} />
-                  <div className="h-full transition-all duration-500" style={{ width: `${rightPct}%`, backgroundColor: rightColor }} />
-                </div>
-                <span className="text-[9px] font-bold tabular" style={{ color: rightColor }}>{rightPct}%</span>
-              </div>
-
-              {/* Two buy buttons */}
               {!isSettled && !isDisputed && !isClosed && (
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-1.5 pt-0.5">
                   {[
                     { o: leftOutcome, color: leftColor },
                     { o: rightOutcome, color: rightColor },
@@ -331,11 +316,11 @@ export function MarketCard({ m: base }: { m: Market }) {
                       <button
                         key={o.id}
                         onClick={(e) => handleOutcomeClick(e, o)}
-                        style={{ backgroundColor: color }}
-                        className="chunky-solid h-7 rounded-lg px-2 text-[10px] font-bold text-white flex items-center justify-between gap-1 hover:brightness-105 transition"
+                        style={{ borderColor: `${color}55`, color }}
+                        className="h-7 rounded-lg border bg-transparent px-2 text-[10px] font-medium flex items-center justify-between gap-1 hover:bg-secondary/60 transition lowercase"
                       >
-                        <span className="truncate">{o.label}</span>
-                        <span className="shrink-0 tabular opacity-90">
+                        <span className="truncate">{o.label.toLowerCase()}</span>
+                        <span className="shrink-0 tabular">
                           {oddsMode === "prob"
                             ? `${Math.round(o.prob * 100)}%`
                             : `${toMultiplier(o.prob, undefined, m.volume).toFixed(2)}x`}
@@ -347,8 +332,8 @@ export function MarketCard({ m: base }: { m: Market }) {
               )}
             </div>
           );
-
         })() : sport ? (
+
 
           /* Sports Header: Kickoff pill + Vol without 0-0 scores */
           <div className="flex items-center justify-between text-[11px] text-muted-foreground pb-2 border-b border-border/30">
