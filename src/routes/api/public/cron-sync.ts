@@ -160,11 +160,13 @@ export const Route = createFileRoute("/api/public/cron-sync")({
                 .in("market_id", closingMarkets.map((m) => m.id));
 
               const holdersByMarket = new Map<string, Set<string>>();
-              for (const p of posRows ?? []) {
+                 for (const p of posRows ?? []) {
                 if (!holdersByMarket.has(p.market_id)) holdersByMarket.set(p.market_id, new Set());
                 holdersByMarket.get(p.market_id)!.add(p.user_id);
+              }
 
               for (const cm of closingMarkets) {
+
                 const holders = Array.from(holdersByMarket.get(cm.id) ?? []);
                 await Promise.all(
                   holders.map(async (uid) => {
