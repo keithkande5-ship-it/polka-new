@@ -238,9 +238,9 @@ export const syncVersusMarket = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: mData, error: readErr } = await supabaseAdmin
+       const { data: mData, error: readErr } = await supabaseAdmin
       .from("markets")
-      .select("versus")
+      .select("state, closes_at, versus")
       .eq("id", data.marketId)
       .single();
 
@@ -248,10 +248,27 @@ export const syncVersusMarket = createServerFn({ method: "POST" })
       return { status: "error", error: readErr?.message ?? "Market not found" };
     }
 
+    if ((mData as any).state !== "open" || (mData as any).closes_at <= new Date().toISOString()) {
+      return { status: "market_closed" };
+    }
+
     const vs = (mData as any)?.versus;
     if (!vs || !vs.left || !vs.right) {
       return { status: "skipped" };
     }
+
+    // Same 2-hour cooldown rule as social markets
+    const lastFetched = vs.lastFetchedAt ? new Date(vs.lastFetchedAt).getTime() : 0;
+    const syncCount = Number(vs.syncCount ?? 0);
+    const COOLDOWN_MS = 2 * 60 * 60 * 1000;
+    if (syncCount > 0 && lastFetched > 0 && lastFetched + COOLDOWN_MS > Date.now()) {
+      return {
+        status: "cooldown",
+        retryAfter: new Date(lastFetched + COOLDOWN_MS).toISOString(),
+        versus: vs,
+      };
+    }
+
 
     const platform = String(vs.platform ?? "").toLowerCase();
     const metric = String(vs.metric ?? "views").toLowerCase();
@@ -381,9 +398,11 @@ export const syncVersusMarket = createServerFn({ method: "POST" })
       return { status: "error", error: updateErr.message };
     }
 
-    return {
+      return {
       status: leftVal !== null && rightVal !== null ? "updated" : "partial",
       left: leftVal,
       right: rightVal,
+      versus: updatedVersus,
     };
+
   });
