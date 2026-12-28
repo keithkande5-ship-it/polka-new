@@ -96,7 +96,7 @@ export function Footer() {
             Call us now
           </a>
           <a
-            href="polkamrktsinfo@gmail.com"
+                 href="mailto:polkamrktsinfo@gmail.com"
             className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 font-medium text-rose-500 hover:bg-rose-500/20 transition-colors"
           >
             <svg className="size-4 shrink-0 fill-none stroke-current stroke-2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
@@ -119,7 +119,15 @@ export function Footer() {
             <Link to="/search" className="block text-muted-foreground">
               Search
             </Link>
-            {activeCategories.map((category) => <Link key={category} to="/" search={{ category }} className="block text-muted-foreground hover:text-foreground">{category}</Link>)}
+                   {activeCategories.map((category) => {
+           const slug = category.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+           return (
+             <Link key={category} to="/category/$slug" params={{ slug }} className="block text-muted-foreground hover:text-foreground">
+               {category}
+             </Link>
+           );
+         })}
+
           </div>
           <div className="space-y-3">
             <h3 className="font-bold">Rules &amp; Resolution</h3>
