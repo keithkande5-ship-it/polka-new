@@ -753,8 +753,8 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
                 </div>
            )}
             {m.eat && <EatTargetBar m={m} />}
-              {m.versus && (() => {
-        const vs = m.versus;
+      {m.versus && (() => {
+        const vs = liveVersus ?? m.versus;
         const isGained = (vs.mode ?? "gained") === "gained";
         const leftVal = isGained
           ? Math.max(0, Number(vs.left.current ?? 0) - Number(vs.left.start ?? 0))
@@ -762,14 +762,18 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
         const rightVal = isGained
           ? Math.max(0, Number(vs.right.current ?? 0) - Number(vs.right.start ?? 0))
           : Number(vs.right.current ?? 0);
+        const maxVal = Math.max(leftVal, rightVal, 1);
+        const leftBarPct = leftVal > 0 ? Math.max(6, Math.round((leftVal / maxVal) * 100)) : 0;
+        const rightBarPct = rightVal > 0 ? Math.max(6, Math.round((rightVal / maxVal) * 100)) : 0;
         const total = leftVal + rightVal;
-        const leftPct = total > 0 ? Math.round((leftVal / total) * 100) : 50;
-        const rightPct = 100 - leftPct;
+        const leftShare = total > 0 ? Math.round((leftVal / total) * 100) : 50;
+        const rightShare = 100 - leftShare;
         const leftColor = vs.left.color || "#E11D48";
         const rightColor = vs.right.color || "#0891B2";
-
-               const leftThumb = vs.left.thumbnail || m.outcomes[0]?.img;
+        const leftThumb = vs.left.thumbnail || m.outcomes[0]?.img;
         const rightThumb = vs.right.thumbnail || m.outcomes[1]?.img;
+        const metricLabel = String(vs.metric ?? "views").toLowerCase();
+        const leading = leftVal === rightVal ? -1 : leftVal > rightVal ? 0 : 1;
         const platformLogo =
           vs.platform === "youtube" ? (
             <svg className="size-4 shrink-0 fill-red-600" viewBox="0 0 24 24" aria-label="YouTube"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
@@ -782,59 +786,60 @@ function MarketPageContent({ m, id }: { m: Market; id: string }) {
           );
 
         return (
-          <div className="my-4 rounded-2xl border border-border bg-card p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 text-foreground">
+          <div className="my-5 space-y-3.5 lowercase">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-2">
                 {platformLogo}
+                <span>{isGained ? `new ${metricLabel}` : metricLabel}</span>
               </span>
-              <span>{m.endsLabel ? `Ends ${m.endsLabel}` : "Live"}</span>
+              <span>{m.endsLabel ? `ends ${m.endsLabel.toLowerCase()}` : "live"}</span>
             </div>
 
-            <div className="relative grid grid-cols-2 gap-2.5">
+            <div className="space-y-3">
               {[
-                { side: vs.left, thumb: leftThumb, val: leftVal, color: leftColor },
-                { side: vs.right, thumb: rightThumb, val: rightVal, color: rightColor },
+                { side: vs.left, thumb: leftThumb, val: leftVal, barPct: leftBarPct, share: leftShare, color: leftColor },
+                { side: vs.right, thumb: rightThumb, val: rightVal, barPct: rightBarPct, share: rightShare, color: rightColor },
               ].map((item, i) => (
-                <div key={i} className="space-y-1.5">
-                  <div className="relative aspect-video overflow-hidden rounded-xl border border-border/60 bg-muted flex items-center justify-center">
-                    {item.thumb ? (
-                      <img
-                        src={item.thumb}
-                        alt={item.side.label}
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <span className="px-2 text-center text-xs font-bold text-foreground/80">
-                        {item.side.label}
+                <div key={i} className="flex items-center gap-3">
+                  {item.thumb ? (
+                    <img
+                      src={item.thumb}
+                      alt={item.side.label}
+                      className="size-11 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span
+                      className="size-11 shrink-0 rounded-full"
+                      style={{ backgroundColor: item.color, opacity: 0.25 }}
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2 text-sm">
+                      <span className="truncate font-semibold text-foreground">
+                        {item.side.label.toLowerCase()}
+                        {leading === i && (
+                          <span className="ml-2 text-[11px] font-medium text-muted-foreground">leading</span>
+                        )}
                       </span>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="truncate text-foreground">{item.side.label}</span>
-                    <span className="tabular shrink-0 ml-1" style={{ color: item.color }}>
-                      {isGained ? `+${fmtCompact(item.val)}` : fmtCompact(item.val)}
-                    </span>
+                      <span className="shrink-0 tabular font-bold" style={{ color: item.color }}>
+                        {isGained ? `+${fmtCompact(item.val).toLowerCase()}` : fmtCompact(item.val).toLowerCase()}
+                        <span className="ml-1 text-[11px] font-normal text-muted-foreground">({item.share}%)</span>
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{ width: `${item.barPct}%`, backgroundColor: item.color }}
+                      />
+                    </div>
                   </div>
                 </div>
               ))}
-              <div className="pointer-events-none absolute left-1/2 top-[35%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-foreground px-2.5 py-0.5 text-xs font-black text-background shadow-md">
-                VS
-              </div>
             </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs font-bold tabular">
-                <span style={{ color: leftColor }}>{vs.left.label} · {leftPct}%</span>
-                <span style={{ color: rightColor }}>{rightPct}% · {vs.right.label}</span>
-              </div>
-              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-secondary">
-                <div className="h-full transition-all duration-500" style={{ width: `${leftPct}%`, backgroundColor: leftColor }} />
-                <div className="h-full transition-all duration-500" style={{ width: `${rightPct}%`, backgroundColor: rightColor }} />
-              </div>
-              </div>
           </div>
         );
       })()}
+
       {/* Borderless Cardless Crypto Benchmark Tracker */}
 
       {m.crypto && (() => {
