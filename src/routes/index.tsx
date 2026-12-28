@@ -59,7 +59,7 @@ export const Route = createFileRoute("/")({
     typeof search["category"] === "string" ? { category: search["category"] } : {},
    head: () => ({
     meta: [
-      { title: "Polka — Kenya's Largest Prediction Market | Bet on Kenya Gossip, Trending news, Politics, Football & Current Events" },
+       { title: "Polka — Kenya's Prediction Market | Politics, Sports & More" },
       {
         name: "description",
         content:
@@ -208,6 +208,7 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-background pb-12">
+         <h1 className="sr-only">Polka — Kenya&apos;s Prediction Market</h1>
       {/* 1. Category Ribbon with breathing room, icons, left/right arrows & translucent vignettes */}
       <div className="sticky top-14 z-20 mt-2 bg-background/60 backdrop-blur-md">
         <div className="relative mx-auto max-w-7xl px-2 py-2.5 sm:px-4">
