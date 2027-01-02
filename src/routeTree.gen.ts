@@ -14,8 +14,10 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CashierRouteImport } from './routes/cashier'
 import { Route as DudeRouteImport } from './routes/dude'
 import { Route as FlashRouteImport } from './routes/flash'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as KeRouteImport } from './routes/ke'
 import { Route as OpsRouteImport } from './routes/ops'
+import { Route as OpsNotificationsRouteImport } from './routes/ops-notifications'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -25,11 +27,14 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as MarketIdRouteImport } from './routes/market.$id'
 import { Route as RHandleRouteImport } from './routes/r.$handle'
 import { Route as ApiPublicCronSyncRouteImport } from './routes/api/public/cron-sync'
 import { Route as ApiPublicOgRouteImport } from './routes/api/public/og'
 import { Route as ApiPublicPalplussWebhookRouteImport } from './routes/api/public/palpluss-webhook'
+import { Route as ApiPublicPushClickRouteImport } from './routes/api/public/push-click'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -56,6 +61,11 @@ const FlashRoute = FlashRouteImport.update({
   path: '/flash',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KeRoute = KeRouteImport.update({
   id: '/ke',
   path: '/ke',
@@ -64,6 +74,11 @@ const KeRoute = KeRouteImport.update({
 const OpsRoute = OpsRouteImport.update({
   id: '/ops',
   path: '/ops',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpsNotificationsRoute = OpsNotificationsRouteImport.update({
+  id: '/ops-notifications',
+  path: '/ops-notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortfolioRoute = PortfolioRouteImport.update({
@@ -111,6 +126,16 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategorySlugRoute = CategorySlugRouteImport.update({
+  id: '/category/$slug',
+  path: '/category/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketIdRoute = MarketIdRouteImport.update({
   id: '/market/$id',
   path: '/market/$id',
@@ -137,6 +162,11 @@ const ApiPublicPalplussWebhookRoute =
     path: '/api/public/palpluss-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPushClickRoute = ApiPublicPushClickRouteImport.update({
+  id: '/api/public/push-click',
+  path: '/api/public/push-click',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -144,8 +174,10 @@ export interface FileRoutesByFullPath {
   '/cashier': typeof CashierRoute
   '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/ke': typeof KeRoute
   '/ops': typeof OpsRoute
+  '/ops-notifications': typeof OpsNotificationsRoute
   '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -155,11 +187,14 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/wallet': typeof WalletRoute
+  '/category/$slug': typeof CategorySlugRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
   '/api/public/cron-sync': typeof ApiPublicCronSyncRoute
   '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
+  '/api/public/push-click': typeof ApiPublicPushClickRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -167,8 +202,10 @@ export interface FileRoutesByTo {
   '/cashier': typeof CashierRoute
   '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/ke': typeof KeRoute
   '/ops': typeof OpsRoute
+  '/ops-notifications': typeof OpsNotificationsRoute
   '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -178,11 +215,14 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/wallet': typeof WalletRoute
+  '/category/$slug': typeof CategorySlugRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
   '/api/public/cron-sync': typeof ApiPublicCronSyncRoute
   '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
+  '/api/public/push-click': typeof ApiPublicPushClickRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -191,8 +231,10 @@ export interface FileRoutesById {
   '/cashier': typeof CashierRoute
   '/dude': typeof DudeRoute
   '/flash': typeof FlashRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/ke': typeof KeRoute
   '/ops': typeof OpsRoute
+  '/ops-notifications': typeof OpsNotificationsRoute
   '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -202,11 +244,14 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/wallet': typeof WalletRoute
+  '/category/$slug': typeof CategorySlugRoute
   '/market/$id': typeof MarketIdRoute
   '/r/$handle': typeof RHandleRoute
   '/api/public/cron-sync': typeof ApiPublicCronSyncRoute
   '/api/public/og': typeof ApiPublicOgRoute
   '/api/public/palpluss-webhook': typeof ApiPublicPalplussWebhookRoute
+  '/api/public/push-click': typeof ApiPublicPushClickRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -216,8 +261,10 @@ export interface FileRouteTypes {
     | '/cashier'
     | '/dude'
     | '/flash'
+    | '/how-it-works'
     | '/ke'
     | '/ops'
+    | '/ops-notifications'
     | '/portfolio'
     | '/privacy'
     | '/profile'
@@ -227,11 +274,14 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sitemap.xml'
     | '/terms'
+    | '/wallet'
+    | '/category/$slug'
     | '/market/$id'
     | '/r/$handle'
     | '/api/public/cron-sync'
     | '/api/public/og'
     | '/api/public/palpluss-webhook'
+    | '/api/public/push-click'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -239,8 +289,10 @@ export interface FileRouteTypes {
     | '/cashier'
     | '/dude'
     | '/flash'
+    | '/how-it-works'
     | '/ke'
     | '/ops'
+    | '/ops-notifications'
     | '/portfolio'
     | '/privacy'
     | '/profile'
@@ -250,11 +302,14 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sitemap.xml'
     | '/terms'
+    | '/wallet'
+    | '/category/$slug'
     | '/market/$id'
     | '/r/$handle'
     | '/api/public/cron-sync'
     | '/api/public/og'
     | '/api/public/palpluss-webhook'
+    | '/api/public/push-click'
   id:
     | '__root__'
     | '/'
@@ -262,8 +317,10 @@ export interface FileRouteTypes {
     | '/cashier'
     | '/dude'
     | '/flash'
+    | '/how-it-works'
     | '/ke'
     | '/ops'
+    | '/ops-notifications'
     | '/portfolio'
     | '/privacy'
     | '/profile'
@@ -273,11 +330,14 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sitemap.xml'
     | '/terms'
+    | '/wallet'
+    | '/category/$slug'
     | '/market/$id'
     | '/r/$handle'
     | '/api/public/cron-sync'
     | '/api/public/og'
     | '/api/public/palpluss-webhook'
+    | '/api/public/push-click'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -286,8 +346,10 @@ export interface RootRouteChildren {
   CashierRoute: typeof CashierRoute
   DudeRoute: typeof DudeRoute
   FlashRoute: typeof FlashRoute
+  HowItWorksRoute: typeof HowItWorksRoute
   KeRoute: typeof KeRoute
   OpsRoute: typeof OpsRoute
+  OpsNotificationsRoute: typeof OpsNotificationsRoute
   PortfolioRoute: typeof PortfolioRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
@@ -297,11 +359,14 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  WalletRoute: typeof WalletRoute
+  CategorySlugRoute: typeof CategorySlugRoute
   MarketIdRoute: typeof MarketIdRoute
   RHandleRoute: typeof RHandleRoute
   ApiPublicCronSyncRoute: typeof ApiPublicCronSyncRoute
   ApiPublicOgRoute: typeof ApiPublicOgRoute
   ApiPublicPalplussWebhookRoute: typeof ApiPublicPalplussWebhookRoute
+  ApiPublicPushClickRoute: typeof ApiPublicPushClickRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -341,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FlashRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ke': {
       id: '/ke'
       path: '/ke'
@@ -353,6 +425,13 @@ declare module '@tanstack/react-router' {
       path: '/ops'
       fullPath: '/ops'
       preLoaderRoute: typeof OpsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ops-notifications': {
+      id: '/ops-notifications'
+      path: '/ops-notifications'
+      fullPath: '/ops-notifications'
+      preLoaderRoute: typeof OpsNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portfolio': {
@@ -418,6 +497,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/category/$slug': {
+      id: '/category/$slug'
+      path: '/category/$slug'
+      fullPath: '/category/$slug'
+      preLoaderRoute: typeof CategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/market/$id': {
       id: '/market/$id'
       path: '/market/$id'
@@ -453,6 +546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPalplussWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push-click': {
+      id: '/api/public/push-click'
+      path: '/api/public/push-click'
+      fullPath: '/api/public/push-click'
+      preLoaderRoute: typeof ApiPublicPushClickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -462,8 +562,10 @@ const rootRouteChildren: RootRouteChildren = {
   CashierRoute: CashierRoute,
   DudeRoute: DudeRoute,
   FlashRoute: FlashRoute,
+  HowItWorksRoute: HowItWorksRoute,
   KeRoute: KeRoute,
   OpsRoute: OpsRoute,
+  OpsNotificationsRoute: OpsNotificationsRoute,
   PortfolioRoute: PortfolioRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
@@ -473,11 +575,14 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  WalletRoute: WalletRoute,
+  CategorySlugRoute: CategorySlugRoute,
   MarketIdRoute: MarketIdRoute,
   RHandleRoute: RHandleRoute,
   ApiPublicCronSyncRoute: ApiPublicCronSyncRoute,
   ApiPublicOgRoute: ApiPublicOgRoute,
   ApiPublicPalplussWebhookRoute: ApiPublicPalplussWebhookRoute,
+  ApiPublicPushClickRoute: ApiPublicPushClickRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
