@@ -177,6 +177,57 @@ export type Database = {
         }
         Relationships: []
       }
+      market_ai_resolutions: {
+        Row: {
+          affirmative_arg: string | null
+          confidence: number
+          created_at: string
+          id: string
+          market_id: string
+          market_title: string
+          model_used: string | null
+          negative_arg: string | null
+          status: string
+          synthesis: string
+          winning_outcome: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          affirmative_arg?: string | null
+          confidence?: number
+          created_at?: string
+          id?: string
+          market_id: string
+          market_title: string
+          model_used?: string | null
+          negative_arg?: string | null
+          status: string
+          synthesis: string
+          winning_outcome?: string | null
+        }
+        Update: {
+          affirmative_arg?: string | null
+          confidence?: number
+          created_at?: string
+          id?: string
+          market_id?: string
+          market_title?: string
+          model_used?: string | null
+          negative_arg?: string | null
+          status?: string
+          synthesis?: string
+          winning_outcome?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_ai_resolutions_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       market_comments: {
         Row: {
           created_at: string
@@ -217,11 +268,57 @@ export type Database = {
         }
         Relationships: []
       }
+      market_resolution_requests: {
+        Row: {
+          created_at: string
+          id: string
+          market_id: string
+          notes: string | null
+          outcome: string
+          proof_url: string
+          status: string
+          user_handle: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          market_id: string
+          notes?: string | null
+          outcome: string
+          proof_url: string
+          status?: string
+          user_handle: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          market_id?: string
+          notes?: string | null
+          outcome?: string
+          proof_url?: string
+          status?: string
+          user_handle?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_resolution_requests_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       markets: {
         Row: {
           category: string
           closes_at: string | null
           created_at: string
+          crypto: Json | null
           embed_button_text: string | null
           embed_icon: string | null
           embed_title: string | null
@@ -232,6 +329,7 @@ export type Database = {
           id: string
           image: string | null
           is_public: boolean
+          music: Json | null
           news: Json | null
           oracle: string
           outcomes: NonNullable<Json>
@@ -246,7 +344,9 @@ export type Database = {
           title: string
           traded: number
           updated_at: string
+          versus: Json | null
           volume: string | null
+          weather: Json | null
           winning_outcome: string | null
         }
         ComputedFields: never
@@ -254,6 +354,7 @@ export type Database = {
           category: string
           closes_at?: string | null
           created_at?: string
+          crypto?: Json | null
           embed_button_text?: string | null
           embed_icon?: string | null
           embed_title?: string | null
@@ -264,6 +365,7 @@ export type Database = {
           id: string
           image?: string | null
           is_public?: boolean
+          music?: Json | null
           news?: Json | null
           oracle: string
           outcomes: NonNullable<Json>
@@ -278,13 +380,16 @@ export type Database = {
           title: string
           traded?: number
           updated_at?: string
+          versus?: Json | null
           volume?: string | null
+          weather?: Json | null
           winning_outcome?: string | null
         }
         Update: {
           category?: string
           closes_at?: string | null
           created_at?: string
+          crypto?: Json | null
           embed_button_text?: string | null
           embed_icon?: string | null
           embed_title?: string | null
@@ -295,6 +400,7 @@ export type Database = {
           id?: string
           image?: string | null
           is_public?: boolean
+          music?: Json | null
           news?: Json | null
           oracle?: string
           outcomes?: NonNullable<Json>
@@ -309,7 +415,9 @@ export type Database = {
           title?: string
           traded?: number
           updated_at?: string
+          versus?: Json | null
           volume?: string | null
+          weather?: Json | null
           winning_outcome?: string | null
         }
         Relationships: []
@@ -458,6 +566,86 @@ export type Database = {
           prefs?: NonNullable<Json>
           referred_by?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      push_campaigns: {
+        Row: {
+          audience: string
+          body: string
+          clicks: number
+          created_at: string
+          created_by: string | null
+          failed: number
+          id: string
+          image: string | null
+          removed: number
+          sent: number
+          target_user_id: string | null
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          body: string
+          clicks?: number
+          created_at?: string
+          created_by?: string | null
+          failed?: number
+          id?: string
+          image?: string | null
+          removed?: number
+          sent?: number
+          target_user_id?: string | null
+          title: string
+          url?: string
+        }
+        Update: {
+          audience?: string
+          body?: string
+          clicks?: number
+          created_at?: string
+          created_by?: string | null
+          failed?: number
+          id?: string
+          image?: string | null
+          removed?: number
+          sent?: number
+          target_user_id?: string | null
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -642,7 +830,10 @@ export type Database = {
         Args: { p_amount: number; p_ref: string; p_type: string }
         Returns: number
       }
-      claim_social_metric_sync: { Args: { p_market_id: string }; Returns: Json }
+      claim_social_metric_sync: {
+        Args: { p_market_id: string }
+        Returns: string
+      }
       complete_social_metric_sync: {
         Args: {
           p_error_code?: string
@@ -651,6 +842,20 @@ export type Database = {
           p_probability_yes: number
         }
         Returns: Json
+      }
+      create_market: {
+        Args: {
+          p_category: string
+          p_closes_at: string
+          p_id: string
+          p_labels: string[]
+          p_oracle: string
+          p_probs: number[]
+          p_rules: string
+          p_seed?: number
+          p_title: string
+        }
+        Returns: string
       }
       dispatch_site_alert: {
         Args: { p_text: string; p_tone: string }
@@ -687,6 +892,7 @@ export type Database = {
         }
         Returns: Json
       }
+      push_campaign_click: { Args: { cid: string }; Returns: undefined }
       request_withdrawal: {
         Args: { p_amount: number; p_fee: number; p_phone: string }
         Returns: Json
